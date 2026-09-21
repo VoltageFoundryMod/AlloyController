@@ -28,7 +28,17 @@
   const MAX_ROWS = 500; // ring cap — a knob sweep produces a lot of CC
   const FLUSH_MS = 100; // batch UI updates rather than one per message
 
-  let open = $state(false);
+  /**
+   * Whether the drawer is open.
+   *
+   * Lifted into a bindable prop rather than kept private, because the bottom
+   * drawers are no longer independent: the monitor and the serial console are
+   * one selection, and the owner cannot close this one when the other opens
+   * without a handle on it. Defaulted, so a caller that does not care still
+   * gets a self-contained drawer.
+   */
+  let { open = $bindable(false) }: { open?: boolean } = $props();
+
   let paused = $state(false);
   let showIn = $state(true);
   let showOut = $state(true);
@@ -365,9 +375,14 @@
     color: var(--copper-bright);
   }
   .midi-body {
-    /* Capped against the viewport so both drawers open at once cannot take
-       over a short screen. */
-    height: min(180px, 28vh);
+    /* ⚠ Was `min(180px, 28vh)`, capped against the viewport so two open
+       drawers could not take over a short screen. Two of these can no longer
+       be open together — the monitor and the serial console are one
+       selection — and the dock now grows the window rather than competing
+       with the panel, which makes a vh-relative height a feedback path:
+       taller drawer asks for more window, more window makes the drawer
+       taller. Flat, so it cannot. See the matching note in App.svelte. */
+    height: 180px;
     overflow-y: auto;
     padding: 0.4rem 0.75rem;
     font-family: monospace;

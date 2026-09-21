@@ -2,16 +2,27 @@
   /**
    * DockPanel — one panel in the right-hand utility rail.
    *
-   * Replaces the earlier draggable overlay. Dragging solved the "it covers the
-   * controls" problem by making the user move the window; docking solves it by
-   * taking the space out of the panel's width instead. PanelView measures the
-   * room it is given and zooms to fit, so opening a panel shrinks the control
-   * surface rather than hiding part of it — nothing ever needs moving out of
-   * the way.
+   * The rail has had three shapes, and the reasoning is worth keeping because
+   * the obvious answer was wrong twice.
    *
-   * The modulation matrix deliberately does not use this and covers the panel
-   * instead; see the note at the top of ModMatrixOverlay.svelte for why that is
-   * the same principle reaching a different answer, not an exception to it.
+   * It began as a **draggable overlay**, which solved "it covers the controls"
+   * by making the user move the window — work handed to the person using it.
+   * So it became a **dock** that took its width out of the panel's: PanelView
+   * measures the room it is left and zooms to fit, so opening a panel shrank
+   * the control surface rather than hiding part of it, and nothing ever needed
+   * moving.
+   *
+   * ⚠ That is now also gone, and for a reason the dock could not have seen
+   * coming: it assumed there was ground to give. Once the panel is fitted to
+   * the window — which is the normal state, and the only state in a plugin
+   * window the user has sized deliberately — "giving ground" means shrinking
+   * every knob on screen to make room for a list of ten preset names. The
+   * trade only ever looked good because the panel had slack.
+   *
+   * So the rail **covers a strip of the panel** and is dismissed by clicking
+   * anywhere else. The part of the docking argument that survives is the part
+   * that mattered: nothing has to be dragged out of the way. ModMatrixOverlay
+   * reached the same answer earlier and for the same reason.
    */
   import type { Snippet } from "svelte";
 
@@ -43,6 +54,11 @@
     display: flex;
     flex-direction: column;
     min-height: 0;
+    /* Fills the rail, so `.body` below is the one thing that scrolls and its
+       scrollbar is the panel's own rather than the rail's. Two nested
+       scrollers is how the drawer ended up with a pair of vertical bars. */
+    flex: 1;
+    min-width: 0;
     border-radius: 8px;
     margin-left: 8px;
     background: var(--bg-panel);
@@ -85,9 +101,17 @@
     background: rgba(208, 90, 82, 0.12);
   }
 
+  /* The single scroll owner. Vertical only: the rail is a fixed width and
+     everything in it is expected to fit that width or ellipsise, so a
+     horizontal scrollbar here is always a symptom rather than a feature —
+     hiding it makes the next one show up as clipped content, which is far
+     easier to spot and fix than a bar that quietly appears. */
   .body {
+    flex: 1;
     padding: 12px 14px;
-    overflow: auto;
+    overflow-y: auto;
+    overflow-x: hidden;
     min-height: 0;
+    min-width: 0;
   }
 </style>

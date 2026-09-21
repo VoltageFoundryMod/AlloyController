@@ -63,6 +63,20 @@ AlloyControllerEditor::AlloyControllerEditor(AlloyControllerProcessor& p)
                       juce::File::tempDirectory)))
           .withResourceProvider([this](const auto& url)
                                 { return getResource(url); })
+          // The page asks the window to stand taller when a bottom drawer
+          // opens. Registered here rather than reached for through some
+          // global, because it is the editor's own size being changed.
+          .withNativeFunction(
+              "setExtraHeight",
+              [this](const juce::Array<juce::var>&                       args,
+                     juce::WebBrowserComponent::NativeFunctionCompletion done)
+              {
+                  setExtraHeight(args.isEmpty() ? 0 : (int)args[0]);
+                  // The promise on the JS side resolves either way; the page
+                  // does not branch on the answer, it only needs to know the
+                  // call arrived.
+                  done(true);
+              })
           .withNativeIntegrationEnabled())
 {
     addAndMakeVisible(webView);
@@ -70,14 +84,36 @@ AlloyControllerEditor::AlloyControllerEditor(AlloyControllerProcessor& p)
     // Sized to the web app's own stage. The panel is responsive down to phone
     // width, so the host is free to resize this to anything sensible.
     setResizable(true, true);
-    setResizeLimits(640, 480, 3840, 2160);
-    setSize(1280, 900);
+    setResizeLimits(1280, 800, 3840, 2160);
+    setSize(1440, 900);
 
     webView.goToURL(juce::WebBrowserComponent::getResourceProviderRoot());
 }
 
 void AlloyControllerEditor::resized()
-{ webView.setBounds(getLocalBounds()); }
+{
+    webView.setBounds(getLocalBounds());
+
+    // A drag of the window's own corner redefines what "natural height" means,
+    // so the base follows it. Without this, opening a drawer, resizing the
+    // window, then closing the drawer would snap back to the height the window
+    // had before the user touched it.
+    //
+    // Only while no drawer is open, because otherwise the extra height would
+    // be folded into the base and never given back.
+    if(extraHeight == 0)
+        baseHeight = getHeight();
+}
+
+void AlloyControllerEditor::setExtraHeight(int px)
+{
+    const int want = juce::jmax(0, px);
+    if(want == extraHeight)
+        return;
+
+    extraHeight = want;
+    setSize(getWidth(), baseHeight + extraHeight);
+}
 
 std::optional<juce::WebBrowserComponent::Resource>
 AlloyControllerEditor::getResource(const juce::String& url)

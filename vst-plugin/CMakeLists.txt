@@ -112,9 +112,11 @@ set_target_properties(AlloyControllerWeb PROPERTIES POSITION_INDEPENDENT_CODE TR
 # port itself and the DAW is not in the MIDI path — VST3 will not carry our
 # SysEx, which is the constraint the whole design is built around.
 # ─────────────────────────────────────────────────────────────────────────────
+set_directory_properties(PROPERTIES JUCE_COMPANY_COPYRIGHT "Copyright © 2026 Voltage Foundry Modular")
 juce_add_plugin(AlloyController
     COMPANY_NAME            "Voltage Foundry Modular"
-    COMPANY_WEBSITE         "https://alloy.vfmod.com"
+    COMPANY_WEBSITE         "https://vfmod.com"
+    COMPANY_COPYRIGHT       "Copyright © 2026 Voltage Foundry Modular"
     PLUGIN_MANUFACTURER_CODE Vfmd
     PLUGIN_CODE             Alcn
     FORMATS                 VST3 Standalone

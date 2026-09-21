@@ -33,6 +33,7 @@
   import ModMatrixOverlay from "./components/ModMatrixOverlay.svelte";
   import PwaStatus from "./components/PwaStatus.svelte";
   import { setWakeLock, wakeLockSupported } from "./lib/wakeLock";
+  import { hostShell } from "./lib/hostShell";
 
   // The parameter table of whichever module is on the port, following it as
   // the discovery probe identifies one. Everything below reads this rather
@@ -67,13 +68,14 @@
   let unknownDev = $state<string | null>(null);
 
   // Utility panels in the right-hand rail. Any number can be open at once —
-  // so this is a flag each rather than a single selection. The rail takes its
-  // width from the panel, which re-zooms to whatever is left.
+  // so this is a flag each rather than a single selection. The rail covers a
+  // strip of the panel rather than taking width out of it, so opening one
+  // costs the control surface no room and nothing re-zooms.
   //
   // `matrix` is in this record for the toolbar's sake — one row of buttons,
-  // one flag each — but it is not a rail panel: it opens as an overlay over
-  // the panel instead. See ModMatrixOverlay.svelte, and `railOpen` below,
-  // which deliberately does not count it.
+  // one flag each — but it is not a rail panel: it has its own full overlay.
+  // See ModMatrixOverlay.svelte, and `railOpen` below, which deliberately
+  // does not count it.
   let utility = $state({
     presets: false,
     keyboard: false,
@@ -82,7 +84,36 @@
   });
 
   type Utility = keyof typeof utility;
-  const toggleUtility = (u: Utility) => (utility[u] = !utility[u]);
+
+  /**
+   * The utilities that share the rail, and therefore share one strip of screen.
+   *
+   * While the rail took its width out of the panel these could stack: two
+   * panels in a column simply made the column taller, and the panel re-zoomed
+   * around both. Covering the panel removes that — a second panel would either
+   * halve the first or push it off the bottom of the rail, and neither is
+   * something anyone asked for by pressing Settings.
+   */
+  const RAIL_PANELS = [
+    "presets",
+    "settings",
+  ] as const satisfies readonly Utility[];
+
+  const isRailPanel = (u: Utility): u is (typeof RAIL_PANELS)[number] =>
+    (RAIL_PANELS as readonly Utility[]).includes(u);
+
+  const toggleUtility = (u: Utility) => {
+    // One selection, not a set of flags: opening one rail panel closes the
+    // other, and pressing the open one closes it. The keyboard and the matrix
+    // have their own surfaces and are untouched by this.
+    if (isRailPanel(u)) {
+      const wasOpen = utility[u];
+      for (const p of RAIL_PANELS) utility[p] = false;
+      utility[u] = !wasOpen;
+      return;
+    }
+    utility[u] = !utility[u];
+  };
 
   // Whether this module has a matrix at all. Both do today; reading the map
   // rather than assuming means a module without one simply has no button,
@@ -716,20 +747,76 @@
   });
 
   /**
-   * Room to keep clear below the panel stage: the dock as it currently stands,
-   * plus the footer's own line.
+   * How much taller than its collapsed self the dock currently stands.
    *
-   * Measured rather than a constant in PanelView, because the dock is no longer
-   * three collapsed tabs of known height — opening the keyboard adds well over
-   * a hundred pixels, and the panel has to give that ground rather than be sat
-   * on. With every drawer shut this comes out near the 96px the constant used
-   * to be, so nothing moves until a drawer is actually opened.
+   * The bottom drawers used to take their height out of the panel's, which
+   * kept everything on one screen at the cost of shrinking every knob each
+   * time the keyboard was opened. They extend the interface downward instead
+   * now, so something else has to give, and what gives depends on the shell:
+   *
+   *   • **Plugin / standalone** — the window grows by this much and shrinks
+   *     back when the drawer closes. Nothing scales and nothing scrolls.
+   *   • **Browser and the phone apps** — a page may not resize its own window,
+   *     so the shell scrolls to reach the drawer instead. The panel still
+   *     keeps its size, which is the half that was actually asked for.
    */
-  const panelBottomReserve = $derived(dockHeight + 42);
+  /**
+   * The dock's height with every drawer shut, learned rather than assumed.
+   *
+   * The smallest height it has ever been observed at, which is by definition
+   * the one where nothing is open. Derived this way rather than from the
+   * drawer flags because the MIDI monitor owns its own open state inside its
+   * component — asking each drawer whether it is open would mean lifting that
+   * state out for no other reason, and would still have to be kept in step
+   * with any drawer added later. The measurement cannot fall out of step.
+   */
+  let collapsedDockH = $state(Number.POSITIVE_INFINITY);
+  $effect(() => {
+    if (dockHeight > 0 && dockHeight < collapsedDockH) {
+      collapsedDockH = dockHeight;
+    }
+  });
+
+  const dockOverflow = $derived(
+    Number.isFinite(collapsedDockH)
+      ? Math.max(0, dockHeight - collapsedDockH)
+      : 0,
+  );
+
+  // Ask the native shell to grow by that much. A no-op in a browser, where
+  // there is no shell to ask — see lib/hostShell.ts.
+  $effect(() => {
+    hostShell.requestExtraHeight(dockOverflow);
+  });
 
   // ── Serial console drawer ────────────────────────────────────────────────
   let serialLines = $state<string[]>([]);
   let consoleOpen = $state(false);
+  let monitorOpen = $state(false);
+
+  /**
+   * The two *reading* drawers are one selection.
+   *
+   * Both are scrolling text panes of the same height, opened to watch
+   * something rather than to play it, and stacking them costs the control
+   * surface twice over while nobody reads two logs at once. The keyboard is
+   * deliberately not in this group: it is played *alongside* the panel, so it
+   * has every right to be open at the same time as either.
+   */
+  function toggleConsole() {
+    const wasOpen = consoleOpen;
+    monitorOpen = false;
+    consoleOpen = !wasOpen;
+  }
+
+  // The other half of the same rule. The monitor's tab button lives inside
+  // MidiMonitor — it has always owned its own header — so rather than route
+  // that through a handler here, the exclusivity is expressed as a reaction to
+  // it opening. Not a cycle: this reads `monitorOpen` and writes `consoleOpen`,
+  // and nothing anywhere writes `monitorOpen` in response to `consoleOpen`.
+  $effect(() => {
+    if (monitorOpen) consoleOpen = false;
+  });
   let consoleBodyEl = $state<HTMLElement | null>(null);
   let consoleInput = $state("");
   let cmdHistory = $state<string[]>([]);
@@ -824,10 +911,12 @@
   </div>
 {/snippet}
 
-<!-- --dock-h publishes the pinned bottom drawers' current height to CSS, so the
-     phone-width rail sheet can sit above them instead of underneath. It is
-     already measured for .dock-spacer; this just makes it reachable from a
-     media query, which cannot see a JS value. -->
+<!-- --dock-h publishes the bottom drawers' current height to CSS, so the
+     phone-width rail sheet can sit above them instead of underneath. That is
+     the one place it is still needed: on a phone the dock goes back to being
+     pinned, and a fixed sheet has no layout relationship to it to inherit.
+     Measured anyway for the window-growth request, so publishing it is free,
+     and a media query cannot see a JS value. -->
 <div class="app-shell" class:stacked style:--dock-h={`${dockHeight}px`}>
   <!-- Top connection bar. Its module badge is a preview switch while nothing
        has answered on the port, and switching is the same operation the
@@ -850,18 +939,6 @@
     <span class="bar-spacer"></span>
 
     <div class="bar-group">
-      <button
-        class="bar-btn"
-        class:on={utility.presets}
-        aria-pressed={utility.presets}
-        onclick={() => toggleUtility("presets")}>Presets</button
-      >
-      <button
-        class="bar-btn"
-        class:on={utility.keyboard}
-        aria-pressed={utility.keyboard}
-        onclick={() => toggleUtility("keyboard")}>Keyboard</button
-      >
       {#if hasMatrix}
         <button
           class="bar-btn"
@@ -870,6 +947,18 @@
           onclick={() => toggleUtility("matrix")}>Modulation</button
         >
       {/if}
+      <button
+        class="bar-btn"
+        class:on={utility.keyboard}
+        aria-pressed={utility.keyboard}
+        onclick={() => toggleUtility("keyboard")}>Keyboard</button
+      >
+      <button
+        class="bar-btn"
+        class:on={utility.presets}
+        aria-pressed={utility.presets}
+        onclick={() => toggleUtility("presets")}>Presets</button
+      >
       <button
         class="bar-btn"
         class:on={utility.settings}
@@ -883,10 +972,9 @@
          curve geometry and a PanelSelect's option bands are read from their
          param at construction, and neither can be re-pointed at a different
          parameter in place. -->
-  <!-- Panel and utility rail share the row. The rail takes its width out of
-         the panel's, and PanelView measures what it is left and zooms to fit —
-         so opening a utility shrinks the control surface instead of covering
-         part of it. -->
+  <!-- The row the panel is fitted into: everything the shell has left after
+         the bars above and the dock below. The utility rail is positioned
+         against this row, so it covers the panel and only the panel. -->
   <div class="panel-row">
     <div class="panel-col">
       {#key $activeModule.id}
@@ -901,12 +989,24 @@
           {sliderHints}
           {sliderDisplays}
           {disabledParams}
-          bottomReserve={panelBottomReserve}
         />
       {/key}
     </div>
 
     {#if railOpen}
+      <!-- Click-catcher. The rail now covers the panel instead of taking width
+           from it, and anything that covers the controls must be dismissible
+           without hunting for the ✕ — the same bargain ModMatrixOverlay makes.
+           Transparent rather than dimmed: the panel behind it is still the
+           subject, and a scrim over it reads as "this is busy". -->
+      <div
+        class="rail-scrim"
+        role="presentation"
+        onclick={() => {
+          utility.presets = false;
+          utility.settings = false;
+        }}
+      ></div>
       <aside class="dock-rail">
         {#if utility.presets}
           <DockPanel title="Presets" onclose={() => (utility.presets = false)}>
@@ -929,8 +1029,8 @@
                   <span>
                     Keep screen awake while connected
                     <small>
-                      Stops a phone or tablet dimming mid-set. Applies only while
-                      a module is connected and this page is in front.
+                      Stops a phone or tablet dimming mid-set. Applies only
+                      while a module is connected and this page is in front.
                     </small>
                   </span>
                 </label>
@@ -966,20 +1066,13 @@
     >
   </div>
 
-  <!-- Reserves scroll space equal to the dock's current height so an open
-       drawer cannot sit on top of the last parameter categories (Delay,
-       Reverb…).  Measured rather than hardcoded because either drawer can be
-       open, and both change height when they are. -->
-  <div
-    class="dock-spacer"
-    style="height: {dockHeight}px"
-    aria-hidden="true"
-  ></div>
-
-  <!-- Bottom dock — pinned to the viewport so both drawers stay reachable
-       without scrolling to the end of the page.  They live in one fixed
-       container rather than being individually fixed, so they stack instead
-       of overlapping. -->
+  <!-- Bottom dock — in normal flow at the end of the shell, not pinned.
+       Pinning it meant it floated over the content and needed a spacer of
+       equal height reserved behind it, and that spacer is what made the page
+       taller than the viewport even when everything fitted. In flow it simply
+       is the last row of a column the shell bounds, and there is nothing to
+       reserve. On a phone it goes back to being fixed — see the stacked rules
+       in the stylesheet, where the page scrolls by design. -->
   <div class="drawer-dock" bind:this={dockEl}>
     <!-- Topmost of the three, as the one you play rather than read. Toggled by
          `utility.keyboard`, which the panel toolbar's Keyboard button also
@@ -995,11 +1088,11 @@
       {/if}
     </div>
 
-    <MidiMonitor />
+    <MidiMonitor bind:open={monitorOpen} />
 
     <!-- Serial console drawer -->
     <div class="console-drawer" class:open={consoleOpen}>
-      <button class="console-tab" onclick={() => (consoleOpen = !consoleOpen)}>
+      <button class="console-tab" onclick={toggleConsole}>
         <span class="console-conn-dot" class:connected={$serial.connected}
         ></span>
         Serial Console {consoleOpen ? "▼" : "▲"}
@@ -1051,12 +1144,27 @@
   .app-shell {
     display: flex;
     flex-direction: column;
-    min-height: 100vh;
+    /* Bounded by the viewport, so the panel row below can be given "whatever
+       is left" as a real measurement rather than one computed from
+       window.innerHeight minus a list of constants. dvh, not vh: on mobile
+       browsers vh is the height with the address bar *hidden*, which is taller
+       than the window actually is for most of a session.
+       `min-height` as well, so the column still fills a short viewport. */
+    height: 100dvh;
+    min-height: 100dvh;
     background: var(--bg);
     color: var(--text);
     font-family: var(--font-ui);
-    /* Clears the two collapsed drawer tabs pinned at the bottom. */
-    padding-bottom: 3.6rem;
+  }
+
+  /* ⚠ The shell no longer scrolls, and must not: the panel row inside it is
+     sized from what is left over, and a scrolling ancestor has no "left over"
+     to give. Anything that needs more room than the window either scrolls
+     inside its own box (the panel frame, at a manual zoom) or asks the host
+     window to grow (the bottom dock, in the plugin — see lib/hostShell.ts).
+     The phone layout below is the deliberate exception. */
+  .app-shell:not(.stacked) {
+    overflow: hidden;
   }
 
   /* ── Panel toolbar ───────────────────────────────────────────────────────
@@ -1125,24 +1233,83 @@
     display: flex;
     align-items: stretch;
     min-width: 0;
+    /* Takes every pixel the shell has left after the bars above and the dock
+       below, and hands it to the panel. This is the measurement PanelView's
+       fit is computed from. */
+    flex: 1;
+    min-height: 0;
+    /* The utility rail is positioned against this, so it covers the panel and
+       nothing else — not the connection bar, not the dock. */
+    position: relative;
   }
   .panel-col {
     flex: 1;
     min-width: 0;
+    min-height: 0;
+  }
+
+  /* ── Utility rail ────────────────────────────────────────────────────────
+     Presets and Settings, as a drawer over the right-hand side of the panel.
+
+     ⚠ This reverses the original docking decision, deliberately. Docking took
+     the rail's width out of the panel's and let PanelView re-zoom into what
+     was left, on the reasoning that giving ground beats being covered. That
+     holds when there is ground to give. It stops holding once the panel is
+     already fitted to the window — opening Presets then shrinks every knob on
+     screen to make room for a list of ten names, and in a plugin window, where
+     the user has sized the thing deliberately, that is plainly the wrong
+     trade. ModMatrixOverlay reached the same conclusion for the same reason.
+
+     What survives is the part that mattered: nothing has to be dragged out of
+     the way. It covers a strip on the right, the panel keeps its size, and
+     clicking anywhere else dismisses it. */
+  .rail-scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 30;
   }
 
   /* Wide enough for a preset row (index, name, Save, Load, ✕) without an inner
      horizontal scrollbar, but a share of the viewport so a narrow window does
      not hand most of itself to the rail. */
   .dock-rail {
-    flex: none;
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 31;
     width: clamp(300px, 24vw, 400px);
     display: flex;
     flex-direction: column;
     gap: 12px;
-    padding: 0px 12px 12px 0;
+    padding: 10px 12px 12px 0;
     min-width: 0;
+    /* The rail does not scroll — the panel inside it does. Both scrolling is
+       what produced two vertical scrollbars side by side in the drawer. */
+    overflow: hidden;
     border-left: 1px solid var(--hairline);
+    /* Opaque: it sits over live controls, and a translucent panel with knobs
+       showing through is unreadable at exactly the moment it is being used. */
+    background: var(--bg);
+    box-shadow: -14px 0 30px rgba(0, 0, 0, 0.45);
+    animation: rail-in 140ms ease-out;
+  }
+
+  @keyframes rail-in {
+    from {
+      transform: translateX(100%);
+    }
+    to {
+      transform: translateX(0);
+    }
+  }
+
+  /* Honour a reduced-motion preference: the slide is decoration, and the
+     drawer is equally usable arriving instantly. */
+  @media (prefers-reduced-motion: reduce) {
+    .dock-rail {
+      animation: none;
+    }
   }
 
   /* ── Phone layout (M78d) ──────────────────────────────────────────────────
@@ -1158,8 +1325,26 @@
      Driven by the same `stacked` flag PanelView gets, not by a media query of
      its own: the two have to switch on the same tick, or the panel stacks into
      a column while the rail is still taking a third of it. */
+  /* The phone keeps the old arrangement, and it is the right one there: the
+     panel is at native size in one column and the page scrolls, so the shell
+     must be free to grow and the dock must float over what is scrolling under
+     it. Everything below is the bounded-column layout being switched off. */
+  .app-shell.stacked {
+    height: auto;
+    overflow: visible;
+    /* Clears the collapsed drawer tabs pinned at the bottom. */
+    padding-bottom: 3.6rem;
+  }
   .app-shell.stacked .panel-row {
     display: block;
+    flex: none;
+    min-height: 0;
+  }
+  .app-shell.stacked .drawer-dock {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
   }
   .app-shell.stacked .dock-rail {
     position: fixed;
@@ -1226,11 +1411,6 @@
     text-transform: uppercase;
     color: var(--text-faint);
   }
-  .dock-spacer {
-    flex: none;
-    width: 100%;
-    transition: height 0.15s ease;
-  }
   .module-warning {
     padding: 0.5rem 1rem;
     background: rgba(224, 168, 58, 0.12);
@@ -1242,11 +1422,16 @@
     font-family: monospace;
     color: var(--warn);
   }
+  /* The last row of the shell's column, in normal flow.
+     It used to be position:fixed with a spacer of equal height reserved
+     behind it — and that spacer is what pushed the document past the viewport
+     even when everything fitted, which is where Alloy Coil's stray vertical
+     scrollbar came from. In flow there is nothing to reserve and nothing to
+     keep in step: the dock is simply as tall as it is, and the panel row above
+     gets the rest. Opening a drawer therefore extends the interface downward
+     rather than shrinking the controls. */
   .drawer-dock {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
+    flex: none;
     z-index: 100;
     display: flex;
     flex-direction: column;
@@ -1342,9 +1527,16 @@
     color: var(--text-dim);
   }
   .console-body {
-    /* Matches the MIDI monitor: capped so both drawers open together still
-       leave the page usable on a short screen. */
-    height: min(180px, 28vh);
+    /* Matches the MIDI monitor.
+
+       ⚠ Was `min(180px, 28vh)`. Capping against the viewport made sense while
+       the dock competed with the panel for a fixed window — but the dock now
+       makes the *window* taller, so a vh-relative drawer grows when it opens,
+       which asks for more window, which grows the drawer again. On a desktop
+       window the 180px arm wins and the loop never starts; on a short one it
+       does. A flat height cannot feed back, and at 180px it is within a dozen
+       pixels of what the cap produced on any phone anyway. */
+    height: 180px;
     overflow-y: auto;
     padding: 0.4rem 0.75rem;
     font-family: monospace;

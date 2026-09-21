@@ -38,6 +38,25 @@ class AlloyControllerEditor final : public juce::AudioProcessorEditor
     std::optional<juce::WebBrowserComponent::Resource>
     getResource(const juce::String& url);
 
+    /**
+     * Grow the window by `px` beyond its natural height, at the page's request.
+     *
+     * The bottom drawers (keyboard, MIDI monitor, serial console) extend the
+     * interface downward rather than shrinking the control surface to make
+     * room. In a browser that means the page scrolls, because a tab may not
+     * resize its own window; here there *is* a window, so it grows instead and
+     * nothing has to give.
+     *
+     * The page owns the number — it is the only side that knows how tall a
+     * drawer is — and this side owns the base height, so neither has to model
+     * the other.
+     */
+    void setExtraHeight(int px);
+
+    /** Window height with every drawer shut. The base the above adds to. */
+    int baseHeight  = 800;
+    int extraHeight = 0;
+
     juce::WebBrowserComponent webView;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(AlloyControllerEditor)

@@ -9,10 +9,30 @@
    * proportions the layout was tuned for.
    */
 
-  /** Never shrink past this; below it the page scrolls instead. */
+  /**
+   * The width below which the panel is not worth zooming — it stacks instead.
+   *
+   * ⚠ This is **only** the stacking threshold now (see `shouldStack`), not a
+   * floor on the zoom. It used to be both, and that conflation is what put
+   * scrollbars back on the panel: on the width axis a floor is right, because
+   * the alternative below it is pan-and-hunt and stacking beats that. On the
+   * *height* axis it is wrong, because the alternative below it is a panel
+   * with its bottom band clipped or behind a scrollbar, and a smaller panel
+   * beats both. Width can afford a floor because it has somewhere to go when
+   * it hits one; height has nowhere.
+   */
   export const MIN_SCALE = 0.62;
   /** Nor grow past it — knobs the size of coasters help nobody. */
   const MAX_SCALE = 1.3;
+  /**
+   * Sanity floor on the zoom, not a legibility one.
+   *
+   * Deliberately far below anything usable: its job is to stop a degenerate
+   * measurement (a frame measured mid-layout at a few pixels) producing a
+   * scale of zero, not to decide when the panel has become too small. That
+   * judgement belongs to MIN_SCALE and the stacking rule above.
+   */
+  const ABS_MIN_SCALE = 0.25;
 
   /**
    * Should the panel stack into one column instead of zooming? (M78d)
@@ -80,7 +100,6 @@
     sliderHints = {},
     sliderDisplays = {},
     disabledParams = new Set<string>(),
-    bottomReserve = 96,
     stacked = false,
   }: {
     moduleId: string;
@@ -97,17 +116,6 @@
     sliderDisplays?: Record<string, string | undefined>;
     /** Param names the current mode ignores — drawn greyed and inert. */
     disabledParams?: Set<string>;
-    /**
-     * Vertical room to leave below the stage, in px — the footer plus whatever
-     * the pinned bottom dock currently occupies.
-     *
-     * Passed in rather than a constant because the dock's height is not fixed:
-     * a drawer opening adds well over a hundred pixels, and a stage measured
-     * against a stale reserve would be sized to sit underneath it. Same
-     * bargain the utility rail makes horizontally — the panel gives ground
-     * instead of being covered.
-     */
-    bottomReserve?: number;
     /**
      * Stack into one column at native size instead of zooming (M78d).
      *
@@ -155,31 +163,58 @@
       stageHeight = natural;
 
       const availW = frame.clientWidth;
-      // Height left between the top of the stage and the pinned bottom dock.
-      const availH =
-        window.innerHeight - frame.getBoundingClientRect().top - bottomReserve;
-      if (availW <= 0 || natural <= 0) return;
+      // The frame's own box, not a sum derived from the window.
+      //
+      // ⚠ This used to be `window.innerHeight - frame.top - bottomReserve`,
+      // where bottomReserve was the dock's height plus a hardcoded 42 standing
+      // in for the footer, the panel's bottom padding and the shell's own
+      // padding. Those come to appreciably more than 42, so the stage was
+      // always sized a little taller than the room actually left under it.
+      //
+      // AlloyFlux hid it: at a 1900-unit stage, *width* is normally the binding
+      // axis, and the vertical slack that leaves absorbed the error. Alloy
+      // Coil's 1050-unit stage is bound by height instead, so the stage claimed
+      // every pixel the arithmetic said it had, the under-counted chrome pushed
+      // past the viewport, and the page grew a vertical scrollbar. One bug,
+      // visible in one module.
+      //
+      // The shell now bounds its own height and gives this frame what is left,
+      // so the frame's clientHeight *is* the available height — nothing to
+      // under-count, and no constant to keep in step with the CSS. It cannot
+      // feed back either: the frame is a flex child sized by its parent, and
+      // the stage inside is absolutely positioned, so neither this measurement
+      // nor the scale it produces can change what is being measured.
+      const availH = frame.clientHeight;
+      if (availW <= 0 || availH <= 0 || natural <= 0) return;
 
       // Fit both axes, not just width. Fitting width alone is what pushed the
       // effects band off the bottom of the screen on a wide monitor — the
       // panel got larger exactly when there was no more vertical room for it.
+      //
+      // ⚠ Floored at ABS_MIN_SCALE, *not* at MIN_SCALE. The old floor meant
+      // that once a window (or an open drawer) squeezed the frame past 0.62,
+      // the stage simply stopped shrinking and hung over the edge — which the
+      // frame then either clipped or grew a scrollbar for, depending on its
+      // overflow. Both are worse than a smaller panel, and neither is what the
+      // floor was for: MIN_SCALE exists so a *narrow* layout stacks instead of
+      // becoming pan-and-hunt, and the stacking rule still enforces it on the
+      // axis where it means something. Letting height keep shrinking is what
+      // makes "the panel always fits" true by construction rather than by
+      // arithmetic that has to be kept honest.
       const fit = Math.min(availW / stageW, availH / natural);
-      scale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, fit));
+      scale = Math.min(MAX_SCALE, Math.max(ABS_MIN_SCALE, fit));
     };
 
     measure();
-    // The frame tracks the window width; the stage's own height changes when a
-    // section grows (a mode switch revealing a control, a legend wrapping).
+    // The frame tracks both axes of the space the shell gives it; the stage's
+    // own height changes when a section grows (a mode switch revealing a
+    // control, a legend wrapping). Observing the frame now covers the window
+    // resize case too, since the shell is bounded by the viewport and passes
+    // that down — so there is no separate window listener to keep in step.
     const ro = new ResizeObserver(measure);
     ro.observe(frame);
     ro.observe(stage);
-    // Window height is not covered by either observer — the frame's height is
-    // something this effect sets, so it cannot also be what it measures.
-    window.addEventListener("resize", measure);
-    return () => {
-      ro.disconnect();
-      window.removeEventListener("resize", measure);
-    };
+    return () => ro.disconnect();
   });
 
   // The inline diagrams need a handful of specific parameters. Resolving them
@@ -375,6 +410,12 @@
    * competes with the arcs, and the arcs are the thing you read. */
   .panel {
     position: relative;
+    /* Fills the room the shell gives it and passes the remainder to .frame,
+       which is what makes frame.clientHeight the real available height. */
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    height: 100%;
     padding: 26px 20px 20px;
     background-image: radial-gradient(
         ellipse 120% 80% at 50% -10%,
@@ -389,9 +430,27 @@
   }
 
   .frame {
-    /* Only ever scrolls once the stage has hit MIN_SCALE and still does not
-       fit — above that the scale absorbs the difference and .stage-box is
-       narrower than the frame, so no scrollbar appears. */
+    /* Takes whatever height .panel has left. This is the measurement the fit
+       is computed from, so it must be the frame's real box and not something
+       derived — see the note in measure(). */
+    flex: 1;
+    min-height: 0;
+    /* ⚠ Vertically **hidden**, which is safe again now the fit has no
+       MIN_SCALE floor: the scale always absorbs the frame's height, so the
+       stage cannot be taller than the box holding it and there is nothing to
+       scroll to.
+
+       Hidden rather than `auto` deliberately — `auto` put a scrollbar on the
+       panel for a few pixels of decoration. Section titles straddle the top
+       rule of their own box (see .grid's padding), so the stage's painted
+       extent runs a little past its layout box; clipping that is exactly what
+       the original `overflow-y: hidden` was for, and letting it grow a
+       scrollbar instead is how Alloy Coil came to have one while sitting
+       comfortably inside its frame with nothing open.
+
+       Horizontally `auto` stays: a window narrow enough to need it has
+       already stacked, so it is a belt-and-braces case rather than a routine
+       one. */
     overflow-x: auto;
     overflow-y: hidden;
   }
@@ -528,4 +587,5 @@
     max-width: none;
     margin: 0;
   }
+
 </style>

@@ -268,7 +268,14 @@
     border: 1px solid var(--hairline);
     border-radius: 8px;
     padding: 0.75rem;
-    min-width: 300px;
+    /* ⚠ Was `min-width: 300px`, which is wider than the rail can actually
+       offer: the rail is clamp(300px, 24vw, 400px) and then spends its own
+       padding, the panel's margin and the panel body's padding out of that —
+       so at the low end the content box is nearer 250px and a 300px floor
+       simply overflowed it, which is where the drawer's horizontal scrollbar
+       came from. The row inside already ellipsises its name column, so there
+       is nothing here that needs a floor. */
+    min-width: 0;
   }
   .pm-header {
     display: flex;
