@@ -353,6 +353,13 @@ void AlloyControllerProcessor::getStateInformation(juce::MemoryBlock& destData)
 {
     auto tree = apvts.copyState();
 
+    // ⚠️ Interim format: the APVTS tree, which recalls every parameter and is
+    // enough for a session to reopen where it left off. The shipping format is
+    // the same CC-pair payload as a PATCH_DUMP, which would make session recall
+    // and the existing `.syx` export one format rather than two descriptions of
+    // the same patch. Changing it is a state-compatibility break, so it wants
+    // doing before anyone has sessions worth keeping.
+
     // Alongside the patch, this instance's *binding*. Without it a session with
     // two instances cannot reopen with each one still pointing at its own
     // module — which is why the active module cannot be read from the page's
