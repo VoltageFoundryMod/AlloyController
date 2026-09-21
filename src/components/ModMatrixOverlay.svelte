@@ -733,6 +733,15 @@
                 onchange={(e) =>
                   setModCc(+(e.target as HTMLInputElement).value)}
               />
+              <div class="spin-buttons">
+                <button class="spin-up" onclick={() => setModCc(modCcValue + 1)}
+                  >▲</button
+                >
+                <button
+                  class="spin-down"
+                  onclick={() => setModCc(modCcValue - 1)}>▼</button
+                >
+              </div>
             </label>
             <div class="cc-presets">
               {#each Object.entries(kNamedCcs) as [n, label] (n)}
@@ -745,9 +754,9 @@
             </div>
           </div>
           <p class="note">
-            Which CC the grid's <strong>MIDI CC</strong> source reads — a wheel,
-            a pedal, any controller. One that already drives a parameter keeps driving
-            it; the matrix reads it as well.
+            Sets the CC mapped to the matrix <strong>MIDI CC</strong> source — If
+            set to a CC used by other parameter, that matrix line will use it as
+            well.
           </p>
         {/if}
       {/if}
@@ -1535,6 +1544,41 @@
     outline: 2px solid var(--copper);
     outline-offset: 1px;
   }
+
+  .midicc input::-webkit-outer-spin-button,
+  .midicc input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  /* Firefox */
+  .midicc input[type="number"] {
+    -moz-appearance: textfield;
+  }
+
+  .spin-up,
+  .spin-down {
+    flex: 0 0 auto;
+    padding: 4px 8px;
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius);
+    background: var(--bg-sunken);
+    font-family: var(--font-ui);
+    font-size: 0.62rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    cursor: pointer;
+    transition:
+      border-color 120ms,
+      color 120ms;
+  }
+  .spin-up:hover,
+  .spin-down:hover {
+    border-color: var(--hairline-strong);
+    color: var(--text);
+  }
+
   .cc-presets {
     display: flex;
     flex: 1 1 auto;
