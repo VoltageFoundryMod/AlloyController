@@ -45,7 +45,7 @@
   --warn: #e0a83a;
   --err: #d05a52;
 
-  --font-ui: ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
+  --font-ui: ui-sans-serif, "Segoe UI", system-ui, Roboto, sans-serif;
   --font-num: ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospace;
 
   --radius: 4px;

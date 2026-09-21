@@ -30,6 +30,7 @@
   import PanelView, { shouldStack } from "./components/PanelView.svelte";
   import { stageWidthFor } from "./lib/panelLayout";
   import DockPanel from "./components/panel/DockPanel.svelte";
+  import ModMatrixOverlay from "./components/ModMatrixOverlay.svelte";
   import PwaStatus from "./components/PwaStatus.svelte";
   import { setWakeLock, wakeLockSupported } from "./lib/wakeLock";
 
@@ -68,10 +69,28 @@
   // Utility panels in the right-hand rail. Any number can be open at once —
   // so this is a flag each rather than a single selection. The rail takes its
   // width from the panel, which re-zooms to whatever is left.
-  let utility = $state({ presets: false, keyboard: false, settings: false });
+  //
+  // `matrix` is in this record for the toolbar's sake — one row of buttons,
+  // one flag each — but it is not a rail panel: it opens as an overlay over
+  // the panel instead. See ModMatrixOverlay.svelte, and `railOpen` below,
+  // which deliberately does not count it.
+  let utility = $state({
+    presets: false,
+    keyboard: false,
+    settings: false,
+    matrix: false,
+  });
 
   type Utility = keyof typeof utility;
   const toggleUtility = (u: Utility) => (utility[u] = !utility[u]);
+
+  // Whether this module has a matrix at all. Both do today; reading the map
+  // rather than assuming means a module without one simply has no button,
+  // instead of a button that opens an empty card.
+  //
+  // `modsrc1` is the first row's source — the same name ModMatrixOverlay looks
+  // up, so the button and the grid cannot disagree about whether one exists.
+  const hasMatrix = $derived(PARAM_MAP.some((p) => p.name === "modsrc1"));
 
   // The keyboard is deliberately not in this list. It is the one utility whose
   // natural shape is landscape — fourteen white keys and a toolbar — and in a
@@ -843,6 +862,14 @@
         aria-pressed={utility.keyboard}
         onclick={() => toggleUtility("keyboard")}>Keyboard</button
       >
+      {#if hasMatrix}
+        <button
+          class="bar-btn"
+          class:on={utility.matrix}
+          aria-pressed={utility.matrix}
+          onclick={() => toggleUtility("matrix")}>Modulation</button
+        >
+      {/if}
       <button
         class="bar-btn"
         class:on={utility.settings}
@@ -914,6 +941,25 @@
       </aside>
     {/if}
   </div>
+  <!-- Modulation matrix. A sibling of the panel column, never a child of it:
+       PanelView transform-scales its stage as low as 0.62, and a card inside
+       that would render at a fraction of its size with every <select> popup
+       landing offset from the control that opened it. Both of its own elements
+       are position:fixed, so where it sits in this tree costs nothing.
+
+       Keyed on the module for the reason the panel is: the slots, sources and
+       destinations are all read from PARAM_MAP at construction. -->
+  {#if utility.matrix}
+    {#key $activeModule.id}
+      <ModMatrixOverlay
+        map={PARAM_MAP}
+        bind:paramValues
+        bind:selectValues
+        onclose={() => (utility.matrix = false)}
+      />
+    {/key}
+  {/if}
+
   <div class="footer cat-section">
     <small class="footer-label"
       >Alloy Controller — Voltage Foundry Modular - ©2026</small
@@ -1016,10 +1062,15 @@
   /* ── Panel toolbar ───────────────────────────────────────────────────────
      A thin rule between the connection bar and the control surface. Kept
      visually quiet: it is chrome, and the panel below it is the subject. */
+  /* Wraps, because the row grew past what a phone holds. Four buttons plus the
+     module badge come to ~455px against a 390px viewport, and without this the
+     whole page scrolled sideways — the toolbar is the widest thing in the
+     document, so its overflow is the body's. */
   .panel-bar {
     display: flex;
     align-items: center;
-    gap: 10px;
+    flex-wrap: wrap;
+    gap: 6px 10px;
     padding: 6px 20px;
     border-bottom: 1px solid var(--hairline);
   }
@@ -1033,9 +1084,14 @@
   .bar-spacer {
     flex: 1;
   }
+  /* Wraps within itself as well as onto its own line: at 390px even the four
+     buttons alone are wider than the viewport, so letting only .panel-bar wrap
+     would move the overflow rather than remove it. */
   .bar-group {
     display: flex;
+    flex-wrap: wrap;
     gap: 4px;
+    min-width: 0;
   }
   .bar-btn {
     font: inherit;

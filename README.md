@@ -18,6 +18,7 @@ each.
   - Waveform glyphs under a morphing control light the shape nearest the knob's position
   - Readouts show only the precision a 7-bit CC actually carries, so a value that is one CC step from zero reads as zero rather than as a module that is slightly out of tune
 - **Utility rail** — Presets, Keyboard and Settings dock to the right; any number open at once, and the panel re-zooms to the space left rather than being covered
+- **Modulation overlay** — the 4 × 4 modulation matrix over the panel rather than beside it: four source rows against four destination columns, a draggable depth at every intersection (double-click clears), a macro dial in the grid's corner that scales every unlocked row, and a per-row padlock that opts out of it. Alongside it the internal LFO — rate, shape, gate mode and polarity, with a live trace of the shape the module is running — and the expander's two CV-out sources. Opens from **Modulation** in the toolbar on any module whose `params.json` declares a matrix
 - **Quantizer indicator** — a one-octave strip showing which semitones the selected scale lets through (read-only; see below)
 - Real-time parameter control via MIDI CC (CC map mirrors `src/param_map.cpp`)
 - Full patch dump / restore over SysEx (AlloyFlux protocol: `7D 41 46 ...`)

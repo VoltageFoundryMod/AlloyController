@@ -134,6 +134,30 @@ export interface PanelLayout {
 const SIZE_PX = { sm: 66, md: 88, lg: 118 } as const;
 
 /**
+ * Categories the panel deliberately does not place — another surface owns them.
+ *
+ * The catch-all below exists so a parameter nobody placed still reaches the
+ * screen, and that is the right default. It is the wrong answer for these two:
+ * the modulation matrix is fourteen parameters that belong together in one
+ * grid, and auto-placing them appends a band of fourteen knobs and dropdowns to
+ * the bottom of the stage.
+ *
+ * That is not only ugly. PanelView fits the stage with
+ * `min(availW / stageW, availH / natural)`, and height is usually the binding
+ * axis once the bottom dock is open — so a band nobody performs with was
+ * shrinking every knob that is performed with. Taking these off the stage buys
+ * that zoom back.
+ *
+ * They are not lost: ModMatrixOverlay renders them, reading the same PARAM_MAP
+ * by category. A category added here without a surface to show it *would* lose
+ * its parameters, which is why this set is short and spelled out.
+ */
+const OVERLAY_CATEGORIES: ReadonlySet<string> = new Set([
+  "Modulation",
+  "Expander",
+]);
+
+/**
  * AlloyFlux — three bands of twelve columns.
  *
  * Order follows the signal, left to right and top to bottom: what the voice
@@ -683,7 +707,9 @@ export function layoutFor(moduleId: string, map: CCParam[]): ResolvedSection[] {
     },
   );
 
-  const unplaced = map.filter((p) => !placed.has(p.name));
+  const unplaced = map.filter(
+    (p) => !placed.has(p.name) && !OVERLAY_CATEGORIES.has(p.category),
+  );
   if (unplaced.length === 0) return sections;
 
   // Catch-all, grouped by the category the parameter already declares. Order

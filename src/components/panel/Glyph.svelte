@@ -19,6 +19,8 @@
     | "pulse"
     | "square"
     | "noise"
+    | "saw-down"
+    | "sample-hold"
     // Curves
     | "exp"
     | "lin"
@@ -62,12 +64,23 @@
   const PATHS: Record<GlyphName, string> = {
     sine: "M1 8 C 4 1, 8 1, 11 8 S 19 15, 23 8",
     triangle: "M1 13 L 7 3 L 13 13 L 19 3 L 23 9",
+    // `saw` rises and `saw-down` falls, and the pair is the whole reason the
+    // LFO's two ramp shapes are named for their direction rather than called
+    // "saw" and "ramp" — see CvOut::LfoShape. Vertical mirror of each other,
+    // so they read as one shape flipped rather than as two symbols.
     saw: "M1 13 L 9 3 L 9 13 L 17 3 L 17 13 L 22 8",
+    "saw-down": "M1 3 L 9 13 L 9 3 L 17 13 L 17 3 L 22 8",
     ramp: "M1 13 L 23 3",
     // Hollow pulse — a narrow duty cycle, as at the top of a wavefolder sweep.
     pulse: "M1 13 L 5 13 L 5 3 L 8 3 L 8 13 L 16 13 L 16 3 L 19 3 L 19 13 L 23 13",
     square: "M1 13 L 1 3 L 9 3 L 9 13 L 17 13 L 17 3 L 23 3",
     noise: "M1 11 L 3 5 L 5 12 L 7 4 L 9 10 L 11 3 L 13 12 L 15 6 L 17 13 L 19 5 L 21 11 L 23 7",
+    // Sample & hold: flat steps at unrelated heights, each held for one period.
+    // Deliberately not `noise`, which is the same idea drawn continuously —
+    // the whole point of S&H is that it *holds*, so the horizontals are the
+    // shape and the jumps between them are the only vertical motion.
+    "sample-hold":
+      "M1 11 L6 11 L6 4 L11 4 L11 13 L16 13 L16 7 L21 7 L21 10 L23 10",
     exp: "M1 14 C 12 14, 20 12, 23 2",
     lin: "M1 14 L 23 2",
     log: "M1 14 C 4 4, 12 2, 23 2",

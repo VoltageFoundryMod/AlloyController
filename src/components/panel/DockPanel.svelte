@@ -8,6 +8,10 @@
    * room it is given and zooms to fit, so opening a panel shrinks the control
    * surface rather than hiding part of it — nothing ever needs moving out of
    * the way.
+   *
+   * The modulation matrix deliberately does not use this and covers the panel
+   * instead; see the note at the top of ModMatrixOverlay.svelte for why that is
+   * the same principle reaching a different answer, not an exception to it.
    */
   import type { Snippet } from "svelte";
 
