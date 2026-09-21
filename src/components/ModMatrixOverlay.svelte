@@ -124,6 +124,33 @@
     map.filter((p) => p.category === "Expander" && p.name.endsWith("src")),
   );
 
+  // M45c — which incoming CC the "MIDI CC" source follows. A plain CC number,
+  // so it is sent raw rather than scaled: `modccsrc` is `special` in
+  // params.json precisely because its value *is* a CC number.
+  const modCc = $derived(byName.get("modccsrc"));
+  const modCcValue = $derived(
+    modCc ? Math.round(paramValues[modCc.cc] ?? modCc.default) : 1,
+  );
+  function setModCc(n: number) {
+    if (!modCc) return;
+    const v = Math.max(0, Math.min(127, Math.round(n)));
+    paramValues[modCc.cc] = v;
+    midi.sendCC(modCc.cc, v);
+  }
+  /**
+   * The well-known controllers, so the common cases need no number typed.
+   *
+   * Short labels because these sit on one line beside the number, and the
+   * four continuous ones only: CC 64 is a pedal switch, which makes a poor
+   * modulation source and already means "sustain" to the module.
+   */
+  const kNamedCcs: Record<number, string> = {
+    1: "Wheel",
+    2: "Breath",
+    4: "Foot",
+    11: "Expr",
+  };
+
   // ── Reading and writing ───────────────────────────────────────────────────
   // Driven straight off `paramValues` / `selectValues`, which App.svelte keeps
   // current from inbound CC and patch dumps. No `applyCC` ref to register, and
@@ -532,7 +559,9 @@
             style:--rows={rows.length}
           >
             {#each rows as rowParam, r (rowParam.cc)}
-              <div class="rowhead" class:on={rowLive(r)}>
+              <!-- No lit state: a picker looks the same whether or not it names
+                 something. See the note in the stylesheet. -->
+              <div class="rowhead">
                 <select
                   aria-label={rowParam.label}
                   value={idxOf(rowParam)}
@@ -649,7 +678,7 @@
                  aria-hidden so the label is not announced twice; the select
                  keeps the accessible name. -->
             {#each cols as colParam (colParam.cc)}
-              <div class="colhead" class:on={colLive(cols.indexOf(colParam))}>
+              <div class="colhead">
                 <span class="colhead-text" aria-hidden="true"
                   >{labelOf(colParam)}</span
                 >
@@ -676,6 +705,51 @@
           Drag a cell for depth, double-click to clear. A column sums, and is
           clamped to its parameter's range.
         </p>
+
+        <!-- Under the grid rather than in the side rail, for two reasons. It
+             configures a *source* — one of the rows immediately above — so it
+             belongs beside them. And the rail is the tall column: at a 800px
+             window the card is 736px and the rail's own contents already fill
+             it, while this side has 300px of room going spare. -->
+        {#if modCc}
+          <!-- One row, no heading of its own: the label carries it. A heading
+               plus a row plus a note is 160px, and at a 720px-tall window the
+               card has about 605 to give — see the comment above on why this
+               block moved here at all.
+
+               One number, because the value *is* a CC number — a select of all
+               128 would be a scroll, and a slider would make 1 hard to hit.
+               The named controllers sit beside it as shortcuts. -->
+          <div class="midicc">
+            <label class="field">
+              <span class="field-label">MIDI CC</span>
+              <input
+                type="number"
+                min="0"
+                max="127"
+                step="1"
+                value={modCcValue}
+                aria-label="MIDI CC source number"
+                onchange={(e) =>
+                  setModCc(+(e.target as HTMLInputElement).value)}
+              />
+            </label>
+            <div class="cc-presets">
+              {#each Object.entries(kNamedCcs) as [n, label] (n)}
+                <button
+                  type="button"
+                  class:on={modCcValue === +n}
+                  onclick={() => setModCc(+n)}>{label}</button
+                >
+              {/each}
+            </div>
+          </div>
+          <p class="note">
+            Which CC the grid's <strong>MIDI CC</strong> source reads — a wheel,
+            a pedal, any controller. One that already drives a parameter keeps driving
+            it; the matrix reads it as well.
+          </p>
+        {/if}
       {/if}
     </div>
 
@@ -787,7 +861,7 @@
         <h4 class="group">Expander CV Out</h4>
         <div class="jacks">
           {#each jacks as j (j.cc)}
-            <label class="field" class:on={idxOf(j) > 0}>
+            <label class="field">
               <span class="field-label">{j.label.replace(" Source", "")}</span>
               <select
                 value={idxOf(j)}
@@ -1064,11 +1138,36 @@
     padding: 0;
     opacity: 0;
     cursor: pointer;
+    /* ⚠ `opacity: 0` does not hide the browser's own focus ring. Every other
+       select here replaces the UA `outline: auto` with a copper one, so it
+       never shows; this one was left with the default, and after a click it
+       drew Chrome's white ring on top of the cell's copper one — two rings,
+       one of them not ours. The cell below carries the visible ring; the
+       control that actually holds focus must draw nothing. */
+    outline: none;
+
+    /* ⚠ An invisible control still dresses its popup. Chrome takes the option
+       list's ground, its selected row and its font from the <select>'s own
+       computed style — not from the `option` rules, which only reach the rows
+       themselves. Left unstyled, this one computed to black-on-white in Arial
+       while every other picker here was 204,211,220 on transparent in the
+       panel's UI face, so the destination list opened as a white system menu
+       with a blue selected row: the same list, wearing the wrong clothes.
+       `opacity: 0` hides the control, never the popup it opens. */
+    font-family: var(--font-ui);
+    font-size: 0.84rem;
+    color: var(--text);
+    background: transparent;
   }
   /* The label the cell actually shows. Wraps, centres, and breaks inside a
      word only if one is too long for 65px on its own. */
   .colhead-text {
     pointer-events: none;
+    /* Belt to the braces above: the select swallows the pointer, so a drag
+       cannot start here — but a long-press on a touch screen, or a selection
+       dragged in from outside the grid, would otherwise highlight a label
+       that is meant to read as part of the control. */
+    user-select: none;
     width: 100%;
     text-align: center;
     font-family: var(--font-ui);
@@ -1077,9 +1176,7 @@
     white-space: normal;
     overflow-wrap: anywhere;
     color: var(--text);
-  }
-  .colhead.on .colhead-text {
-    color: var(--copper-bright);
+    flex: 0 0 auto;
   }
   /* The focus ring moves to the cell: the select itself is invisible, so its
      own outline would be too. */
@@ -1140,11 +1237,14 @@
     flex-wrap: wrap;
   }
 
-  .rowhead.on,
-  .colhead.on {
-    border-color: var(--copper-deep);
-    background: rgba(192, 137, 74, 0.08);
-  }
+  /* ⚠ A selector looks the same whether or not it names something.
+     There used to be a lit state here — copper border, tinted ground, copper
+     text — and with four rows, four columns and two jacks on screen it made
+     the block read as ten different-looking controls: a grid where most
+     pickers were dark and a few glowed, changing shape as you filled it in.
+     The routing is already legible from the cells, which are the thing that
+     actually carries a depth, and from the "N routed" count in the bar. So
+     every picker keeps the unchosen look, and only the cells light up. */
 
   /* Centred, in the panel's own UI face, and a step up in size.
      `font-family` is set rather than left to `font: inherit`: a <select> is a
@@ -1170,8 +1270,18 @@
     color: var(--text);
     cursor: pointer;
   }
-  .rowhead.on select {
-    color: var(--copper-bright);
+  /* No arrow on the grid's own pickers. A source row and a destination cell
+     are read as a pair — one names what moves, the other what it moves — and
+     only the row could carry a chevron, because the destination's control is
+     invisible and its label has to wrap. One of the two having an arrow made
+     them look like different kinds of control, which is the thing this whole
+     block is trying not to do. `appearance: none` removes the arrow and the
+     UA bezel with it; the popup, the keyboard handling and the accessible
+     name are untouched. The expander's jacks keep theirs — they are ordinary
+     rows in a rail, not cells in a grid. */
+  .rowhead select {
+    appearance: none;
+    -webkit-appearance: none;
   }
   /* The option list is drawn by the OS and centring it is not reliably
      supported, so it is left to read left-aligned — the closed control is
@@ -1378,6 +1488,89 @@
     flex-wrap: wrap;
     gap: 8px;
   }
+
+  /* M45c — the CC number, and shortcuts to the controllers that have names.
+     Built out of the same `.field` the jacks use so the block reads as one
+     more row of the same kind, with the number where their select sits. */
+  /* ⚠ The left column is an `auto` grid track, so a paragraph in it sizes the
+     track by its *max-content* — one unwrapped line — and every pixel that
+     wins comes off the LFO rail beside it, which has a 300px floor and starts
+     wrapping its segmented controls when it hits it. Adding the CC note took
+     the column from 506px to 628 and folded SHAPE onto two rows. Capping the
+     prose is what keeps the split where the grid wants it; the measure is a
+     comfortable one to read anyway. */
+  .col-main .note {
+    max-width: 56ch;
+  }
+
+  /* One line: the number, then the shortcuts to the controllers that have
+     names. `nowrap` and a shrinkable preset row rather than `flex-wrap`,
+     because wrapping put the shortcuts on a line of their own and they read
+     as a second, unrelated control there. Below ~360px the phone rule at the
+     bottom lets them wrap again, which is the one width where they must. */
+  .midicc {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .midicc .field {
+    flex: 0 0 auto;
+    padding-right: 10px;
+  }
+  .midicc input {
+    width: 4.5rem;
+    min-width: 0;
+    padding: 4px 6px;
+    border: none;
+    border-radius: 3px;
+    background: transparent;
+    font-family: var(--font-ui);
+    font-size: 0.84rem;
+    text-align: center;
+    color: var(--text);
+  }
+  .midicc input:focus-visible {
+    outline: 2px solid var(--copper);
+    outline-offset: 1px;
+  }
+  .cc-presets {
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+    gap: 4px;
+  }
+  /* Sized to their labels, not stretched across the line: under the grid this
+     row has 600px to play with, and four buttons growing to fill it read as
+     four big empty slabs rather than as shortcuts beside a number. */
+  .cc-presets button {
+    flex: 0 1 auto;
+    min-width: 4.5rem;
+    padding: 4px 8px;
+    white-space: nowrap;
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius);
+    background: var(--bg-sunken);
+    font-family: var(--font-ui);
+    font-size: 0.62rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    cursor: pointer;
+    transition:
+      border-color 120ms,
+      color 120ms;
+  }
+  .cc-presets button:hover {
+    border-color: var(--hairline-strong);
+    color: var(--text);
+  }
+  .cc-presets button.on {
+    border-color: var(--copper-deep);
+    background: rgba(192, 137, 74, 0.08);
+    color: var(--copper-bright);
+  }
   /* The expander rows, built like the grid's own headers rather than as a
      label with a browser dropdown after it: same border, same sunken ground,
      same lit state when the jack is carrying something. */
@@ -1402,10 +1595,6 @@
       border-color 120ms,
       background 120ms;
   }
-  .field.on {
-    border-color: var(--copper-deep);
-    background: rgba(192, 137, 74, 0.08);
-  }
   .field-label {
     flex: none;
     font-size: 0.58rem;
@@ -1414,12 +1603,6 @@
     text-transform: uppercase;
     color: var(--text-faint);
     white-space: nowrap;
-  }
-  .field.on .field-label {
-    color: var(--copper);
-  }
-  .field.on select {
-    color: var(--copper-bright);
   }
 
   .empty {
@@ -1451,6 +1634,13 @@
        longer in there — it is a full-width fader under the grid, which needs
        no narrow-screen special case. */
     .bar {
+      flex-wrap: wrap;
+    }
+
+    /* The one width where the CC shortcuts cannot share a line with the
+       number and still be readable — four labels plus a 4.5rem field needs
+       ~340px, and the rail here is narrower than that. */
+    .midicc {
       flex-wrap: wrap;
     }
 
