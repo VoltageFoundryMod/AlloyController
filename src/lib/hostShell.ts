@@ -20,49 +20,27 @@
  * wrong to grow into it.
  */
 
+import { callNative, isHostShell, nativeFunctions } from "./juceBridge";
+
+export { isHostShell };
+
 /**
- * The function bag JUCE's WebBrowserComponent injects.
+ * Whether this shell registered the resize function.
  *
- * Present only inside the plugin and the standalone app, and only once JUCE's
- * own script has run. Typed loosely because it is somebody else's object and
- * this file touches exactly one corner of it.
+ * ⚠️ Resolved by *asking the backend what it registered*, not by calling and
+ * seeing what happens. An earlier version of this file probed
+ * `window.__JUCE__.getNativeFunction` — which JUCE does not put there; it lives
+ * in the frontend module and is built on top of `window.__JUCE__.backend`. The
+ * probe therefore answered "not a host shell" in the plugin as well as in the
+ * browser, and the drawer resize silently never happened anywhere. See
+ * juceBridge.ts.
  */
-interface JuceBridge {
-  getNativeFunction?(name: string): (...args: unknown[]) => Promise<unknown>;
-}
+let hasResize: boolean | null = null;
 
-function bridge(): JuceBridge | null {
-  if (typeof window === "undefined") return null;
-  return ((window as unknown as { __JUCE__?: JuceBridge }).__JUCE__ ??
-    null) as JuceBridge | null;
-}
-
-/** True when running inside the VST3 plugin or the standalone app. */
-export function isHostShell(): boolean {
-  return typeof bridge()?.getNativeFunction === "function";
-}
-
-/**
- * Resolved once. `getNativeFunction` throws for a name the native side did not
- * register, which is the case for any host shell older than the function being
- * asked for — so a miss has to be permanent and silent rather than an
- * exception on every call.
- */
-let resolveExtraHeight: ((...a: unknown[]) => Promise<unknown>) | null = null;
-let resolved = false;
-
-function extraHeightFn() {
-  if (resolved) return resolveExtraHeight;
-  resolved = true;
-  try {
-    resolveExtraHeight =
-      bridge()?.getNativeFunction?.("setExtraHeight") ?? null;
-  } catch {
-    // Not registered by this shell. Browser behaviour is the fallback, and it
-    // is a correct behaviour rather than a degraded one.
-    resolveExtraHeight = null;
-  }
-  return resolveExtraHeight;
+function canResize(): boolean {
+  if (hasResize === null)
+    hasResize = isHostShell() && nativeFunctions().includes("setExtraHeight");
+  return hasResize;
 }
 
 let lastRequested = -1;
@@ -85,18 +63,14 @@ let lastRequested = -1;
  */
 export function requestExtraHeight(px: number): boolean {
   const want = Math.max(0, Math.round(px));
-  if (want === lastRequested) return resolveExtraHeight !== null;
+  if (want === lastRequested) return canResize();
 
-  const fn = extraHeightFn();
-  if (!fn) return false;
+  if (!canResize()) return false;
 
   lastRequested = want;
-  try {
-    void fn(want);
-  } catch {
-    // The window refused or the shell went away mid-call. Nothing to recover:
-    // the page is still correct, it is merely taller than the window.
-  }
+  // Fire and forget: the page does not branch on the answer, it only needs the
+  // call to have arrived.
+  void callNative("setExtraHeight", want);
   return true;
 }
 

@@ -66,6 +66,7 @@
   import { ccToFloat, floatToCC } from "../../lib/paramMap";
   import { formatValue, posToValue, valueToPos } from "../../lib/paramMapTypes";
   import { midi } from "../../lib/midi";
+  import { paramId } from "../../lib/activeModule";
   import Glyph, { type GlyphName } from "./Glyph.svelte";
 
   let {
@@ -165,12 +166,44 @@
     midi.sendCC(param.cc, cc);
   }
 
+  /**
+   * Tell the host a gesture on this control began or ended.
+   *
+   * ⚠️ This is what makes a DAW's "click Automate, then click a control" flow
+   * work: a host latches onto the parameter that reports a *gesture*, not onto
+   * one whose value merely changed. Without it the plugin looks unautomatable
+   * however complete its parameter list is.
+   *
+   * Emitted unconditionally, and the transport drops it on the floor in every
+   * shell but the plugin — which is what keeps this component from knowing
+   * which shell it is in.
+   */
+  function gesture(begin: boolean) {
+    if (disabled) return;
+    midi.gesture(paramId(param.name), begin);
+  }
+
+  /**
+   * Wrap an instantaneous change in a gesture pair.
+   *
+   * A wheel notch, an arrow key or a double-click has no natural beginning and
+   * end, but a host still needs both to latch onto — so the pair is synthesised
+   * around the change. Without this, every input path except dragging would be
+   * invisible to the automation flow.
+   */
+  function touch(change: () => void) {
+    gesture(true);
+    change();
+    gesture(false);
+  }
+
   function onPointerDown(e: PointerEvent) {
     if (e.button !== 0 || disabled) return;
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
     dragging = true;
     dragPos = pos;
     lastY = e.clientY;
+    gesture(true);
     e.preventDefault();
   }
 
@@ -187,6 +220,7 @@
   function endDrag(e: PointerEvent) {
     if (!dragging) return;
     dragging = false;
+    gesture(false);
     (e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId);
   }
 
@@ -194,39 +228,49 @@
     if (disabled) return;
     e.preventDefault();
     const dir = e.deltaY < 0 ? 1 : -1;
-    commit(pos + dir * NUDGE * (e.shiftKey ? FINE : 1));
+    touch(() => commit(pos + dir * NUDGE * (e.shiftKey ? FINE : 1)));
   }
 
   function onDblClick() {
-    commit(valueToPos(param, param.default));
+    touch(() => commit(valueToPos(param, param.default)));
   }
 
   function onKeyDown(e: KeyboardEvent) {
     const step = e.shiftKey ? NUDGE * FINE : NUDGE;
+
+    // The target is resolved before anything is committed, so an unhandled key
+    // leaves without emitting a gesture pair for a change that never happened.
+    let next: number | null = null;
+
     switch (e.key) {
       case "ArrowUp":
       case "ArrowRight":
-        commit(pos + step);
+        next = pos + step;
         break;
       case "ArrowDown":
       case "ArrowLeft":
-        commit(pos - step);
+        next = pos - step;
         break;
       case "Home":
-        commit(0);
+        next = 0;
         break;
       case "End":
-        commit(1);
+        next = 1;
         break;
       case "PageUp":
-        commit(pos + NUDGE * 5);
+        next = pos + NUDGE * 5;
         break;
       case "PageDown":
-        commit(pos - NUDGE * 5);
+        next = pos - NUDGE * 5;
         break;
       default:
         return;
     }
+
+    // Copied to a const: narrowing a `let` to non-null does not survive being
+    // captured by the closure below.
+    const target = next;
+    touch(() => commit(target));
     e.preventDefault();
   }
 

@@ -14,6 +14,7 @@
    */
   import type { CCParam } from "../../lib/paramMap";
   import { midi } from "../../lib/midi";
+  import { paramId } from "../../lib/activeModule";
   import Glyph, { type GlyphName } from "./Glyph.svelte";
 
   let {
@@ -74,7 +75,19 @@
     // Send the lower bound of the option's CC range; the firmware accepts the
     // whole band.
     const ccVal = opts[idx].ccMin;
+
+    // ⚠️ Bracketed by a gesture pair so a DAW's "click Automate, then click a
+    // control" flow latches onto this parameter. A discrete control has no
+    // drag to bound, so the pair is synthesised around the single change —
+    // without it, selectors would be the one kind of control on the panel that
+    // could not be armed by clicking it. The transport discards these in every
+    // shell but the plugin, so this component still does not know which shell
+    // it is in.
+    const id = paramId(param.name);
+    midi.gesture(id, true);
     midi.sendCC(param.cc, ccVal);
+    midi.gesture(id, false);
+
     onchange?.(ccVal);
   }
 

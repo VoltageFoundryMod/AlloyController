@@ -14,15 +14,43 @@
  *
  * ⚠️ The rule that keeps that true: **no component may know which shell it is
  * in.** Nothing here injects behaviour into the page beyond the transport
- * bridge — no per-shell props, no feature flags decided on this side. The two
- * features that differ (the serial drawer, the port picker) are decided by what
- * the transport reports it supports.
+ * bridge — no per-shell props, no feature flags decided on this side. The
+ * features that differ (the serial drawer, the port picker, the native MIDI
+ * transport) are decided by what the transport reports it supports.
+ *
+ * ── The bridge ───────────────────────────────────────────────────────────────
+ *
+ * Five native functions and two events, and between them they are the whole
+ * reason the plugin can be automated:
+ *
+ *   page → native   alloyPorts()         enumerate the machine's MIDI ports
+ *                   alloyOpen(out, in)   open them; the plugin owns them, not
+ *                                        the DAW — VST3 will not carry SysEx
+ *                   alloySend(bytes)     put a message on the wire, snooped on
+ *                                        the way past for parameter changes
+ *                   alloyGesture(id, b)  a drag started or ended
+ *                   alloyBind(mod, ch)   which module, which channel
+ *
+ *   native → page   alloyMidiIn          a *batch* of messages: bytes from the
+ *                                        module, and the CC the native side
+ *                                        synthesises when an automation lane
+ *                                        moves — which is what makes the panel
+ *                                        follow automation with no UI code at
+ *                                        all. Batched because each event is a
+ *                                        JSON round trip and the scan runs at
+ *                                        128 Hz; see onMidiToEditor.
+ *
+ * ⚠️ `alloyGesture` is the one that is easy to leave out and impossible to work
+ * around. A host latches its "automate this" affordance onto the parameter that
+ * reports a *gesture*, not onto one whose value merely changed — so without it,
+ * clicking a knob in this window does nothing in Reason's automation flow no
+ * matter how complete the parameter list is.
  */
 class AlloyControllerEditor final : public juce::AudioProcessorEditor
 {
   public:
     explicit AlloyControllerEditor(AlloyControllerProcessor&);
-    ~AlloyControllerEditor() override = default;
+    ~AlloyControllerEditor() override;
 
     void resized() override;
 
@@ -53,10 +81,17 @@ class AlloyControllerEditor final : public juce::AudioProcessorEditor
      */
     void setExtraHeight(int px);
 
+    /** The machine's MIDI ports, as the page's picker wants them. */
+    juce::var portList() const;
+
+    /** Push a batch of messages at the page as one `alloyMidiIn` event. */
+    void toPage(const std::vector<AlloyControllerProcessor::RawMessage>&);
+
     /** Window height with every drawer shut. The base the above adds to. */
     int baseHeight  = 800;
     int extraHeight = 0;
 
+    AlloyControllerProcessor& processor;
     juce::WebBrowserComponent webView;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(AlloyControllerEditor)

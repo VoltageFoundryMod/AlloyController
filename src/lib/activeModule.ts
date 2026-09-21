@@ -27,6 +27,17 @@ export interface ModuleInfo {
   readonly name: string;
   /** Two-byte SysEx device signature following the 0x7D manufacturer byte. */
   readonly sysexDev: readonly [number, number];
+  /**
+   * The namespace this module's parameters carry in the plugin's parameter
+   * list — `flux.cutoff`, `coil.echotime`.
+   *
+   * ⚠️ Must match VST_MODULE_KEYS in tools/gen_params.py. The two modules reuse
+   * CC numbers for different controls, so the plugin declares the union of both
+   * namespaced; these strings are hashed into VST3 ParamIDs, which makes them a
+   * released interface — changing one detaches every automation lane a user has
+   * saved against that module.
+   */
+  readonly paramNs: string;
 }
 
 export const MODULES: Readonly<Record<string, ModuleInfo>> = {
@@ -34,13 +45,28 @@ export const MODULES: Readonly<Record<string, ModuleInfo>> = {
     id: "alloyflux",
     name: "AlloyFlux",
     sysexDev: [0x41, 0x46], // 'A','F'
+    paramNs: "flux",
   },
   alloycoil: {
     id: "alloycoil",
     name: "Alloy Coil",
     sysexDev: [0x41, 0x43], // 'A','C'
+    paramNs: "coil",
   },
 } as const;
+
+/**
+ * A parameter's id in the plugin's parameter list, for the module currently
+ * being driven.
+ *
+ * Used only to name a control when telling the host that a drag started or
+ * ended. It resolves to a string everywhere, including the browser, where the
+ * transport discards it — which is what lets a component report gestures
+ * without knowing which shell it is in.
+ */
+export function paramId(name: string): string {
+  return `${currentModule().paramNs}.${name}`;
+}
 
 /** Every module this build knows about, in the order the badge offers them. */
 export const MODULE_LIST: readonly ModuleInfo[] = Object.values(MODULES);

@@ -11,10 +11,15 @@
   } from "../lib/activeModule";
   import { midi } from "../lib/midi";
   import { serial } from "../lib/serial";
-  import { isNativeShell } from "../lib/platform";
+  import { hasBrowserTransports, isNativeShell } from "../lib/platform";
 
   // Constant for the page's lifetime — which shell we are in cannot change.
   const nativeShell = isNativeShell();
+  // Whether the browser's own transports are worth offering here at all. False
+  // in the plugin, where a native port is already carrying everything and the
+  // two sections below would be nothing but greyed-out rows explaining browser
+  // limitations to someone who is not in a browser.
+  const browserTransports = hasBrowserTransports();
 
   interface Props {
     /**
@@ -53,6 +58,16 @@
   // On page load: scan MIDI (uses cached permission — no prompt if already granted)
   // and silently reconnect any previously-granted serial port.
   onMount(async () => {
+    // ⚠️ The plugin first, and exclusively. Web MIDI is not merely a worse
+    // option inside the plugin's WebView — `navigator.requestMIDIAccess()`
+    // cannot be granted there, so scanning would spend a second failing and
+    // then leave the store claiming the page is unsupported. The plugin owns
+    // the port itself; see lib/nativeMidi.ts.
+    if (midi.isNative()) {
+      await midi.connectNative();
+      return;
+    }
+
     if ($midi.supported) await midi.scan();
     if ($serial.supported) await serial.autoConnect();
     // Same idea as serial's auto-reconnect above, and the same silence when
@@ -307,15 +322,24 @@ Asking again every 5 s — it will pick up on its own once something answers."
       <!-- The link-state badge describes whichever transport is sending, so it
            renders in that transport's section and nowhere else. Showing it here
            while the page is on Bluetooth would read as a claim about the USB
-           port, which is precisely the conflation this badge exists to undo. -->
-      {#if $midi.transport === "webmidi"}
-        {@render linkState()}
-      {:else}
+           port, which is precisely the conflation this badge exists to undo.
+
+           ⚠️ The Bluetooth case is the one named, and the link state is the
+           fallback — not the other way round. Written as `if webmidi … else
+           Bluetooth` this was correct only while there were exactly two
+           transports, and it silently became wrong the moment a third arrived:
+           the plugin's native port is a MIDI port in every sense the user cares
+           about, and it reported "Bluetooth active" with no Bluetooth in
+           sight. A new transport should default to describing its link, not to
+           claiming it is something else. -->
+      {#if $midi.transport === "ble"}
         <span
           class="badge"
           title="Sends are going over Bluetooth. This port is still listening — inbound MIDI is never filtered by port."
           >Bluetooth active</span
         >
+      {:else}
+        {@render linkState()}
       {/if}
       <select
         value={$midi.selectedOutput}
@@ -348,7 +372,14 @@ Asking again every 5 s — it will pick up on its own once something answers."
        Hold MODE on the module for ~3 s first: it advertises for 60 s and is
        invisible the rest of the time, which is what keeps a rack on a stage
        from being discoverable all night. There is no PIN — the module pairs
-       with no bonding at all. -->
+       with no bonding at all.
+
+       Hidden in the plugin: WebView2 ships no Web Bluetooth, and the native
+       MIDI port is already the whole story there. Note this is NOT gated on
+       `nativeShell` like MIDI and Serial are — the phone apps reach BLE through
+       CoreBluetooth / Android BLE rather than the browser, so Bluetooth is the
+       one transport that must stay on offer there. -->
+  {#if browserTransports}
   <div class="conn-section">
     <span class="conn-label">Bluetooth</span>
     {#if !$midi.bleSupported}
@@ -385,10 +416,14 @@ Asking again every 5 s — it will pick up on its own once something answers."
       >
     {/if}
   </div>
+  {/if}
 
   <!-- Serial. Hidden in the native shells for the same reason as MIDI above —
-       Web Serial exists on no mobile platform, and there is no cable anyway. -->
-  {#if !nativeShell}
+       Web Serial exists on no mobile platform, and there is no cable anyway.
+       Hidden in the plugin too: it is the development console, it needs a
+       browser API the WebView does not have, and everything the page actually
+       needs goes over MIDI. -->
+  {#if !nativeShell && browserTransports}
   <div class="conn-section">
     <span class="conn-label">Serial</span>
     {#if !$serial.supported}

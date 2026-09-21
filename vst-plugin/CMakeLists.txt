@@ -102,11 +102,19 @@ set_target_properties(AlloyControllerWeb PROPERTIES POSITION_INDEPENDENT_CODE TR
 # ─────────────────────────────────────────────────────────────────────────────
 # The plugin
 #
-# Registered as an **instrument** with a silent stereo output. It costs an idle
-# bus and buys the three things that matter: it lands on a MIDI track in every
-# host, it can receive host note events to forward to the module, and it is
-# automatable. An effect-category build would sit on an audio track, where MIDI
-# cannot reach it.
+# Registered as an **effect** (kFx) with a stereo in/out pass-through, so it
+# drops onto an ordinary audio track as an insert. This reverses an earlier
+# decision to register as kInstrument; the reasoning is recorded in the design
+# doc's "Plugin category" section, and the short version is that the instrument
+# slot bought a host note path we never implemented and cost the placement
+# users actually wanted.
+#
+# ⚠️ The processor passes its input through untouched. An instrument that
+# clears its buffer is correct; an insert that clears its buffer mutes the
+# track. See the note on processBlock().
+#
+# NEEDS_MIDI_INPUT stays TRUE. Hosts differ on whether they will route MIDI to
+# an insert, and the ones that will should be able to feed the module notes.
 #
 # NEEDS_MIDI_OUTPUT is deliberately FALSE. The plugin opens the module's MIDI
 # port itself and the DAW is not in the MIDI path — VST3 will not carry our
@@ -119,6 +127,12 @@ juce_add_plugin(AlloyController
     COMPANY_COPYRIGHT       "Copyright © 2026 Voltage Foundry Modular"
     PLUGIN_MANUFACTURER_CODE Vfmd
     PLUGIN_CODE             Alcn
+    # ⚠️ Set explicitly. Left to JUCE this is derived from COMPANY_NAME and
+    # comes out as "com.Voltage Foundry Modular.AlloyController" — spaces and
+    # all, which is not a valid bundle identifier and which macOS code signing
+    # and notarisation reject. Cheap to fix now and expensive once released,
+    # because the identifier is how the OS tells one build from another.
+    BUNDLE_ID               "com.vfmod.alloycontroller"
     FORMATS                 VST3 Standalone
     PRODUCT_NAME            "Alloy Controller"
     # The app icon, mainly visible on the standalone build's window and .exe.
@@ -128,10 +142,14 @@ juce_add_plugin(AlloyController
     # `public/` and not `dist/`: these are the committed originals.
     ICON_BIG                "${CMAKE_CURRENT_SOURCE_DIR}/../web-configurator/public/pwa-512x512.png"
     ICON_SMALL              "${CMAKE_CURRENT_SOURCE_DIR}/../web-configurator/public/pwa-64x64.png"
-    IS_SYNTH                TRUE
+    IS_SYNTH                FALSE
     NEEDS_MIDI_INPUT        TRUE
     NEEDS_MIDI_OUTPUT       FALSE
     IS_MIDI_EFFECT          FALSE
+    # What a host shows in its plugin browser. Without this JUCE derives a
+    # category from IS_SYNTH alone, and "Fx" on its own leaves the plugin in
+    # whatever bucket the host uses for the uncategorised.
+    VST3_CATEGORIES         "Fx" "Tools"
     EDITOR_WANTS_KEYBOARD_FOCUS TRUE
     NEEDS_WEB_BROWSER       TRUE
     # Links WebView2 statically, so nothing has to ship or locate a loader DLL
@@ -142,7 +160,19 @@ juce_add_plugin(AlloyController
 
 target_sources(AlloyController PRIVATE
     src/PluginProcessor.cpp
-    src/PluginEditor.cpp)
+    src/PluginEditor.cpp
+    src/ParamBridge.cpp
+    src/MidiLink.cpp)
+
+# ⚠️ MSVC reads narrow string literals in the *system* codepage unless told
+# otherwise, and these sources are UTF-8. Without this, every non-ASCII
+# character in a user-facing string is transcoded twice and reaches the UI as
+# mojibake — an em dash in a MIDI error message arrived as "â€"". It is a
+# compiler default, not a source problem, so the fix belongs here rather than in
+# a rule about which characters may appear in a literal.
+if(MSVC)
+    target_compile_options(AlloyController PRIVATE /utf-8)
+endif()
 
 target_compile_definitions(AlloyController PUBLIC
     JUCE_WEB_BROWSER=1
@@ -165,9 +195,45 @@ target_compile_definitions(AlloyController PUBLIC
 
 target_link_libraries(AlloyController PRIVATE
     AlloyControllerWeb
+    # The module's MIDI port is opened here rather than by the host, so the
+    # plugin needs the device layer and not only the processor one.
+    juce::juce_audio_devices
     juce::juce_audio_utils
     juce::juce_gui_extra
     PUBLIC
     juce::juce_recommended_config_flags
     juce::juce_recommended_lto_flags
     juce::juce_recommended_warning_flags)
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Parameter check (M48)
+#
+# A console build of the parameter layer alone — no plugin instance, no MIDI
+# port, no window — so it runs in CI on any platform the plugin configures on.
+# See test/params_check.cpp for what it defends and why.
+#
+# Not part of ALL: `make vst` should not pay for it, and `make vst-params-check`
+# is where it belongs.
+# ─────────────────────────────────────────────────────────────────────────────
+juce_add_console_app(AlloyParamsCheck PRODUCT_NAME "AlloyParamsCheck")
+
+target_sources(AlloyParamsCheck PRIVATE
+    test/params_check.cpp
+    src/ParamBridge.cpp)
+
+if(MSVC)
+    target_compile_options(AlloyParamsCheck PRIVATE /utf-8)
+endif()
+
+target_compile_definitions(AlloyParamsCheck PUBLIC
+    JUCE_WEB_BROWSER=0
+    JUCE_USE_CURL=0
+    JUCE_STANDALONE_APPLICATION=1)
+
+target_link_libraries(AlloyParamsCheck PRIVATE
+    juce::juce_audio_processors
+    PUBLIC
+    juce::juce_recommended_config_flags
+    juce::juce_recommended_warning_flags)
+
+set_target_properties(AlloyParamsCheck PROPERTIES EXCLUDE_FROM_ALL TRUE)

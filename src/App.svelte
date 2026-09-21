@@ -34,6 +34,12 @@
   import PwaStatus from "./components/PwaStatus.svelte";
   import { setWakeLock, wakeLockSupported } from "./lib/wakeLock";
   import { hostShell } from "./lib/hostShell";
+  import { hasBrowserTransports } from "./lib/platform";
+
+  // Whether the browser's own transports are part of this shell's story. False
+  // in the plugin, where the serial console below is tooling for an API the
+  // WebView does not have.
+  const browserTransports = hasBrowserTransports();
 
   // The parameter table of whichever module is on the port, following it as
   // the discovery probe identifies one. Everything below reads this rather
@@ -189,13 +195,32 @@
   // derived value instead means these only re-run when the value they actually
   // care about changes.
   // ---------------------------------------------------------------------------
-  const ccStreamOn = $derived($midi.connected);
+  // ⚠️ Or running in the plugin, whether or not a module answered. Inbound CC
+  // there carries two things, and only one of them comes off a wire: the
+  // native side synthesises a CC for every parameter an automation lane moves,
+  // so this listener is what makes the panel follow automation. Gating it on a
+  // hardware connection left the panel dead to automation whenever the plugin
+  // was opened away from the module — which is most of the time in a DAW.
+  const ccStreamOn = $derived($midi.connected || midi.isNative());
   const syncKey = $derived($midi.deviceConnected ? $midi.syncNonce : -1);
   const serialOn = $derived($serial.connected);
   // M78c. A derived rather than a direct `$midi` read inside the effect, for
   // the reason the block above gives: this only changes when the transport
   // actually flips, and a flip is a moment the probe should restart anyway.
   const onBluetooth = $derived($midi.transport === "ble");
+
+  // ── The plugin's binding (M48) ─────────────────────────────────────────────
+  // Which module this instance drives and on which channel. The native side
+  // cannot work either out for itself: the two modules reuse CC numbers, so a
+  // CC is ambiguous without the module, and the channel is the page's to know.
+  //
+  // ⚠️ Not read from localStorage on the native side the way the browser build
+  // reads it. A session with two plugin instances needs each one bound to its
+  // own module, and a single shared browser key cannot express that — so the
+  // page tells the plugin, and the plugin saves it with the project.
+  $effect(() => {
+    midi.bindModule($activeModule.paramNs, midiChannel === 0 ? 1 : midiChannel);
+  });
 
   // ── Stacked layout (M78d) ──────────────────────────────────────────────────
   // One decision, taken here, used by the panel, the utility rail and the
@@ -446,7 +471,9 @@
       // own chooser, and no port to go stale or come back under a new name. A
       // rescan there would only churn the Web MIDI selection — and bumping
       // syncNonce off the back of it would restart this very loop.
-      if (!onBluetooth) void midi.scan();
+      // Nor in the plugin: there is no Web MIDI access to refresh there, and
+      // the native side enumerates on demand when the picker asks.
+      if (!onBluetooth && !midi.isNative()) void midi.scan();
 
       // Firmware older than the wildcard ignores a broadcast, so from here
       // also ask each known module by name. Only in the slow phase: it is
@@ -1090,7 +1117,12 @@
 
     <MidiMonitor bind:open={monitorOpen} />
 
-    <!-- Serial console drawer -->
+    <!-- Serial console drawer.
+         Hidden where the browser's own transports are not on offer — the
+         plugin and the standalone app. It is development tooling that needs a
+         Web Serial port the WebView cannot open, so there it is a drawer that
+         can only ever report being disconnected. -->
+    {#if browserTransports}
     <div class="console-drawer" class:open={consoleOpen}>
       <button class="console-tab" onclick={toggleConsole}>
         <span class="console-conn-dot" class:connected={$serial.connected}
@@ -1132,6 +1164,7 @@
         </div>
       {/if}
     </div>
+    {/if}
   </div>
 </div>
 

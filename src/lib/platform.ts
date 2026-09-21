@@ -1,7 +1,12 @@
 /**
- * Which of the three shells the Controller is running in — Milestone 80.
+ * Which shell the Controller is running in — Milestone 80, plus the plugin.
  *
- * One build now reaches users three ways, and they do not have the same
+ * ⚠️ This file is the one place allowed to ask that question. Components read
+ * the capability functions below; they do not test for a shell themselves,
+ * because a component that knows which shell it is in is a component that will
+ * drift between them.
+ *
+ * One build now reaches users four ways, and they do not have the same
  * capabilities:
  *
  *   • **Browser (Chrome/Edge, desktop or Android)** — everything works. Web
@@ -10,6 +15,10 @@
  *   • **Native shell (Capacitor, iOS or Android app)** — Bluetooth works,
  *     through CoreBluetooth / Android BLE rather than the browser. No Web MIDI
  *     and no Web Serial, because there is no USB cable in the picture.
+ *   • **Plugin / standalone (JUCE WebView)** — the module is reached through a
+ *     MIDI port the native side owns; see `lib/nativeMidi.ts`. No Web MIDI (the
+ *     WebView has no way to grant it), no Web Bluetooth, no Web Serial, and
+ *     none of them missed.
  *   • **Browser on iOS** — *nothing* works. WebKit ships none of the three
  *     APIs, and Chrome and Firefox on iOS are WebKit too, so the browser choice
  *     is not the user's mistake and telling them to switch browsers is wrong
@@ -21,8 +30,29 @@
  */
 
 import { isNativeShell } from "./bleLink";
+import { isHostShell } from "./hostShell";
 
-export { isNativeShell };
+export { isNativeShell, isHostShell };
+
+/**
+ * Whether the browser's own alternate transports — Web Bluetooth and Web
+ * Serial — are worth offering at all in this shell.
+ *
+ * False in the plugin and the standalone app, where the module is reached
+ * through a MIDI port the native side owns outright and neither browser API
+ * exists to fall back to. Rendering their sections there produces three
+ * greyed-out rows explaining *browser* limitations to someone who is not in a
+ * browser, beside a transport that is already working — the same mistake the
+ * MIDI section avoids in the phone shells, for the same reason.
+ *
+ * ⚠️ Not the same question as `isNativeShell()`, and the two must not be
+ * merged. The Capacitor apps have no Web Serial either, but their Bluetooth
+ * *does* work — through CoreBluetooth / Android BLE rather than the browser —
+ * so BLE stays on offer there and is hidden only here.
+ */
+export function hasBrowserTransports(): boolean {
+  return !isHostShell();
+}
 
 /**
  * Where to send an iOS visitor who has reached the web build.

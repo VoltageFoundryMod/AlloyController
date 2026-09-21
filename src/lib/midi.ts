@@ -31,9 +31,16 @@ import { SYSEX_MFR, activeDev, type SysExDev } from "./patchSync";
 
 import { writable, get, type Writable } from "svelte/store";
 import { bleMidi } from "./bleMidi";
+import { nativeMidi } from "./nativeMidi";
 
-/** Which wire the page is currently talking over. */
-export type MidiTransport = "webmidi" | "ble";
+/**
+ * Which wire the page is currently talking over.
+ *
+ * `native` is the plugin's own port, opened by the JUCE side rather than by
+ * this page — see nativeMidi.ts. Web MIDI is unavailable inside the plugin's
+ * WebView, so in that shell `native` is not a preference but the only option.
+ */
+export type MidiTransport = "webmidi" | "ble" | "native";
 
 export type MidiPortInfo = { id: string; name: string };
 
@@ -667,6 +674,17 @@ function createMidi() {
    * answer a fresh access gives for everything except a stale port.
    */
   async function scan(opts: { force?: boolean } = {}): Promise<void> {
+    // In the plugin there is no Web MIDI access to refresh — but there is
+    // something worth retrying, and it is the reason the Refresh button earns
+    // its place there: re-enumerating re-opens every input, so a port that
+    // another application was holding a moment ago is picked up now. Without
+    // this the only way out of a lost port was to quit everything and start
+    // again in the right order.
+    if (nativeMidi.isAvailable()) {
+      await connectNative();
+      return;
+    }
+
     if (scanInFlight) return scanInFlight;
     const now = performance.now();
     if (access && !opts.force && now - lastAccessRequest < kFreshAccessMinMs) {
@@ -798,6 +816,21 @@ function createMidi() {
    */
   function sendRaw(bytes: number[] | Uint8Array): void {
     // M78c — the whole transport switch, for every sender in this file.
+    if (get(store).transport === "native") {
+      // The native side owns the port and does its own accounting of what
+      // reaches the wire, but the traffic tap and the byte counters live here
+      // and are transport-independent, so they are fed exactly as the other
+      // two branches feed them.
+      nativeMidi.send(bytes);
+      emitTraffic("out", bytes, "Plugin");
+      store.update((s) => ({
+        ...s,
+        txBytes: s.txBytes + bytes.length,
+        error: null,
+      }));
+      return;
+    }
+
     if (get(store).transport === "ble") {
       if (!bleMidi.isConnected()) {
         store.update((s) => ({
@@ -1100,6 +1133,108 @@ function createMidi() {
   }
 
   // ---------------------------------------------------------------------------
+  // The plugin's own port (M48).
+  //
+  // Web MIDI is not available inside the plugin's WebView — there is no
+  // permission UI to grant it and the page is not on an origin that could be
+  // granted one — so in that shell this is not one transport among three, it is
+  // the only one. `connectNative()` is therefore called unconditionally on
+  // mount and simply reports false everywhere else.
+  // ---------------------------------------------------------------------------
+
+  let nativeUnsubscribe: (() => void) | null = null;
+
+  /** The port most likely to be the module, by name. Same heuristic as the
+   *  Web MIDI picker: a port that names itself is better than the first one in
+   *  an arbitrary enumeration order. */
+  function pickNative(ports: { id: string; name: string }[]): string {
+    const named = ports.find((p) => /alloy|flux|coil/i.test(p.name));
+    return (named ?? ports[0])?.id ?? "";
+  }
+
+  /**
+   * Bring up the plugin's MIDI transport.
+   *
+   * Returns false outside the plugin, which is every other shell, and leaves
+   * the store untouched there — so calling it on mount costs nothing in the
+   * browser and in the phone apps.
+   */
+  async function connectNative(): Promise<boolean> {
+    if (!nativeMidi.isAvailable()) return false;
+
+    const state = await nativeMidi.ports();
+
+    const outputs = state.outputs;
+    const inputs = state.inputs;
+
+    // A port already open — a reloaded session — wins over the heuristic: the
+    // native side restored it from the saved project and it is the binding the
+    // user chose, not a guess.
+    //
+    // Only the output is chosen. Inbound is every port, the way Web MIDI works
+    // in a browser — see nativeMidi.open().
+    const outId = state.openOutput || pickNative(outputs);
+
+    const { ok, error } = await nativeMidi.open(outId);
+
+    // Inbound is wired once and never torn down while the page lives: it also
+    // carries the CC the native side synthesises for automation, which must
+    // keep arriving even when no hardware port could be opened at all.
+    if (!nativeUnsubscribe)
+      nativeUnsubscribe = nativeMidi.onMidiIn((bytes) =>
+        handleMidiBytes(bytes, "Plugin"),
+      );
+
+    store.update((s) => ({
+      ...s,
+      supported: true,
+      scanned: true,
+      transport: "native",
+      connected: ok,
+      deviceConnected: ok,
+      outputs,
+      inputs,
+      selectedOutput: outId || null,
+      // Nothing is "selected" — every input is listened on. Left null so the
+      // UI does not imply a choice that is not being made.
+      selectedInput: null,
+      // A port being open says nothing about a *module* being behind it. The
+      // discovery probe answers that, exactly as it does over USB and BLE.
+      moduleAnswered: false,
+      moduleName: null,
+      probeFailed: false,
+      answeredOutput: null,
+      syncNonce: s.syncNonce + 1,
+      error: ok ? null : error || "Could not open the MIDI port",
+    }));
+
+    return ok;
+  }
+
+  /** Repoint the plugin at a different output port, from the page's picker. */
+  async function selectNative(outId: string): Promise<boolean> {
+    if (!nativeMidi.isAvailable()) return false;
+
+    const { ok, error } = await nativeMidi.open(outId);
+
+    store.update((s) => ({
+      ...s,
+      selectedOutput: outId || null,
+      connected: ok,
+      deviceConnected: ok,
+      userPickedOutput: true,
+      moduleAnswered: false,
+      moduleName: null,
+      probeFailed: false,
+      answeredOutput: null,
+      syncNonce: s.syncNonce + 1,
+      error: ok ? null : error || "Could not open the MIDI port",
+    }));
+
+    return ok;
+  }
+
+  // ---------------------------------------------------------------------------
   // Discovery probe state, reported by App.svelte as it runs.
   //
   // Kept here rather than in the component because the connection bar and the
@@ -1174,6 +1309,19 @@ function createMidi() {
     // connected state at all.  Marks the choice explicit so auto-selection
     // stops second-guessing it.
     selectOutput: (id: string) => {
+      // ⚠️ In the plugin the port is opened by the native side, not by this
+      // page, so a pick has to be carried across the bridge. Updating the
+      // store alone would move the dropdown and leave the plugin talking to
+      // whatever port it opened on load — the page would look repointed and
+      // control the wrong module, or nothing.
+      //
+      // Handled here rather than in the picker so the component still does not
+      // know which shell it is in.
+      if (nativeMidi.isAvailable()) {
+        void selectNative(id);
+        return;
+      }
+
       store.update((s) => ({
         ...s,
         selectedOutput: id,
@@ -1192,6 +1340,13 @@ function createMidi() {
     onTraffic,
     resetCounters,
     shouldIgnoreInbound,
+    // M48 — the plugin transport. No-ops outside the plugin, so callers need
+    // no shell test of their own.
+    connectNative,
+    selectNative,
+    isNative: () => nativeMidi.isAvailable(),
+    gesture: nativeMidi.gesture,
+    bindModule: nativeMidi.bind,
   };
 }
 
