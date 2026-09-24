@@ -185,9 +185,19 @@
     midi.sendCC(param.cc, floatToCC(param, v));
   }
 
+  /**
+   * Snapped through zero, the same one-CC-step window the drag uses.
+   *
+   * ⚠ A ±1 depth has no CC for exact zero: centre is CC 63.5, so a cleared
+   * cell goes out as CC 64 and every patch dump brings it back as +0.0079 —
+   * which rounds to "1" and lit every cell as a live routing the moment the
+   * grid opened. Locally-set zeros were exact, which is why Reset and
+   * double-click looked right while anything read off the wire did not.
+   */
   const depthOf = (r: number, c: number) => {
     const p = cells[r]?.[c];
-    return p ? (paramValues[p.cc] ?? 0) : 0;
+    const v = p ? (paramValues[p.cc] ?? 0) : 0;
+    return Math.abs(v) < 1 / 127 ? 0 : v;
   };
 
   // Option 0 is "Off" / "None" on both lists, by construction in params.json.
