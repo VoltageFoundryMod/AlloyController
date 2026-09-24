@@ -119,6 +119,58 @@ export function parseSysExBody(data: Uint8Array): ParsedPatch | null {
 }
 
 // ---------------------------------------------------------------------------
+// Firmware identity — the standard MIDI Identity Request / Reply
+//
+//   request  F0 7E 7F 06 01 F7
+//   reply    F0 7E <dev> 06 02 7D <fam0 fam1> <mem0 mem1> <maj min pat flg> F7
+//
+// The family is the module's SysEx signature and the member says which board
+// the image was built for; `flg` 01 marks a dev build, whose numbers are zero
+// and mean nothing. platform/src/midi_core.cpp is the other half of this.
+//
+// Separate from the discovery probe on purpose: firmware that predates it
+// simply never answers, and everything else carries on unaffected.
+// ---------------------------------------------------------------------------
+
+/** Universal Identity Request, addressed to every device on the port. */
+export const IDENTITY_REQUEST: readonly number[] = [
+  0xf0, 0x7e, 0x7f, 0x06, 0x01, 0xf7,
+];
+
+export interface FirmwareIdentity {
+  /** The module the reply names, or null for a signature this build lacks. */
+  module: ModuleInfo | null;
+  /** Built for a Pico 2 W — the image with BLE MIDI. */
+  wireless: boolean;
+  major: number;
+  minor: number;
+  patch: number;
+  /** False for a dev build: no ALLOY_VERSION, so the numbers are not real. */
+  release: boolean;
+}
+
+/** Parse an Identity Reply body (between F0 and F7), or null if it is not an
+ *  Alloy module's. */
+export function parseIdentityReply(body: Uint8Array): FirmwareIdentity | null {
+  if (body.length < 13) return null;
+  if (body[0] !== 0x7e || body[2] !== 0x06 || body[3] !== 0x02) return null;
+  if (body[4] !== SYSEX_MFR) return null;
+  return {
+    module: moduleForSysExDev(body[5], body[6]),
+    wireless: body[7] === 0x01,
+    major: body[9],
+    minor: body[10],
+    patch: body[11],
+    release: body[12] === 0x00,
+  };
+}
+
+/** "v0.1.2", or "dev" for an untagged build. */
+export function formatFirmwareVersion(fw: FirmwareIdentity): string {
+  return fw.release ? `v${fw.major}.${fw.minor}.${fw.patch}` : "dev";
+}
+
+// ---------------------------------------------------------------------------
 // Serial dump parser
 // ---------------------------------------------------------------------------
 

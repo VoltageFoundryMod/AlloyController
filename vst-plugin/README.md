@@ -36,8 +36,9 @@ The short version: CMake 3.22+ and a C++20 compiler, which on Windows means
 **MSVC, not the msys2 toolchain the Rack plugin uses**. JUCE is fetched by CMake
 and is not vendored.
 
-If you would rather not install a compiler, CI builds the plugin for all three
-platforms on every push and uploads it as an artifact.
+If you would rather not install a compiler, the Release workflow builds the
+plugin for all three platforms — on every `v*` tag, or by hand from the Actions
+tab — and uploads it as an artifact.
 
 ## How the GUI gets here
 

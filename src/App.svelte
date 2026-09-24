@@ -17,6 +17,7 @@
   import {
     SysexCmd,
     parseSysExBody,
+    parseIdentityReply,
     parseSerialDump,
     buildSyxBlob,
     downloadFile,
@@ -490,6 +491,15 @@
     timer = setTimeout(request, 300);
 
     const unsubSysEx = midi.onSysEx((body: Uint8Array, portName: string) => {
+      // The Identity Reply to the request sent below, once the probe has an
+      // owner. Only the owner's counts: a second module behind a merger hears
+      // the request too, and its version is not the one on screen.
+      const fw = parseIdentityReply(body);
+      if (fw) {
+        if (fw.module && fw.module.id === ownerId) midi.firmwareIdentified(fw);
+        return;
+      }
+
       const patch = parseSysExBody(body);
       if (!patch || patch.pairs.length === 0) return;
       // Only a PATCH_DUMP is evidence of a device. On a loopback port every
@@ -528,6 +538,12 @@
       // the answer came.
       midi.adoptAnsweringPort(portName);
       midi.probeAnswered(patch.module.name);
+      // Which firmware, for the header. Only while unknown for this module —
+      // later dumps (a preset recall) pass through here too and need not ask
+      // again. Firmware that predates the reply never answers, and the header
+      // then shows nothing rather than a guess.
+      if ($midi.firmware?.module?.id !== patch.module.id)
+        midi.requestIdentity();
       // Switch first, then decode against the map we just switched to: the
       // `$derived` tables have not recomputed at this point in the tick.
       const tables = switchModule(patch.module);

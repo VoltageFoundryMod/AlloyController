@@ -10,7 +10,22 @@
 
 cmake_minimum_required(VERSION 3.22)
 
-project(AlloyController VERSION 0.1.0 LANGUAGES C CXX)
+# Release number, from `make vst ALLOY_VERSION=v1.2.3` or the Release workflow's
+# tag. JUCE takes the plugin version from PROJECT_VERSION, so this reaches the
+# VST3 moduleinfo, the Windows version resource and JucePlugin_VersionString.
+# Parsed the same way as the firmware's (see the root Makefile): leading "v"
+# optional, pre-release suffix dropped. Empty is a dev build, 0.0.0.
+set(ALLOY_VERSION "" CACHE STRING "Release version, e.g. v1.2.3; empty = dev build")
+if(ALLOY_VERSION)
+    if(NOT ALLOY_VERSION MATCHES "^v?([0-9]+)\\.([0-9]+)\\.([0-9]+)(-.*)?$")
+        message(FATAL_ERROR "ALLOY_VERSION=${ALLOY_VERSION} is not of the form v<major>.<minor>.<patch>")
+    endif()
+    set(ALLOY_PROJECT_VERSION "${CMAKE_MATCH_1}.${CMAKE_MATCH_2}.${CMAKE_MATCH_3}")
+else()
+    set(ALLOY_PROJECT_VERSION "0.0.0")
+endif()
+
+project(AlloyController VERSION ${ALLOY_PROJECT_VERSION} LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)

@@ -255,12 +255,14 @@
 {/if}
 
 <style>
-  /* Bottom-anchored rather than top: the panel is the subject of the page and
-     a bar above it pushes every control down by its own height on load. */
+  /* Top-anchored: on a phone the bottom of the screen belongs to the dock's
+     bottom sheet, the pinned drawers and the browser's own toolbar, and a bar
+     down there ended up under them where it could not be tapped. It is fixed,
+     so it overlays the panel rather than pushing it down. */
   .pwa-bar {
     position: fixed;
     left: 50%;
-    bottom: 1rem;
+    top: calc(0.75rem + env(safe-area-inset-top, 0px));
     transform: translateX(-50%);
     z-index: 50;
     display: flex;
@@ -293,7 +295,7 @@
   @keyframes tip-in {
     from {
       opacity: 0;
-      transform: translate(-50%, 0.75rem);
+      transform: translate(-50%, -0.75rem);
     }
     to {
       opacity: 1;

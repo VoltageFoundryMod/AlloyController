@@ -10,6 +10,7 @@
     type ModuleInfo,
   } from "../lib/activeModule";
   import { midi } from "../lib/midi";
+  import { formatFirmwareVersion } from "../lib/patchSync";
   import { serial } from "../lib/serial";
   import { hasBrowserTransports, isNativeShell } from "../lib/platform";
 
@@ -53,6 +54,21 @@
       (canPreview
         ? `\n\nClick to preview the ${previewTarget.name} interface.`
         : ""),
+  );
+
+  // The answering module's firmware, from its Identity Reply. Gated on
+  // moduleAnswered like the module name: the store keeps the last reply until
+  // the next probe starts, and a dropped link must not leave a version on
+  // screen for a module that is no longer there.
+  const firmware = $derived($midi.moduleAnswered ? $midi.firmware : null);
+  const firmwareTitle = $derived(
+    !firmware
+      ? ""
+      : (firmware.release
+          ? `Firmware ${formatFirmwareVersion(firmware)}`
+          : "Development build — not a tagged release") +
+          `\nBuilt for ${firmware.wireless ? "Pico 2 W (BLE MIDI)" : "Pico 2"}` +
+          "\n\nHold SHIFT while powering the module on to blink this on its LEDs.",
   );
 
   // On page load: scan MIDI (uses cached permission — no prompt if already granted)
@@ -271,6 +287,11 @@ Asking again every 5 s — it will pick up on its own once something answers."
     >
       {$activeModule.name}
     </span>
+  {/if}
+  {#if firmware}
+    <span class="fw-badge" class:dev={!firmware.release} title={firmwareTitle}
+      >FW {formatFirmwareVersion(firmware)}</span
+    >
   {/if}
   <!-- MIDI.
        Hidden entirely in the native shells: there is no Web MIDI in a
@@ -600,6 +621,28 @@ Asking again every 5 s — it will pick up on its own once something answers."
     border-color: var(--copper-deep);
     background: rgba(192, 137, 74, 0.14);
     color: var(--copper-bright);
+  }
+  /* Subordinate to the module badge beside it: same pill, none of the copper.
+     A version is something you look up, not something that should compete
+     with which module this is. */
+  .fw-badge {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--ctl-h);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    padding: 0 var(--ctl-pad);
+    border-radius: 999px;
+    border: 1px solid var(--hairline-strong);
+    background: var(--bg-raised);
+    color: var(--text-dim);
+    white-space: nowrap;
+    cursor: help;
+    font-variant-numeric: tabular-nums;
+  }
+  .fw-badge.dev {
+    color: var(--text-faint);
   }
   .swap-glyph {
     font-size: 0.85em;

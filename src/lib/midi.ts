@@ -1,4 +1,10 @@
-import { SYSEX_MFR, activeDev, type SysExDev } from "./patchSync";
+import {
+  IDENTITY_REQUEST,
+  SYSEX_MFR,
+  activeDev,
+  type FirmwareIdentity,
+  type SysExDev,
+} from "./patchSync";
 /**
  * MIDI connection layer — Web MIDI and Web Bluetooth.
  *
@@ -106,6 +112,11 @@ export interface MidiStore {
   /** Output port id twinned with the input a module last answered on, or null.
    *  Outranks port-name heuristics in pickPort() — see adoptAnsweringPort(). */
   answeredOutput: string | null;
+  /** The answering module's firmware, from its Identity Reply. Null until it
+   *  replies — and for good on firmware that predates the reply. Read it only
+   *  alongside `moduleAnswered`: like `moduleName` it is cleared when the next
+   *  probe starts, not the instant a link drops. */
+  firmware: FirmwareIdentity | null;
 
   // --- Transport (M78c) -----------------------------------------------------
 
@@ -140,6 +151,7 @@ function createMidi() {
     lastAnswerAt: null,
     probeFailed: false,
     answeredOutput: null,
+    firmware: null,
     transport: "webmidi",
     bleSupported:
       typeof navigator !== "undefined" &&
@@ -1251,6 +1263,7 @@ function createMidi() {
       moduleAnswered: false,
       moduleName: null,
       lastAnswerAt: null,
+      firmware: null,
     }));
   }
 
@@ -1265,6 +1278,18 @@ function createMidi() {
       moduleName,
       lastAnswerAt: performance.now(),
     }));
+  }
+
+  /** Ask the module which firmware it runs. Sent once the probe has found
+   *  it, on the same wire everything else uses; the reply arrives as SysEx
+   *  and App.svelte hands it to firmwareIdentified(). */
+  function requestIdentity(): void {
+    sendRaw(IDENTITY_REQUEST as number[]);
+  }
+
+  /** The module answered the Identity Request. */
+  function firmwareIdentified(firmware: FirmwareIdentity): void {
+    store.update((s) => ({ ...s, firmware }));
   }
 
   /** The fast probe ran out of attempts. A slow retry keeps running. */
@@ -1301,6 +1326,8 @@ function createMidi() {
     probeStarted,
     probeAnswered,
     probeUnanswered,
+    requestIdentity,
+    firmwareIdentified,
     resync,
     // Choosing a port from the dropdown is also the way back from ✕ — the
     // disconnected branch of ConnectionBar offers only this select and Rescan,
