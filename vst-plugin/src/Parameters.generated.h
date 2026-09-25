@@ -314,6 +314,15 @@ static const ParamOption kOpts_flux_lfopolarity[] = {
     { "Unipolar"              ,   0,  63 },
     { "Bipolar"               ,  64, 127 },
 };
+static const ParamOption kOpts_coil_strike[] = {
+    { "Off"                   ,   0,  42 },
+    { "Jack"                  ,  43,  85 },
+    { "Jack + MIDI"           ,  86, 127 },
+};
+static const ParamOption kOpts_coil_strikedyn[] = {
+    { "Off"                   ,   0,  63 },
+    { "On"                    ,  64, 127 },
+};
 static const ParamOption kOpts_coil_warp[] = {
     { "Off"                   ,   0,  63 },
     { "On"                    ,  64, 127 },
@@ -582,6 +591,9 @@ static const ParamSpec kParamSpecs[] = {
     { "coil.pitch"          , "coil"  , "pitch"           , "String Pitch"              , "Resonator"   ,  16, ParamKind::Float,    0, 127,  0.428571f,        16.0f,        72.0f, false,     1.0f, false, "note"  , 1, nullptr, 0, 0 },
     { "coil.fbgain"         , "coil"  , "fbgain"          , "Feedback Gain"             , "Feedback"    ,  17, ParamKind::Float,    0, 127,  0.000000f,       -30.0f,        12.0f, false,     1.0f, false, "dB"    , 1, nullptr, 0, 0 },
     { "coil.excite"         , "coil"  , "excite"          , "Exciter Level"             , "Resonator"   ,  19, ParamKind::Float,    0, 127,  0.707107f,         0.0f,         2.0f, false,     2.0f, true , "dB"    , 1, nullptr, 0, 0 },
+    { "coil.strike"         , "coil"  , "strike"          , "Strike"                    , "Resonator"   ,  27, ParamKind::Choice,   0, 127,  0.677165f, 0.0f, 0.0f, false, 1.0f, false, nullptr, 0, kOpts_coil_strike, sizeof(kOpts_coil_strike) / sizeof(kOpts_coil_strike[0]),  2 },
+    { "coil.striketone"     , "coil"  , "striketone"      , "Strike Tone"               , "Resonator"   ,  28, ParamKind::Float,    0, 127,  0.500000f,         0.0f,         1.0f, false,     1.0f, false, nullptr , 2, nullptr, 0, 0 },
+    { "coil.strikedyn"      , "coil"  , "strikedyn"       , "Strike Dynamics"           , "Resonator"   ,  29, ParamKind::Choice,   0, 127,  0.503937f, 0.0f, 0.0f, false, 1.0f, false, nullptr, 0, kOpts_coil_strikedyn, sizeof(kOpts_coil_strikedyn) / sizeof(kOpts_coil_strikedyn[0]),  1 },
     { "coil.fbbody"         , "coil"  , "fbbody"          , "Body"                      , "Feedback"    ,  18, ParamKind::Float,    0, 127,  0.000000f,         1.0f,       100.0f, false,     2.0f, false, "ms"    , 0, nullptr, 0, 0 },
     { "coil.fblpf"          , "coil"  , "fblpf"           , "Feedback LPF"              , "Feedback"    ,  74, ParamKind::Float,    0, 127,  1.000000f,       100.0f,     18000.0f, true ,     1.0f, false, "Hz"    , 0, nullptr, 0, 0 },
     { "coil.fbhpf"          , "coil"  , "fbhpf"           , "Feedback HPF"              , "Feedback"    ,  75, ParamKind::Float,    0, 127,  0.537244f,        10.0f,      4000.0f, true ,     1.0f, false, "Hz"    , 0, nullptr, 0, 0 },
