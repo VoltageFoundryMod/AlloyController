@@ -440,7 +440,8 @@ static const ParamOption kOpts_coil_moddst1[] = {
     { "Echo Feedback"         ,  80,  89 },
     { "Reverb Mix"            ,  90,  99 },
     { "Reverb Decay"          , 100, 109 },
-    { "Exciter Level"         , 110, 127 },
+    { "Exciter Level"         , 110, 119 },
+    { "Ring"                  , 120, 127 },
 };
 static const ParamOption kOpts_coil_moddst2[] = {
     { "None"                  ,   0,   9 },
@@ -454,7 +455,8 @@ static const ParamOption kOpts_coil_moddst2[] = {
     { "Echo Feedback"         ,  80,  89 },
     { "Reverb Mix"            ,  90,  99 },
     { "Reverb Decay"          , 100, 109 },
-    { "Exciter Level"         , 110, 127 },
+    { "Exciter Level"         , 110, 119 },
+    { "Ring"                  , 120, 127 },
 };
 static const ParamOption kOpts_coil_moddst3[] = {
     { "None"                  ,   0,   9 },
@@ -468,7 +470,8 @@ static const ParamOption kOpts_coil_moddst3[] = {
     { "Echo Feedback"         ,  80,  89 },
     { "Reverb Mix"            ,  90,  99 },
     { "Reverb Decay"          , 100, 109 },
-    { "Exciter Level"         , 110, 127 },
+    { "Exciter Level"         , 110, 119 },
+    { "Ring"                  , 120, 127 },
 };
 static const ParamOption kOpts_coil_moddst4[] = {
     { "None"                  ,   0,   9 },
@@ -482,7 +485,8 @@ static const ParamOption kOpts_coil_moddst4[] = {
     { "Echo Feedback"         ,  80,  89 },
     { "Reverb Mix"            ,  90,  99 },
     { "Reverb Decay"          , 100, 109 },
-    { "Exciter Level"         , 110, 127 },
+    { "Exciter Level"         , 110, 119 },
+    { "Ring"                  , 120, 127 },
 };
 static const ParamOption kOpts_coil_modlock1[] = {
     { "Follow"                ,   0,  63 },
@@ -593,6 +597,7 @@ static const ParamSpec kParamSpecs[] = {
     { "coil.excite"         , "coil"  , "excite"          , "Exciter Level"             , "Resonator"   ,  19, ParamKind::Float,    0, 127,  0.707107f,         0.0f,         2.0f, false,     2.0f, true , "dB"    , 1, nullptr, 0, 0 },
     { "coil.strike"         , "coil"  , "strike"          , "Strike"                    , "Resonator"   ,  27, ParamKind::Choice,   0, 127,  0.677165f, 0.0f, 0.0f, false, 1.0f, false, nullptr, 0, kOpts_coil_strike, sizeof(kOpts_coil_strike) / sizeof(kOpts_coil_strike[0]),  2 },
     { "coil.striketone"     , "coil"  , "striketone"      , "Strike Tone"               , "Resonator"   ,  28, ParamKind::Float,    0, 127,  0.500000f,         0.0f,         1.0f, false,     1.0f, false, nullptr , 2, nullptr, 0, 0 },
+    { "coil.ring"           , "coil"  , "ring"            , "Ring"                      , "Resonator"   ,  30, ParamKind::Float,    0, 127,  0.000000f,         0.0f,         1.0f, false,     1.0f, false, nullptr , 2, nullptr, 0, 0 },
     { "coil.strikedyn"      , "coil"  , "strikedyn"       , "Strike Dynamics"           , "Resonator"   ,  29, ParamKind::Choice,   0, 127,  0.503937f, 0.0f, 0.0f, false, 1.0f, false, nullptr, 0, kOpts_coil_strikedyn, sizeof(kOpts_coil_strikedyn) / sizeof(kOpts_coil_strikedyn[0]),  1 },
     { "coil.fbbody"         , "coil"  , "fbbody"          , "Body"                      , "Feedback"    ,  18, ParamKind::Float,    0, 127,  0.000000f,         1.0f,       100.0f, false,     2.0f, false, "ms"    , 0, nullptr, 0, 0 },
     { "coil.fblpf"          , "coil"  , "fblpf"           , "Feedback LPF"              , "Feedback"    ,  74, ParamKind::Float,    0, 127,  1.000000f,       100.0f,     18000.0f, true ,     1.0f, false, "Hz"    , 0, nullptr, 0, 0 },

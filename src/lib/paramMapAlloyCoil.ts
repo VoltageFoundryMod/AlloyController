@@ -74,6 +74,15 @@ export const PARAM_MAP: CCParam[] = [
     default: 0.5,
   },
   {
+    cc: 30,
+    name: "ring",
+    label: "Ring",
+    category: "Resonator",
+    min: 0.0,
+    max: 1.0,
+    default: 0.0,
+  },
+  {
     cc: 29,
     name: "strikedyn",
     label: "Strike Dynamics",
@@ -396,7 +405,8 @@ export const PARAM_MAP: CCParam[] = [
       { label: "Echo Feedback", ccMin: 80, ccMax: 89 },
       { label: "Reverb Mix", ccMin: 90, ccMax: 99 },
       { label: "Reverb Decay", ccMin: 100, ccMax: 109 },
-      { label: "Exciter Level", ccMin: 110, ccMax: 127 },
+      { label: "Exciter Level", ccMin: 110, ccMax: 119 },
+      { label: "Ring", ccMin: 120, ccMax: 127 },
     ],
   },
   {
@@ -420,7 +430,8 @@ export const PARAM_MAP: CCParam[] = [
       { label: "Echo Feedback", ccMin: 80, ccMax: 89 },
       { label: "Reverb Mix", ccMin: 90, ccMax: 99 },
       { label: "Reverb Decay", ccMin: 100, ccMax: 109 },
-      { label: "Exciter Level", ccMin: 110, ccMax: 127 },
+      { label: "Exciter Level", ccMin: 110, ccMax: 119 },
+      { label: "Ring", ccMin: 120, ccMax: 127 },
     ],
   },
   {
@@ -444,7 +455,8 @@ export const PARAM_MAP: CCParam[] = [
       { label: "Echo Feedback", ccMin: 80, ccMax: 89 },
       { label: "Reverb Mix", ccMin: 90, ccMax: 99 },
       { label: "Reverb Decay", ccMin: 100, ccMax: 109 },
-      { label: "Exciter Level", ccMin: 110, ccMax: 127 },
+      { label: "Exciter Level", ccMin: 110, ccMax: 119 },
+      { label: "Ring", ccMin: 120, ccMax: 127 },
     ],
   },
   {
@@ -468,7 +480,8 @@ export const PARAM_MAP: CCParam[] = [
       { label: "Echo Feedback", ccMin: 80, ccMax: 89 },
       { label: "Reverb Mix", ccMin: 90, ccMax: 99 },
       { label: "Reverb Decay", ccMin: 100, ccMax: 109 },
-      { label: "Exciter Level", ccMin: 110, ccMax: 127 },
+      { label: "Exciter Level", ccMin: 110, ccMax: 119 },
+      { label: "Ring", ccMin: 120, ccMax: 127 },
     ],
   },
   {

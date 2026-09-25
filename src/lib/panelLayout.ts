@@ -459,6 +459,8 @@ const ALLOYCOIL: PanelLayout = {
         // here, and two dials at the same weight left the section with no
         // first read.
         { name: "excite", label: "Exciter In" },
+        // RING — the string's own decay (SHIFT + FB GAIN on the panel).
+        { name: "ring", size: "sm", label: "Ring", sub: "string" },
         // The strike (CoilStrike.h): beside EXCITE because it enters the loop
         // through the same input and EXCITE scales it.
         { name: "striketone", size: "sm", label: "Tone", sub: "strike" },
