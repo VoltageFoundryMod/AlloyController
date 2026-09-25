@@ -85,10 +85,21 @@ export function valueToPos(param: CCParam, value: number): number {
  * Mirrors ParamDescriptor::fromCC() — both sides derive their ranges from the
  * same params.json, so the two must agree or a round trip through the module
  * shifts the value.
+ *
+ * Including the zero snap: on a range that crosses zero, the CC that zero
+ * encodes to decodes back to exactly zero. A 7-bit CC has no centre, so
+ * without it a ±1 depth sent as 0 comes back as +0.0079 — see fromCC().
  */
 export function ccToFloat(param: CCParam, ccValue: number): number {
   const ccLo = param.ccRange?.min ?? 0;
   const ccHi = param.ccRange?.max ?? 127;
+  if (
+    param.min < 0 &&
+    param.max > 0 &&
+    param.scale !== "log" &&
+    ccValue === floatToCC(param, 0)
+  )
+    return 0;
   return posToValue(param, (ccValue - ccLo) / (ccHi - ccLo));
 }
 
