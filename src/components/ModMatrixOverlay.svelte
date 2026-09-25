@@ -103,6 +103,11 @@
   const lfoMode = $derived(byName.get("lfomode"));
   const lfoPolarity = $derived(byName.get("lfopolarity"));
 
+  // M53 — the clock. Tempo is only used with no MIDI clock arriving; LFO Sync
+  // replaces the rate with a division of whichever tempo is in force.
+  const tempo = $derived(byName.get("tempo"));
+  const lfoSync = $derived(byName.get("lfosync"));
+
   // M52 — the macro, and the per-row locks that opt out of it.
   const macro = $derived(byName.get("modmacro"));
   const locks = $derived(rows.map((_, r) => byName.get(`modlock${r + 1}`)));
@@ -865,6 +870,32 @@
         <p class="note">
           Free-running, with its own rate. The trace is the shape the module
           runs, but is not locked to its phase.
+        </p>
+      {/if}
+
+      {#if tempo && lfoSync}
+        <h4 class="group">Clock</h4>
+        <div class="clock">
+          <Knob
+            param={tempo}
+            bind:value={paramValues[tempo.cc]}
+            label="Tempo"
+            size="sm"
+          />
+          {#key selectValues[lfoSync.cc]}
+            <PanelSelect
+              param={lfoSync}
+              initial={selectValues[lfoSync.cc]}
+              variant="dropdown"
+              label="LFO Sync"
+              onchange={(cc) => (selectValues[lfoSync.cc] = cc)}
+            />
+          {/key}
+        </div>
+        <p class="note">
+          MIDI clock sets the tempo whenever it is arriving, and its last tempo
+          is held after it stops — Tempo takes over again once it is moved. A
+          synced LFO in Free mode also locks to the beat.
         </p>
       {/if}
 
@@ -1749,5 +1780,11 @@
     .lfo-right :global(.seg) {
       min-width: 0;
     }
+  }
+  /* M53 — tempo dial beside the sync picker. */
+  .clock {
+    display: flex;
+    align-items: flex-end;
+    gap: 16px;
   }
 </style>

@@ -370,6 +370,14 @@ const ALLOYFLUX: PanelLayout = {
         // Repeats tightening up or spreading out.
         { name: "delaytime", label: "Time", icons: ["echo-near", "echo-far"] },
         { name: "delayfb", label: "Feedback" },
+        // M53 — a division of the tempo in place of TIME. A dropdown: fifteen
+        // divisions is a list, not a switch.
+        {
+          name: "delaysync",
+          control: "dropdown",
+          label: "Sync",
+          breakBefore: true,
+        },
       ],
     },
     {
@@ -519,6 +527,8 @@ const ALLOYCOIL: PanelLayout = {
           icons: ["echo-far", "echo-near"],
           breakBefore: true,
         },
+        // M53 — a division of the tempo in place of TIME.
+        { name: "echosync", control: "dropdown", label: "Sync" },
       ],
     },
     {

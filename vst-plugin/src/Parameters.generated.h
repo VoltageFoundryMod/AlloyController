@@ -314,6 +314,40 @@ static const ParamOption kOpts_flux_lfopolarity[] = {
     { "Unipolar"              ,   0,  63 },
     { "Bipolar"               ,  64, 127 },
 };
+static const ParamOption kOpts_flux_lfosync[] = {
+    { "Off"                   ,   0,   7 },
+    { "4 bars"                ,   8,  15 },
+    { "2 bars"                ,  16,  23 },
+    { "1 bar"                 ,  24,  31 },
+    { "1/2"                   ,  32,  39 },
+    { "1/4"                   ,  40,  47 },
+    { "1/8"                   ,  48,  55 },
+    { "1/16"                  ,  56,  63 },
+    { "1/32"                  ,  64,  71 },
+    { "1/4 T"                 ,  72,  79 },
+    { "1/8 T"                 ,  80,  87 },
+    { "1/16 T"                ,  88,  95 },
+    { "1/4 D"                 ,  96, 103 },
+    { "1/8 D"                 , 104, 111 },
+    { "1/16 D"                , 112, 127 },
+};
+static const ParamOption kOpts_flux_delaysync[] = {
+    { "Off"                   ,   0,   7 },
+    { "4 bars"                ,   8,  15 },
+    { "2 bars"                ,  16,  23 },
+    { "1 bar"                 ,  24,  31 },
+    { "1/2"                   ,  32,  39 },
+    { "1/4"                   ,  40,  47 },
+    { "1/8"                   ,  48,  55 },
+    { "1/16"                  ,  56,  63 },
+    { "1/32"                  ,  64,  71 },
+    { "1/4 T"                 ,  72,  79 },
+    { "1/8 T"                 ,  80,  87 },
+    { "1/16 T"                ,  88,  95 },
+    { "1/4 D"                 ,  96, 103 },
+    { "1/8 D"                 , 104, 111 },
+    { "1/16 D"                , 112, 127 },
+};
 static const ParamOption kOpts_coil_strike[] = {
     { "Off"                   ,   0,  42 },
     { "Jack"                  ,  43,  85 },
@@ -514,6 +548,40 @@ static const ParamOption kOpts_coil_lfopolarity[] = {
     { "Unipolar"              ,   0,  63 },
     { "Bipolar"               ,  64, 127 },
 };
+static const ParamOption kOpts_coil_lfosync[] = {
+    { "Off"                   ,   0,   7 },
+    { "4 bars"                ,   8,  15 },
+    { "2 bars"                ,  16,  23 },
+    { "1 bar"                 ,  24,  31 },
+    { "1/2"                   ,  32,  39 },
+    { "1/4"                   ,  40,  47 },
+    { "1/8"                   ,  48,  55 },
+    { "1/16"                  ,  56,  63 },
+    { "1/32"                  ,  64,  71 },
+    { "1/4 T"                 ,  72,  79 },
+    { "1/8 T"                 ,  80,  87 },
+    { "1/16 T"                ,  88,  95 },
+    { "1/4 D"                 ,  96, 103 },
+    { "1/8 D"                 , 104, 111 },
+    { "1/16 D"                , 112, 127 },
+};
+static const ParamOption kOpts_coil_echosync[] = {
+    { "Off"                   ,   0,   7 },
+    { "4 bars"                ,   8,  15 },
+    { "2 bars"                ,  16,  23 },
+    { "1 bar"                 ,  24,  31 },
+    { "1/2"                   ,  32,  39 },
+    { "1/4"                   ,  40,  47 },
+    { "1/8"                   ,  48,  55 },
+    { "1/16"                  ,  56,  63 },
+    { "1/32"                  ,  64,  71 },
+    { "1/4 T"                 ,  72,  79 },
+    { "1/8 T"                 ,  80,  87 },
+    { "1/16 T"                ,  88,  95 },
+    { "1/4 D"                 ,  96, 103 },
+    { "1/8 D"                 , 104, 111 },
+    { "1/16 D"                , 112, 127 },
+};
 
 static const ParamSpec kParamSpecs[] = {
     { "flux.mode"           , "flux"  , "mode"            , "Voice Mode"                , "Voice"       , 115, ParamKind::Choice,   0, 127,  0.000000f, 0.0f, 0.0f, false, 1.0f, false, nullptr, 0, kOpts_flux_mode, sizeof(kOpts_flux_mode) / sizeof(kOpts_flux_mode[0]),  0 },
@@ -592,6 +660,9 @@ static const ParamSpec kParamSpecs[] = {
     { "flux.lfomode"        , "flux"  , "lfomode"         , "LFO Mode"                  , "Modulation"  ,  14, ParamKind::Choice,   0, 127,  0.000000f, 0.0f, 0.0f, false, 1.0f, false, nullptr, 0, kOpts_flux_lfomode, sizeof(kOpts_flux_lfomode) / sizeof(kOpts_flux_lfomode[0]),  0 },
     { "flux.lfopolarity"    , "flux"  , "lfopolarity"     , "LFO Polarity"              , "Modulation"  ,  15, ParamKind::Choice,   0, 127,  0.000000f, 0.0f, 0.0f, false, 1.0f, false, nullptr, 0, kOpts_flux_lfopolarity, sizeof(kOpts_flux_lfopolarity) / sizeof(kOpts_flux_lfopolarity[0]),  0 },
     { "flux.modccsrc"       , "flux"  , "modccsrc"        , "MIDI CC Source"            , "Modulation"  ,  21, ParamKind::Float,    0, 127,  0.007874f,         0.0f,       127.0f, false,     1.0f, false, nullptr , 0, nullptr, 0, 0 },
+    { "flux.tempo"          , "flux"  , "tempo"           , "Tempo"                     , "Modulation"  ,  33, ParamKind::Float,    0, 127,  0.400000f,        40.0f,       240.0f, false,     1.0f, false, "BPM"   , 0, nullptr, 0, 0 },
+    { "flux.lfosync"        , "flux"  , "lfosync"         , "LFO Sync"                  , "Modulation"  ,  34, ParamKind::Choice,   0, 127,  0.000000f, 0.0f, 0.0f, false, 1.0f, false, nullptr, 0, kOpts_flux_lfosync, sizeof(kOpts_flux_lfosync) / sizeof(kOpts_flux_lfosync[0]),  0 },
+    { "flux.delaysync"      , "flux"  , "delaysync"       , "Delay Sync"                , "Delay"       ,  35, ParamKind::Choice,   0, 127,  0.000000f, 0.0f, 0.0f, false, 1.0f, false, nullptr, 0, kOpts_flux_delaysync, sizeof(kOpts_flux_delaysync) / sizeof(kOpts_flux_delaysync[0]),  0 },
     { "coil.pitch"          , "coil"  , "pitch"           , "String Pitch"              , "Resonator"   ,  16, ParamKind::Float,    0, 127,  0.428571f,        16.0f,        72.0f, false,     1.0f, false, "note"  , 1, nullptr, 0, 0 },
     { "coil.fbgain"         , "coil"  , "fbgain"          , "Feedback Gain"             , "Feedback"    ,  17, ParamKind::Float,    0, 127,  0.000000f,       -30.0f,        12.0f, false,     1.0f, false, "dB"    , 1, nullptr, 0, 0 },
     { "coil.excite"         , "coil"  , "excite"          , "Exciter Level"             , "Resonator"   ,  19, ParamKind::Float,    0, 127,  0.707107f,         0.0f,         2.0f, false,     2.0f, true , "dB"    , 1, nullptr, 0, 0 },
@@ -645,6 +716,9 @@ static const ParamSpec kParamSpecs[] = {
     { "coil.lfomode"        , "coil"  , "lfomode"         , "LFO Mode"                  , "Modulation"  ,  14, ParamKind::Choice,   0, 127,  0.000000f, 0.0f, 0.0f, false, 1.0f, false, nullptr, 0, kOpts_coil_lfomode, sizeof(kOpts_coil_lfomode) / sizeof(kOpts_coil_lfomode[0]),  0 },
     { "coil.lfopolarity"    , "coil"  , "lfopolarity"     , "LFO Polarity"              , "Modulation"  ,  15, ParamKind::Choice,   0, 127,  0.000000f, 0.0f, 0.0f, false, 1.0f, false, nullptr, 0, kOpts_coil_lfopolarity, sizeof(kOpts_coil_lfopolarity) / sizeof(kOpts_coil_lfopolarity[0]),  0 },
     { "coil.modccsrc"       , "coil"  , "modccsrc"        , "MIDI CC Source"            , "Modulation"  ,  21, ParamKind::Float,    0, 127,  0.007874f,         0.0f,       127.0f, false,     1.0f, false, nullptr , 0, nullptr, 0, 0 },
+    { "coil.tempo"          , "coil"  , "tempo"           , "Tempo"                     , "Modulation"  ,  33, ParamKind::Float,    0, 127,  0.400000f,        40.0f,       240.0f, false,     1.0f, false, "BPM"   , 0, nullptr, 0, 0 },
+    { "coil.lfosync"        , "coil"  , "lfosync"         , "LFO Sync"                  , "Modulation"  ,  34, ParamKind::Choice,   0, 127,  0.000000f, 0.0f, 0.0f, false, 1.0f, false, nullptr, 0, kOpts_coil_lfosync, sizeof(kOpts_coil_lfosync) / sizeof(kOpts_coil_lfosync[0]),  0 },
+    { "coil.echosync"       , "coil"  , "echosync"        , "Echo Sync"                 , "Echo"        ,  35, ParamKind::Choice,   0, 127,  0.000000f, 0.0f, 0.0f, false, 1.0f, false, nullptr, 0, kOpts_coil_echosync, sizeof(kOpts_coil_echosync) / sizeof(kOpts_coil_echosync[0]),  0 },
 };
 
 static const uint16_t kParamSpecCount
