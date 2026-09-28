@@ -27,6 +27,7 @@
   import ConnectionBar from "./components/ConnectionBar.svelte";
   import MidiKeyboard from "./components/MidiKeyboard.svelte";
   import PresetManager from "./components/PresetManager.svelte";
+  import FirmwareUpdater from "./components/FirmwareUpdater.svelte";
   import MidiMonitor from "./components/MidiMonitor.svelte";
   import PanelView, { shouldStack } from "./components/PanelView.svelte";
   import { stageWidthFor } from "./lib/panelLayout";
@@ -1078,6 +1079,8 @@
                   </span>
                 </label>
               {/if}
+              <h4 class="settings-group">Firmware</h4>
+              <FirmwareUpdater />
             </div>
           </DockPanel>
         {/if}
