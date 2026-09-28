@@ -70,18 +70,26 @@ FetchContent_MakeAvailable(JUCE)
 # ⚠️ JUCE_WEBVIEW2_PACKAGE_LOCATION must be set BEFORE juce_add_plugin(), which
 # is where `find_package(WebView2 REQUIRED)` runs.
 #
+# ⚠️ And it lives under _deps/, beside FetchContent's own bookkeeping. The
+# Release workflow caches `build/_deps`; with the package anywhere else, a
+# cache hit restored the "already downloaded" stamps without the files they
+# vouch for, FetchContent skipped the download, and the build failed on a
+# missing WebView2.h — on every run after the first.
+#
 # Version pinned to the one JUCE's own diagnostics name, so the headers and
 # JUCE's use of them are known to agree.
 # ─────────────────────────────────────────────────────────────────────────────
 if(WIN32)
+    set(ALLOY_WEBVIEW2_DIR "${CMAKE_BINARY_DIR}/_deps/webview2-pkg")
+
     FetchContent_Declare(webview2
         URL https://www.nuget.org/api/v2/package/Microsoft.Web.WebView2/1.0.1901.177
         DOWNLOAD_EXTRACT_TIMESTAMP TRUE
-        SOURCE_DIR "${CMAKE_BINARY_DIR}/webview2/Microsoft.Web.WebView2")
+        SOURCE_DIR "${ALLOY_WEBVIEW2_DIR}/Microsoft.Web.WebView2")
 
     FetchContent_MakeAvailable(webview2)
 
-    set(JUCE_WEBVIEW2_PACKAGE_LOCATION "${CMAKE_BINARY_DIR}/webview2")
+    set(JUCE_WEBVIEW2_PACKAGE_LOCATION "${ALLOY_WEBVIEW2_DIR}")
 endif()
 
 # ─────────────────────────────────────────────────────────────────────────────
