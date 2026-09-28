@@ -378,6 +378,8 @@ const ALLOYFLUX: PanelLayout = {
           label: "Sync",
           breakBefore: true,
         },
+        // M58 — also the DELAY knob turned fully up on the panel.
+        { name: "delayfreeze", control: "segmented", label: "Freeze" },
       ],
     },
     {

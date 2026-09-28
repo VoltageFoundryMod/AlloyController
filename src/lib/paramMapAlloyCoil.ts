@@ -303,7 +303,9 @@ export const PARAM_MAP: CCParam[] = [
       { label: "Offset", ccMin: 90, ccMax: 98 },
       { label: "Velocity", ccMin: 99, ccMax: 107 },
       { label: "Pressure", ccMin: 108, ccMax: 116 },
-      { label: "MIDI CC", ccMin: 117, ccMax: 127 },
+      { label: "MIDI CC", ccMin: 117, ccMax: 121 },
+      { label: "CV In 1", ccMin: 122, ccMax: 124 },
+      { label: "CV In 2", ccMin: 125, ccMax: 127 },
     ],
   },
   {
@@ -329,7 +331,9 @@ export const PARAM_MAP: CCParam[] = [
       { label: "Offset", ccMin: 90, ccMax: 98 },
       { label: "Velocity", ccMin: 99, ccMax: 107 },
       { label: "Pressure", ccMin: 108, ccMax: 116 },
-      { label: "MIDI CC", ccMin: 117, ccMax: 127 },
+      { label: "MIDI CC", ccMin: 117, ccMax: 121 },
+      { label: "CV In 1", ccMin: 122, ccMax: 124 },
+      { label: "CV In 2", ccMin: 125, ccMax: 127 },
     ],
   },
   {
@@ -355,7 +359,9 @@ export const PARAM_MAP: CCParam[] = [
       { label: "Offset", ccMin: 90, ccMax: 98 },
       { label: "Velocity", ccMin: 99, ccMax: 107 },
       { label: "Pressure", ccMin: 108, ccMax: 116 },
-      { label: "MIDI CC", ccMin: 117, ccMax: 127 },
+      { label: "MIDI CC", ccMin: 117, ccMax: 121 },
+      { label: "CV In 1", ccMin: 122, ccMax: 124 },
+      { label: "CV In 2", ccMin: 125, ccMax: 127 },
     ],
   },
   {
@@ -381,7 +387,9 @@ export const PARAM_MAP: CCParam[] = [
       { label: "Offset", ccMin: 90, ccMax: 98 },
       { label: "Velocity", ccMin: 99, ccMax: 107 },
       { label: "Pressure", ccMin: 108, ccMax: 116 },
-      { label: "MIDI CC", ccMin: 117, ccMax: 127 },
+      { label: "MIDI CC", ccMin: 117, ccMax: 121 },
+      { label: "CV In 1", ccMin: 122, ccMax: 124 },
+      { label: "CV In 2", ccMin: 125, ccMax: 127 },
     ],
   },
   {

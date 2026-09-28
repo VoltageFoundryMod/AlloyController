@@ -173,7 +173,9 @@ static const ParamOption kOpts_flux_modsrc1[] = {
     { "Offset"                ,  81,  89 },
     { "Velocity"              ,  90,  98 },
     { "Pressure"              ,  99, 107 },
-    { "MIDI CC"               , 108, 127 },
+    { "MIDI CC"               , 108, 116 },
+    { "CV In 1"               , 117, 122 },
+    { "CV In 2"               , 123, 127 },
 };
 static const ParamOption kOpts_flux_modsrc2[] = {
     { "Off"                   ,   0,   8 },
@@ -188,7 +190,9 @@ static const ParamOption kOpts_flux_modsrc2[] = {
     { "Offset"                ,  81,  89 },
     { "Velocity"              ,  90,  98 },
     { "Pressure"              ,  99, 107 },
-    { "MIDI CC"               , 108, 127 },
+    { "MIDI CC"               , 108, 116 },
+    { "CV In 1"               , 117, 122 },
+    { "CV In 2"               , 123, 127 },
 };
 static const ParamOption kOpts_flux_modsrc3[] = {
     { "Off"                   ,   0,   8 },
@@ -203,7 +207,9 @@ static const ParamOption kOpts_flux_modsrc3[] = {
     { "Offset"                ,  81,  89 },
     { "Velocity"              ,  90,  98 },
     { "Pressure"              ,  99, 107 },
-    { "MIDI CC"               , 108, 127 },
+    { "MIDI CC"               , 108, 116 },
+    { "CV In 1"               , 117, 122 },
+    { "CV In 2"               , 123, 127 },
 };
 static const ParamOption kOpts_flux_modsrc4[] = {
     { "Off"                   ,   0,   8 },
@@ -218,7 +224,9 @@ static const ParamOption kOpts_flux_modsrc4[] = {
     { "Offset"                ,  81,  89 },
     { "Velocity"              ,  90,  98 },
     { "Pressure"              ,  99, 107 },
-    { "MIDI CC"               , 108, 127 },
+    { "MIDI CC"               , 108, 116 },
+    { "CV In 1"               , 117, 122 },
+    { "CV In 2"               , 123, 127 },
 };
 static const ParamOption kOpts_flux_moddst1[] = {
     { "None"                  ,   0,   7 },
@@ -348,6 +356,10 @@ static const ParamOption kOpts_flux_delaysync[] = {
     { "1/8 D"                 , 104, 111 },
     { "1/16 D"                , 112, 127 },
 };
+static const ParamOption kOpts_flux_delayfreeze[] = {
+    { "Off"                   ,   0,  63 },
+    { "On"                    ,  64, 127 },
+};
 static const ParamOption kOpts_coil_strike[] = {
     { "Off"                   ,   0,  42 },
     { "Jack"                  ,  43,  85 },
@@ -412,7 +424,9 @@ static const ParamOption kOpts_coil_modsrc1[] = {
     { "Offset"                ,  90,  98 },
     { "Velocity"              ,  99, 107 },
     { "Pressure"              , 108, 116 },
-    { "MIDI CC"               , 117, 127 },
+    { "MIDI CC"               , 117, 121 },
+    { "CV In 1"               , 122, 124 },
+    { "CV In 2"               , 125, 127 },
 };
 static const ParamOption kOpts_coil_modsrc2[] = {
     { "Off"                   ,   0,   8 },
@@ -428,7 +442,9 @@ static const ParamOption kOpts_coil_modsrc2[] = {
     { "Offset"                ,  90,  98 },
     { "Velocity"              ,  99, 107 },
     { "Pressure"              , 108, 116 },
-    { "MIDI CC"               , 117, 127 },
+    { "MIDI CC"               , 117, 121 },
+    { "CV In 1"               , 122, 124 },
+    { "CV In 2"               , 125, 127 },
 };
 static const ParamOption kOpts_coil_modsrc3[] = {
     { "Off"                   ,   0,   8 },
@@ -444,7 +460,9 @@ static const ParamOption kOpts_coil_modsrc3[] = {
     { "Offset"                ,  90,  98 },
     { "Velocity"              ,  99, 107 },
     { "Pressure"              , 108, 116 },
-    { "MIDI CC"               , 117, 127 },
+    { "MIDI CC"               , 117, 121 },
+    { "CV In 1"               , 122, 124 },
+    { "CV In 2"               , 125, 127 },
 };
 static const ParamOption kOpts_coil_modsrc4[] = {
     { "Off"                   ,   0,   8 },
@@ -460,7 +478,9 @@ static const ParamOption kOpts_coil_modsrc4[] = {
     { "Offset"                ,  90,  98 },
     { "Velocity"              ,  99, 107 },
     { "Pressure"              , 108, 116 },
-    { "MIDI CC"               , 117, 127 },
+    { "MIDI CC"               , 117, 121 },
+    { "CV In 1"               , 122, 124 },
+    { "CV In 2"               , 125, 127 },
 };
 static const ParamOption kOpts_coil_moddst1[] = {
     { "None"                  ,   0,   9 },
@@ -663,6 +683,7 @@ static const ParamSpec kParamSpecs[] = {
     { "flux.tempo"          , "flux"  , "tempo"           , "Tempo"                     , "Modulation"  ,  33, ParamKind::Float,    0, 127,  0.400000f,        40.0f,       240.0f, false,     1.0f, false, "BPM"   , 0, nullptr, 0, 0 },
     { "flux.lfosync"        , "flux"  , "lfosync"         , "LFO Sync"                  , "Modulation"  ,  34, ParamKind::Choice,   0, 127,  0.000000f, 0.0f, 0.0f, false, 1.0f, false, nullptr, 0, kOpts_flux_lfosync, sizeof(kOpts_flux_lfosync) / sizeof(kOpts_flux_lfosync[0]),  0 },
     { "flux.delaysync"      , "flux"  , "delaysync"       , "Delay Sync"                , "Delay"       ,  35, ParamKind::Choice,   0, 127,  0.000000f, 0.0f, 0.0f, false, 1.0f, false, nullptr, 0, kOpts_flux_delaysync, sizeof(kOpts_flux_delaysync) / sizeof(kOpts_flux_delaysync[0]),  0 },
+    { "flux.delayfreeze"    , "flux"  , "delayfreeze"     , "Delay Freeze"              , "Delay"       ,  36, ParamKind::Choice,   0, 127,  0.000000f, 0.0f, 0.0f, false, 1.0f, false, nullptr, 0, kOpts_flux_delayfreeze, sizeof(kOpts_flux_delayfreeze) / sizeof(kOpts_flux_delayfreeze[0]),  0 },
     { "coil.pitch"          , "coil"  , "pitch"           , "String Pitch"              , "Resonator"   ,  16, ParamKind::Float,    0, 127,  0.428571f,        16.0f,        72.0f, false,     1.0f, false, "note"  , 1, nullptr, 0, 0 },
     { "coil.fbgain"         , "coil"  , "fbgain"          , "Feedback Gain"             , "Feedback"    ,  17, ParamKind::Float,    0, 127,  0.000000f,       -30.0f,        12.0f, false,     1.0f, false, "dB"    , 1, nullptr, 0, 0 },
     { "coil.excite"         , "coil"  , "excite"          , "Exciter Level"             , "Resonator"   ,  19, ParamKind::Float,    0, 127,  0.707107f,         0.0f,         2.0f, false,     2.0f, true , "dB"    , 1, nullptr, 0, 0 },
