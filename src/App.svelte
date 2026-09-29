@@ -28,6 +28,7 @@
   import MidiKeyboard from "./components/MidiKeyboard.svelte";
   import PresetManager from "./components/PresetManager.svelte";
   import FirmwareUpdater from "./components/FirmwareUpdater.svelte";
+  import ManualOverlay from "./components/ManualOverlay.svelte";
   import MidiMonitor from "./components/MidiMonitor.svelte";
   import PanelView, { shouldStack } from "./components/PanelView.svelte";
   import { stageWidthFor } from "./lib/panelLayout";
@@ -833,6 +834,12 @@
     hostShell.requestExtraHeight(dockOverflow);
   });
 
+  // ── Manual ───────────────────────────────────────────────────────────────
+  // The module's manual, over everything (see ManualOverlay). Not one of the
+  // docked utilities: it is read full-screen, and nothing else needs to be
+  // visible beside it.
+  let manualOpen = $state(false);
+
   // ── Serial console drawer ────────────────────────────────────────────────
   let serialLines = $state<string[]>([]);
   let consoleOpen = $state(false);
@@ -1009,8 +1016,19 @@
         aria-pressed={utility.settings}
         onclick={() => toggleUtility("settings")}>Settings</button
       >
+      <button class="bar-btn" onclick={() => (manualOpen = true)}
+        >Manual</button
+      >
     </div>
   </div>
+
+  {#if manualOpen}
+    <ManualOverlay
+      moduleId={$activeModule.id}
+      moduleName={$activeModule.name}
+      onclose={() => (manualOpen = false)}
+    />
+  {/if}
 
   <!-- Keyed on the module for the same reason the list view is: a Knob's
          curve geometry and a PanelSelect's option bands are read from their

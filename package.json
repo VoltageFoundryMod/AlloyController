@@ -4,14 +4,17 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "predev": "node scripts/build-manuals.mjs",
     "dev": "vite",
+    "prebuild": "node scripts/build-manuals.mjs",
     "build": "vite build",
     "preview": "vite preview",
     "check": "svelte-check --tsconfig ./tsconfig.app.json && tsc -p tsconfig.node.json",
     "icons": "node scripts/gen-icons.mjs",
     "sync": "cap sync",
     "open:ios": "cap open ios",
-    "open:android": "cap open android"
+    "open:android": "cap open android",
+    "manuals": "node scripts/build-manuals.mjs"
   },
   "devDependencies": {
     "@capacitor/assets": "^3.0.5",
@@ -21,6 +24,7 @@
     "@types/node": "^24",
     "@vite-pwa/assets-generator": "^1.0.4",
     "@vitejs/plugin-basic-ssl": "^2.3.0",
+    "marked": "^18.0.14",
     "sharp-ico": "^0.1.5",
     "svelte": "^5.57.1",
     "svelte-check": "^4.7.6",

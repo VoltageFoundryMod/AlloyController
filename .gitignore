@@ -53,3 +53,6 @@ ios/App/App.xcworkspace/xcuserdata/
 # The generated icon sets under ios/ and android/ ARE committed.
 assets/icon.png
 assets/splash.png
+# Rendered from ../modules/*/MANUAL.md by scripts/build-manuals.mjs before
+# every dev/build run. MANUAL.md is the only copy to edit.
+public/manual/
