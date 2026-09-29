@@ -126,11 +126,10 @@ set_target_properties(AlloyControllerWeb PROPERTIES POSITION_INDEPENDENT_CODE TR
 # The plugin
 #
 # Registered as an **effect** (kFx) with a stereo in/out pass-through, so it
-# drops onto an ordinary audio track as an insert. This reverses an earlier
-# decision to register as kInstrument; the reasoning is recorded in the design
-# doc's "Plugin category" section, and the short version is that the instrument
-# slot bought a host note path we never implemented and cost the placement
-# users actually wanted.
+# drops onto an ordinary audio track as an insert. Not kInstrument: the
+# reasoning is in the design doc's "Plugin category" section, and the short
+# version is that the instrument slot buys a host note path we do not
+# implement and costs the placement users actually want.
 #
 # ⚠️ The processor passes its input through untouched. An instrument that
 # clears its buffer is correct; an insert that clears its buffer mutes the

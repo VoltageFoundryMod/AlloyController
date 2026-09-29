@@ -153,8 +153,8 @@ void AlloyControllerProcessor::timerCallback()
     // ⚠️ Deliberately NOT gated on a MIDI port being open. This loop does two
     // jobs — it puts CC on the wire *and* it is the only thing that moves the
     // on-screen panel under automation. Returning early when no module is
-    // connected used to kill both, so a session opened away from the hardware
-    // showed a panel frozen while its lanes played.
+    // connected would kill both: a session opened away from the hardware
+    // would show a panel frozen while its lanes played.
     const bool wired = link.isOutputOpen();
 
     // Collected across the whole scan and handed over once. See onMidiToEditor.

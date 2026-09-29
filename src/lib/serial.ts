@@ -56,13 +56,12 @@ function createSerial() {
   /**
    * Take ownership of `p` and start reading from it.
    *
-   * The unconditional close() first is the whole reason a re-flash no longer
-   * needs a page reload. getPorts() hands back the *same* SerialPort object
-   * across a re-enumeration, and a port whose device vanished while open is
-   * still open as far as the browser is concerned — the streams error, but the
-   * handle stays ours until close() is called. open() on it throws
-   * InvalidStateError, so the page could never retake a port it had already
-   * used. Reloading worked only because it threw the stale handle away.
+   * The unconditional close() first is what lets the page retake a port after
+   * a re-flash without a reload. getPorts() hands back the *same* SerialPort
+   * object across a re-enumeration, and a port whose device vanished while
+   * open is still open as far as the browser is concerned — the streams error,
+   * but the handle stays ours until close() is called, and open() on it throws
+   * InvalidStateError.
    *
    * close() on an already-closed port rejects harmlessly, so this is safe on
    * the first connect too.
@@ -115,11 +114,11 @@ function createSerial() {
   /**
    * Try to reclaim the port a few times, spaced out.
    *
-   * One delayed shot was not enough. After a flash the device re-enumerates
+   * One delayed shot is not enough. After a flash the device re-enumerates
    * while the old handle is still being torn down, and the OS needs a moment
    * beyond that to finish configuring the CDC ACM interface — an attempt
-   * landing in either window fails, and nothing asked again. Retrying is free:
-   * each attempt returns immediately once we are connected.
+   * landing in either window fails. Retrying is free: each attempt returns
+   * immediately once we are connected.
    */
   const RETRY_DELAYS_MS = [250, 750, 1500, 3000, 5000];
   function _scheduleReconnect(step = 0) {
@@ -181,10 +180,10 @@ function createSerial() {
       await _attach(chosen);
     } catch (e) {
       const msg = String(e);
-      // Now that _attach() closes before opening, "Failed to open" no longer
-      // covers the page's own stale handle — it really does mean another
-      // application holds the port: PlatformIO monitor, the Arduino IDE serial
-      // monitor, or a terminal session. Close those first, then retry.
+      // _attach() closes before opening, so "Failed to open" is never the
+      // page's own stale handle — it means another application holds the
+      // port: PlatformIO monitor, the Arduino IDE serial monitor, or a
+      // terminal session. Close those first, then retry.
       const friendly = msg.includes("Failed to open")
         ? "Port in use — close PlatformIO monitor / Arduino serial monitor and retry"
         : msg.includes("No port selected")

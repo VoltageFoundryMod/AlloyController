@@ -199,22 +199,15 @@ function createMidi() {
   // deliberately bypass this — they are explicit "the device is the truth"
   // moments, not feedback.
   //
-  // ⚠ The window is the *whole* rule, and it used to have a second clause: drop
-  // an inbound CC whenever it repeated the value we last sent, with no time
-  // bound at all.  That is not echo suppression, it is a permanent veto — the
-  // record is only ever written on send, so once the page had sent a value the
-  // device could never report that value again for as long as the tab was open.
-  //
-  // Alloy Coil's WARP switch is where it became obvious, because a two-state
-  // control revisits its values constantly: click WARP off on the panel, then
-  // hold the button on the module, and the press (127) arrives but the release
-  // (0) matches what the page last sent and is thrown away.  The module warps
-  // and un-warps correctly, the switch on screen latches on and stays there.
-  //
-  // The same trap was always there for knobs, just quieter — a knob returning
-  // to a value the page had previously set would stick.  Both clauses covered
-  // the echo, since an echo arrives within one 250 ms feedback tick and lands
-  // well inside the window; only the unbounded one could reject the truth.
+  // ⚠ The window is the *whole* rule. Do not add "drop an inbound CC that
+  // repeats the value we last sent" with no time bound: that is not echo
+  // suppression but a permanent veto, since the record is only written on send
+  // — once the page had sent a value, the device could never report it again.
+  // A two-state control shows it at once: click Alloy Coil's WARP off on
+  // screen, press it on the module, and the release (0) matching what the page
+  // last sent would be thrown away, leaving the switch on screen stuck on. An
+  // echo arrives within one 250 ms feedback tick, well inside the window, so
+  // the window alone already covers it.
   // ---------------------------------------------------------------------------
   const LOCAL_EDIT_MS = 400;
   /** performance.now() of the last CC the page sent, per CC number. The value
@@ -645,16 +638,15 @@ function createMidi() {
   //
   // requestMIDIAccess() is not idempotent: every call hands back a *new*
   // MIDIAccess with its own port objects, and the browser's MIDI service keeps
-  // the device handles behind them open. Three callers used to ask for one on a
-  // timer — the rescan above, the 5 s slow probe in App.svelte, and the Refresh
-  // button — so a page with nothing to talk to requested a fresh access every
-  // couple of seconds for as long as it stayed open, each one holding ports the
-  // previous instance had opened.
+  // the device handles behind them open. Three callers want one on a timer —
+  // the rescan above, the 5 s slow probe in App.svelte, and the Refresh button
+  // — and letting each request freely leaves a page with nothing to talk to
+  // piling up accesses, each holding ports the previous one opened.
   //
-  // That state lives in the browser process, not in the document, which is what
-  // made the failure so hard to read: the ports enumerate, the page looks
-  // connected, nothing gets through, and reloading does not help because a
-  // reload does not tear the MIDI service session down. Closing the tab does.
+  // That state lives in the browser process, not in the document, which makes
+  // the failure hard to read: the ports enumerate, the page looks connected,
+  // nothing gets through, and reloading does not help because a reload does
+  // not tear the MIDI service session down. Closing the tab does.
   //
   // So: reuse the access we hold, re-request only to shake loose a port list
   // Chrome is keeping stale (that is what the rescan is for), never more often
@@ -820,11 +812,10 @@ function createMidi() {
 
   /**
    * The single outbound path.  Every send goes through here so that a message
-   * can never be dropped silently: previously each sender did `getOutput()?.
-   * send(...)`, and when the port failed to resolve the optional-chain turned
-   * the whole thing into a no-op with no error and no clue — the UI still read
-   * "Connected", because that badge only reports that *some* port exists.
-   * txBytes gives a counter to compare directly against loopMIDI's.
+   * can never be dropped silently — `getOutput()?.send(...)` at each call site
+   * would turn an unresolved port into a no-op with no error, while the UI
+   * still reads "Connected" (that badge only reports that *some* port
+   * exists). txBytes gives a counter to compare directly against loopMIDI's.
    */
   function sendRaw(bytes: number[] | Uint8Array): void {
     // M78c — the whole transport switch, for every sender in this file.
@@ -889,7 +880,7 @@ function createMidi() {
    * the fast phase asks the selected port alone, so a correct guess is never
    * raced (see the sync effect in App.svelte).
    *
-   * The asymmetry this repairs: inbound has never been port-filtered —
+   * The asymmetry this repairs: inbound is not port-filtered —
    * subscribeInputs() listens on all of them — while outbound goes to a single
    * port pickPort() had to guess.  Guess wrong and the result is the symptom
    * that is hard to read: the module's own dumps arrive and the page looks
@@ -901,17 +892,17 @@ function createMidi() {
    * loopback port by name, so the probe goes to the board while Rack, which is
    * what you are looking at, never sees it.
    *
-   * Candidates, not every port.  An earlier version of this did send to all of
-   * them, and that is not safe on a machine with a lot of gear: an unknown
-   * SysEx handed to a stranger's driver can stall it, and `send()` is
+   * Candidates, not every port.  Sending to all of them is not safe on a
+   * machine with a lot of gear: an unknown SysEx handed to a stranger's
+   * driver can stall it, and `send()` is
    * synchronous, so one bad port takes the page's main thread with it — the
    * page then detects nothing and controls nothing, which looks nothing like a
    * MIDI routing problem.  An Alloy module is either named for itself or behind
    * a virtual cable, so those two names plus whatever is already selected cover
    * every real case and nothing else gets spoken to.
    *
-   * The selected port is always first and is sent exactly what it was sent
-   * before, so the path that already worked cannot regress.  Probe only:
+   * The selected port is always first, so the normal path is unaffected by
+   * the fan-out.  Probe only:
    * REQUEST_DUMP asks and changes nothing.  An APPLY_PATCH fanned out this way
    * would reach modules the user is not driving.
    */
@@ -1331,10 +1322,9 @@ function createMidi() {
     resync,
     // Choosing a port from the dropdown is also the way back from ✕ — the
     // disconnected branch of ConnectionBar offers only this select and Rescan,
-    // and Rescan just re-runs auto-selection.  Previously this set the id and
-    // nothing else, so after disconnecting there was no route back to a
-    // connected state at all.  Marks the choice explicit so auto-selection
-    // stops second-guessing it.
+    // and Rescan just re-runs auto-selection — so it has to reconnect as well
+    // as set the id. Marks the choice explicit so auto-selection stops
+    // second-guessing it.
     selectOutput: (id: string) => {
       // ⚠️ In the plugin the port is opened by the native side, not by this
       // page, so a pick has to be carried across the bridge. Updating the

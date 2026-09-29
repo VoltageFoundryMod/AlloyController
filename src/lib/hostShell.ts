@@ -28,11 +28,10 @@ export { isHostShell };
  * Whether this shell registered the resize function.
  *
  * ⚠️ Resolved by *asking the backend what it registered*, not by calling and
- * seeing what happens. An earlier version of this file probed
- * `window.__JUCE__.getNativeFunction` — which JUCE does not put there; it lives
- * in the frontend module and is built on top of `window.__JUCE__.backend`. The
- * probe therefore answered "not a host shell" in the plugin as well as in the
- * browser, and the drawer resize silently never happened anywhere. See
+ * seeing what happens. Do not probe `window.__JUCE__.getNativeFunction`: JUCE
+ * does not put it there (it lives in the frontend module, built on top of
+ * `window.__JUCE__.backend`), so such a probe answers "not a host shell" in the
+ * plugin too, and the drawer resize silently never happens. See
  * juceBridge.ts.
  */
 let hasResize: boolean | null = null;

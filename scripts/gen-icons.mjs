@@ -65,8 +65,8 @@ function run(pkg, bin, args) {
  * own size and there is no way to know that from here. A unitless
  * `width="626"` and a `width="165mm"` with the same viewBox rasterise to wildly
  * different pixel counts at the same DPI — AlloyFlux_Logo.svg is in millimetres
- * and blows past sharp's input-pixel limit at the density the old VFM mark
- * needed. The relationship is not even linear in DPI, so this probes a ladder
+ * and blows past sharp's input-pixel limit at the density a pixel-sized SVG
+ * needs. The relationship is not even linear in DPI, so this probes a ladder
  * rather than computing a multiplier, and stops at whatever last succeeded.
  */
 async function densityFor(target) {

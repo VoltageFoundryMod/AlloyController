@@ -49,8 +49,7 @@
   // than a build-time import.
   //
   // The tables also carry PARAM_CATEGORIES / PARAMS_BY_CATEGORY, which nothing
-  // reads any more: they existed for the old list view's category headings,
-  // and the panel places controls by name through lib/panelLayout.ts instead.
+  // here reads: the panel places controls by name through lib/panelLayout.ts.
   const PARAM_MAP = $derived($params.PARAM_MAP);
 
   function seedSliders(map: CCParam[]): Record<number, number> {
@@ -443,9 +442,8 @@
         return;
       }
 
-      // Past the fast phase nothing has answered, which the UI now says out
-      // loud rather than sitting on a "Connected" badge that only ever meant
-      // "a port exists".
+      // Past the fast phase nothing has answered, and the UI says so out loud
+      // — a "Connected" badge would only mean "a port exists".
       midi.probeUnanswered();
 
       // Nothing has answered, and there are two different reasons that
@@ -457,18 +455,17 @@
       // never fires, because that only runs when no port is present at all, and
       // nothing else here would ever go looking for the returning port.
       //
-      // This used to run once, at the fast/slow transition, and one look is not
-      // enough: the module re-enumerates a few seconds after the flash and
-      // routinely misses that single window. Past it the page sat sending into
-      // a dead port forever, which is why recovering needed a page reload. It
-      // only runs while nothing is answering, and if it turns up a different
-      // port the store bumps syncNonce and this effect restarts.
+      // Every slow cycle, not once: the module re-enumerates a few seconds
+      // after a flash, and a single look routinely misses that window, leaving
+      // the page sending into a dead port. It only runs while nothing is
+      // answering, and if it turns up a different port the store bumps
+      // syncNonce and this effect restarts.
       //
       // The permission is already granted so nothing is prompted, but this is
-      // not free the way it was once assumed to be: most calls re-enumerate the
-      // access the store already holds, and only occasionally does one ask the
-      // browser for a fresh MIDIAccess. midi.ts owns that rate limit — see the
-      // note on kFreshAccessMinMs for what asking too often did to the link.
+      // not free: most calls re-enumerate the access the store already holds,
+      // and only occasionally does one ask the browser for a fresh MIDIAccess.
+      // midi.ts owns that rate limit — see the note on kFreshAccessMinMs for
+      // what asking too often does to the link.
       //
       // Not over Bluetooth: there is one peer, chosen by hand in the browser's
       // own chooser, and no port to go stale or come back under a new name. A
@@ -486,8 +483,8 @@
         midi.sendSysEx(SysexCmd.REQUEST, [], m.sysexDev);
 
       // Keep asking, slowly, for as long as the port is there. This is what
-      // makes starting Rack, or flashing the module, recover on its own — the
-      // old code gave up after ~6 s and the only way back was a page reload.
+      // makes starting Rack, or flashing the module, recover on its own
+      // without a page reload.
       timer = setTimeout(request, SLOW_INTERVAL_MS);
     };
     timer = setTimeout(request, 300);
@@ -525,12 +522,10 @@
       // Once it has settled that rule has to lift, because nothing is asking
       // any more — a dump arriving now is unsolicited, which makes it a
       // deliberate act: "Sync to web" from a module's context menu, or a preset
-      // recall on the module itself. Refusing it married the page to whichever
-      // module happened to answer first, and with a rack holding both an
-      // AlloyFlux and an Alloy Coil that is a coin toss the user then cannot
-      // overrule — "Sync to web" did nothing, and the module they were actually
-      // working showed neither its values nor its knob moves, because its CC
-      // feedback was being decoded against the other module's map.
+      // recall on the module itself. Refusing it would marry the page to
+      // whichever module happened to answer first — with a rack holding both an
+      // AlloyFlux and an Alloy Coil, a coin toss the user could not overrule,
+      // and the other module's CC feedback decoded against the wrong map.
       if (!done && ownerId && patch.module.id !== ownerId) return;
       ownerId = patch.module.id;
       done = true;
@@ -738,13 +733,9 @@
 
   // ── Per-slider overrides ─────────────────────────────────────────────────
   // Both of the above encode AlloyFlux's voice-mode semantics, which mean
-  // nothing on another module. They used to be selected by raw CC number, so
-  // any module reusing those CCs silently inherited them — Alloy Coil's revdecay
-  // is CC 92 and was showing COLOR's "FM depth" hint.
-  //
-  // Keyed by param *name* now, which params.json calls out as the stable API,
-  // and gated on the module as well so a future name collision cannot bring
-  // the bug back.
+  // nothing on another module. Keyed by param *name*, which params.json calls
+  // out as the stable API, and gated on the module too: keyed by CC number,
+  // Alloy Coil's revdecay (also CC 92) would show COLOR's "FM depth" hint.
   const isAlloyFlux = $derived($activeModule.id === "alloyflux");
 
   let sliderHints = $derived<Record<string, string | undefined>>(
@@ -776,9 +767,8 @@
       : new Set<string>(),
   );
   // ── Bottom dock sizing ───────────────────────────────────────────────────
-  // The dock is position:fixed, so it is out of flow and would otherwise cover
-  // whatever the page has scrolled to.  Track its height and reserve the same
-  // amount of space at the end of the content.
+  // The drawers' current height: published to CSS as --dock-h (the stacked
+  // layout's bottom sheet sits above it) and used for the growth below.
   let dockEl = $state<HTMLElement | null>(null);
   let dockHeight = $state(0);
 
@@ -794,10 +784,10 @@
   /**
    * How much taller than its collapsed self the dock currently stands.
    *
-   * The bottom drawers used to take their height out of the panel's, which
-   * kept everything on one screen at the cost of shrinking every knob each
-   * time the keyboard was opened. They extend the interface downward instead
-   * now, so something else has to give, and what gives depends on the shell:
+   * The bottom drawers extend the interface downward rather than taking their
+   * height out of the panel's — shrinking every knob each time the keyboard
+   * opens would be worse — so something else has to give, and what gives
+   * depends on the shell:
    *
    *   • **Plugin / standalone** — the window grows by this much and shrinks
    *     back when the drawer closes. Nothing scales and nothing scrolls.
@@ -978,13 +968,13 @@
     <div class="module-warning">
       A module answered with SysEx signature <code>{unknownDev}</code>, which
       this build has no parameter map for. Showing {$activeModule.name} controls
-      — they will not match. Update the configurator.
+      — they will not match. Update the Alloy Controller.
     </div>
   {/if}
 
-  <!-- Panel toolbar — opens the utilities that used to occupy a permanent
-       right-hand column. They dock to the right on demand instead, which is
-       most of what buys the panel its single screen. -->
+  <!-- Panel toolbar — opens the utilities, which dock to the right on demand
+       rather than holding a permanent column; that is most of what buys the
+       panel its single screen. -->
   <div class="panel-bar">
     <span class="bar-module">{$activeModule.name}</span>
     <span class="bar-spacer"></span>
@@ -1227,7 +1217,7 @@
     font-family: var(--font-ui);
   }
 
-  /* ⚠ The shell no longer scrolls, and must not: the panel row inside it is
+  /* ⚠ The shell does not scroll, and must not: the panel row inside it is
      sized from what is left over, and a scrolling ancestor has no "left over"
      to give. Anything that needs more room than the window either scrolls
      inside its own box (the panel frame, at a manual zoom) or asks the host
@@ -1395,10 +1385,10 @@
      Driven by the same `stacked` flag PanelView gets, not by a media query of
      its own: the two have to switch on the same tick, or the panel stacks into
      a column while the rail is still taking a third of it. */
-  /* The phone keeps the old arrangement, and it is the right one there: the
-     panel is at native size in one column and the page scrolls, so the shell
-     must be free to grow and the dock must float over what is scrolling under
-     it. Everything below is the bounded-column layout being switched off. */
+  /* The phone is the exception: the panel is at native size in one column and
+     the page scrolls, so the shell must be free to grow and the dock must
+     float over what is scrolling under it. Everything below is the
+     bounded-column layout being switched off. */
   .app-shell.stacked {
     height: auto;
     overflow: visible;
@@ -1492,14 +1482,12 @@
     font-family: monospace;
     color: var(--warn);
   }
-  /* The last row of the shell's column, in normal flow.
-     It used to be position:fixed with a spacer of equal height reserved
-     behind it — and that spacer is what pushed the document past the viewport
-     even when everything fitted, which is where Alloy Coil's stray vertical
-     scrollbar came from. In flow there is nothing to reserve and nothing to
-     keep in step: the dock is simply as tall as it is, and the panel row above
-     gets the rest. Opening a drawer therefore extends the interface downward
-     rather than shrinking the controls. */
+  /* The last row of the shell's column, in normal flow — not position:fixed,
+     whose reserved spacer would push the document past the viewport even
+     when everything fits (a stray vertical scrollbar). In flow the dock is
+     simply as tall as it is and the panel row above gets the rest, so opening
+     a drawer extends the interface downward rather than shrinking the
+     controls. */
   .drawer-dock {
     flex: none;
     z-index: 100;

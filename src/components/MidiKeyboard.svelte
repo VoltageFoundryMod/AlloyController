@@ -387,9 +387,8 @@
     text-align: center;
     font-variant-numeric: tabular-nums;
   }
-  /* No `margin-left: auto` any more: it pushed Panic/Drone to the far end of
-     what used to be a horizontal toolbar, and in the column it just knocks the
-     pair out of line with the rows above. */
+  /* No `margin-left: auto`: in the column it would knock Panic/Drone out of
+     line with the rows above. */
   .misc-ctrl {
     display: flex;
     gap: 0.3rem;

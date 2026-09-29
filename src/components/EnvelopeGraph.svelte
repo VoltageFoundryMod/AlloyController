@@ -100,9 +100,9 @@
     // morph, and the total stays exactly a + r at both ends and in between.
     // (Splitting by a one-pole's true settling time instead looks principled
     // but collapses almost entirely in the last 2 % of the morph, which just
-    // moves the old cliff from curve 0.20 to curve 0.40.)
+    // moves the cliff from curve 0.20 to curve 0.40.)
     //
-    // AR is now structurally an ADSR whose decay and release are derived from
+    // AR is structurally an ADSR whose decay and release are derived from
     // the single release rate, so it shares the same geometry.
     return { ...envGeom(a, r * (1 - s), s, r * s), pluck: s <= 0 };
   }

@@ -12,10 +12,9 @@
  * localStorage across sessions, and a browser that has never connected to
  * anything opens on AlloyFlux.
  *
- * There is no build-time module any more. `VITE_MODULE` used to pick that
- * first-run default, which meant `make web` took a MODULE that changed nothing
- * except which name a never-connected page showed — a build flag that looked
- * like it selected a target and did not.
+ * There is deliberately no build-time module: a build flag picking only the
+ * name a never-connected page shows would look like it selected a target and
+ * would not.
  */
 
 import { writable } from "svelte/store";

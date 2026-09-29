@@ -257,8 +257,8 @@
 <style>
   /* Top-anchored: on a phone the bottom of the screen belongs to the dock's
      bottom sheet, the pinned drawers and the browser's own toolbar, and a bar
-     down there ended up under them where it could not be tapped. It is fixed,
-     so it overlays the panel rather than pushing it down. */
+     down there would sit under them where it cannot be tapped. It is
+     position:fixed, so it overlays the panel rather than pushing it down. */
   .pwa-bar {
     position: fixed;
     left: 50%;

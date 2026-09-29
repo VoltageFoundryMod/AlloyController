@@ -169,18 +169,17 @@ const OVERLAY_CATEGORIES: ReadonlySet<string> = new Set([
  * downstream section (cutoff, level, and each effect's mix).
  */
 const ALLOYFLUX: PanelLayout = {
-  // Wider than the 1700 this was drawn at, and the extra 200px buys two things
-  // band 1 could not have at the old width: OSCILLATOR's six controls on one
-  // line (they came to 676px against 666px of section, which is why FM IN used
-  // to be pushed onto a row of its own), and enough room in VOICE for three
-  // columns rather than a row that wrapped.
+  // 1900 wide, which buys band 1 two things: OSCILLATOR's six controls on one
+  // line (676px against 749px of section; at 1700 FM IN would need a row of
+  // its own), and enough room in VOICE for three columns rather than a row
+  // that wraps.
   //
   // It costs little in zoom, and on most windows it gains. Both changes take
   // height *out* of band 1 — the oscillator's second knob row goes, and Voice
   // drops from a wrapped row plus a header strip to three columns, so the band
   // roughly halves. A window whose fit was decided by height (the common case
   // once the dock is open) therefore scales the panel up, not down; only a
-  // genuinely narrow one pays the 1700→1900 ratio.
+  // genuinely narrow one pays for the extra width.
   stageWidth: 1900,
   sections: [
     // ── Band 1 ────────────────────────────────────────────────── 3 + 5 + 4
@@ -241,10 +240,9 @@ const ALLOYFLUX: PanelLayout = {
           sub: "unison",
           icons: ["uni1", "uni2", "uni3"],
         },
-        // Sixth on the line, which the stage is now wide enough to hold: the
-        // six come to 676px against 749px of section. It used to take a row of
-        // its own purely because they did not fit, which cost band 1 a full
-        // knob row to say one small thing.
+        // Sixth on the line, which the stage is wide enough to hold: the six
+        // come to 676px against 749px of section. A row of its own would cost
+        // band 1 a full knob row to say one small thing.
         //
         // Small, and last rather than beside COLOR, because it is the one
         // control here that is not about the internal voice: it scales the

@@ -12,10 +12,9 @@
   /**
    * The width below which the panel is not worth zooming — it stacks instead.
    *
-   * ⚠ This is **only** the stacking threshold now (see `shouldStack`), not a
-   * floor on the zoom. It used to be both, and that conflation is what put
-   * scrollbars back on the panel: on the width axis a floor is right, because
-   * the alternative below it is pan-and-hunt and stacking beats that. On the
+   * ⚠ This is **only** the stacking threshold (see `shouldStack`), not a
+   * floor on the zoom. On the width axis a floor is right, because the
+   * alternative below it is pan-and-hunt and stacking beats that. On the
    * *height* axis it is wrong, because the alternative below it is a panel
    * with its bottom band clipped or behind a scrollbar, and a smaller panel
    * beats both. Width can afford a floor because it has somewhere to go when
@@ -165,42 +164,29 @@
       const availW = frame.clientWidth;
       // The frame's own box, not a sum derived from the window.
       //
-      // ⚠ This used to be `window.innerHeight - frame.top - bottomReserve`,
-      // where bottomReserve was the dock's height plus a hardcoded 42 standing
-      // in for the footer, the panel's bottom padding and the shell's own
-      // padding. Those come to appreciably more than 42, so the stage was
-      // always sized a little taller than the room actually left under it.
-      //
-      // AlloyFlux hid it: at a 1900-unit stage, *width* is normally the binding
-      // axis, and the vertical slack that leaves absorbed the error. Alloy
-      // Coil's 1050-unit stage is bound by height instead, so the stage claimed
-      // every pixel the arithmetic said it had, the under-counted chrome pushed
-      // past the viewport, and the page grew a vertical scrollbar. One bug,
-      // visible in one module.
-      //
-      // The shell now bounds its own height and gives this frame what is left,
-      // so the frame's clientHeight *is* the available height — nothing to
-      // under-count, and no constant to keep in step with the CSS. It cannot
+      // ⚠ Not `window.innerHeight` minus an estimate of the chrome: an
+      // estimate that under-counts shows only on a stage bound by height
+      // (Alloy Coil's), as a vertical scrollbar. The shell bounds its own
+      // height and gives this frame what is left, so the frame's clientHeight
+      // *is* the available height — nothing to under-count, and no constant to
+      // keep in step with the CSS. It cannot
       // feed back either: the frame is a flex child sized by its parent, and
       // the stage inside is absolutely positioned, so neither this measurement
       // nor the scale it produces can change what is being measured.
       const availH = frame.clientHeight;
       if (availW <= 0 || availH <= 0 || natural <= 0) return;
 
-      // Fit both axes, not just width. Fitting width alone is what pushed the
-      // effects band off the bottom of the screen on a wide monitor — the
-      // panel got larger exactly when there was no more vertical room for it.
+      // Fit both axes, not just width: fitting width alone pushes the effects
+      // band off the bottom of the screen on a wide monitor — the panel grows
+      // exactly when there is no more vertical room for it.
       //
-      // ⚠ Floored at ABS_MIN_SCALE, *not* at MIN_SCALE. The old floor meant
-      // that once a window (or an open drawer) squeezed the frame past 0.62,
-      // the stage simply stopped shrinking and hung over the edge — which the
-      // frame then either clipped or grew a scrollbar for, depending on its
-      // overflow. Both are worse than a smaller panel, and neither is what the
-      // floor was for: MIN_SCALE exists so a *narrow* layout stacks instead of
-      // becoming pan-and-hunt, and the stacking rule still enforces it on the
-      // axis where it means something. Letting height keep shrinking is what
-      // makes "the panel always fits" true by construction rather than by
-      // arithmetic that has to be kept honest.
+      // ⚠ Floored at ABS_MIN_SCALE, *not* at MIN_SCALE. At MIN_SCALE, a window
+      // (or an open drawer) squeezing the frame past 0.62 would leave the stage
+      // hanging over the edge, clipped or behind a scrollbar — both worse than
+      // a smaller panel. MIN_SCALE exists so a *narrow* layout stacks instead
+      // of becoming pan-and-hunt, and the stacking rule enforces it on the axis
+      // where it means something. Letting height keep shrinking is what makes
+      // "the panel always fits" true by construction.
       const fit = Math.min(availW / stageW, availH / natural);
       scale = Math.min(MAX_SCALE, Math.max(ABS_MIN_SCALE, fit));
     };
@@ -219,8 +205,7 @@
 
   // The inline diagrams need a handful of specific parameters. Resolving them
   // by name rather than by CC number is what keeps them module-safe: CC 92 is
-  // AlloyFlux's COLOR and Alloy Coil's revdecay, and the old code selecting on
-  // the raw number showed one module's semantics under the other's controls.
+  // AlloyFlux's COLOR and Alloy Coil's revdecay.
   const ccOf = $derived(new Map(map.map((p) => [p.name, p.cc] as const)));
 
   /** Current float value of a named slider param, or `fallback`. */
@@ -342,11 +327,10 @@
   <div class="frame" class:stacked bind:this={frameEl}>
     <!-- Carries the *scaled* size as real layout, which the transformed stage
          inside it cannot: a transform never changes an element's layout box,
-         so the stage still measures stageW wide at any zoom. Left to itself
-         that overflowed the frame on every window narrower than the design
-         width and put a horizontal scrollbar under content that visibly fit.
-         With the box sized correctly, `margin: auto` also centres it, so the
-         hand-rolled offset this used to need is gone. -->
+         so the stage still measures stageW wide at any zoom — overflowing the
+         frame on every window narrower than the design width, with a
+         horizontal scrollbar under content that visibly fits. With the box
+         sized correctly, `margin: auto` also centres it. -->
     <!-- Stacked: the stage is in normal flow at its natural height, so the box
          must not impose the scaled size it has no scale for. -->
     <div

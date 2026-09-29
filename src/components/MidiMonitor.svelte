@@ -31,10 +31,10 @@
   /**
    * Whether the drawer is open.
    *
-   * Lifted into a bindable prop rather than kept private, because the bottom
-   * drawers are no longer independent: the monitor and the serial console are
-   * one selection, and the owner cannot close this one when the other opens
-   * without a handle on it. Defaulted, so a caller that does not care still
+   * A bindable prop rather than private state, because the bottom drawers are
+   * not independent: the monitor and the serial console are one selection,
+   * and the owner cannot close this one when the other opens without a handle
+   * on it. Defaulted, so a caller that does not care still
    * gets a self-contained drawer.
    */
   let { open = $bindable(false) }: { open?: boolean } = $props();
@@ -375,13 +375,12 @@
     color: var(--copper-bright);
   }
   .midi-body {
-    /* ⚠ Was `min(180px, 28vh)`, capped against the viewport so two open
-       drawers could not take over a short screen. Two of these can no longer
-       be open together — the monitor and the serial console are one
-       selection — and the dock now grows the window rather than competing
-       with the panel, which makes a vh-relative height a feedback path:
+    /* ⚠ Flat, not vh-relative. The dock grows the window rather than
+       competing with the panel, so a vh-relative height is a feedback path:
        taller drawer asks for more window, more window makes the drawer
-       taller. Flat, so it cannot. See the matching note in App.svelte. */
+       taller. (Only one drawer is open at a time — the monitor and the
+       serial console are one selection.) See the matching note in
+       App.svelte. */
     height: 180px;
     overflow-y: auto;
     padding: 0.4rem 0.75rem;

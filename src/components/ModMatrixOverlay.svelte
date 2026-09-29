@@ -1060,9 +1060,8 @@
     background: rgba(208, 90, 82, 0.12);
   }
 
-  /* `overflow: auto` stays as the honest fallback for a genuinely short
-     window — it is not the normal case any more, and at every desktop size
-     the content now fits without it. */
+  /* `overflow: auto` is the honest fallback for a genuinely short window —
+     not the normal case: at every desktop size the content fits without it. */
   .body {
     display: grid;
     grid-template-columns: auto minmax(300px, 1fr);
@@ -1279,14 +1278,12 @@
     flex-wrap: wrap;
   }
 
-  /* ⚠ A selector looks the same whether or not it names something.
-     There used to be a lit state here — copper border, tinted ground, copper
-     text — and with four rows, four columns and two jacks on screen it made
-     the block read as ten different-looking controls: a grid where most
-     pickers were dark and a few glowed, changing shape as you filled it in.
-     The routing is already legible from the cells, which are the thing that
-     actually carries a depth, and from the "N routed" count in the bar. So
-     every picker keeps the unchosen look, and only the cells light up. */
+  /* ⚠ A selector looks the same whether or not it names something. A lit
+     state for chosen pickers, with four rows, four columns and two jacks on
+     screen, makes the block read as ten different-looking controls that
+     change shape as you fill them in. The routing is already legible from
+     the cells, which are the thing that actually carries a depth, and from
+     the "N routed" count in the bar — so only the cells light up. */
 
   /* Centred, in the panel's own UI face, and a step up in size.
      `font-family` is set rather than left to `font: inherit`: a <select> is a

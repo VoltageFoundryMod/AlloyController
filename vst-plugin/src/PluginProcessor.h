@@ -13,10 +13,9 @@
  * It renders no audio of its own. It is registered as an **effect** and sits on
  * an audio track as an insert, passing its input through untouched.
  *
- * ⚠️ Pass-through, not silence. An earlier revision registered as `kInstrument`
- * and cleared the buffer every block, which is correct for something that
- * occupies a track of its own and catastrophic for an insert: dropped onto an
- * audio track it would mute it. `processBlock()` below therefore leaves the
+ * ⚠️ Pass-through, not silence. Clearing the buffer every block is correct for
+ * an instrument, which occupies a track of its own, and catastrophic for an
+ * insert: dropped onto an audio track it would mute it. `processBlock()` below therefore leaves the
  * buffer alone, and the reason is recorded here because "clear the buffer, we
  * make no sound" is the obvious-looking change that would break it.
  *

@@ -331,15 +331,14 @@ Asking again every 5 s — it will pick up on its own once something answers."
     {:else}
       <!-- Dropdown + Refresh, no disconnect.  There is nothing useful a manual
            disconnect does here: a port either exists or it does not, and
-           choosing where to send is the only real decision.  The ✕ used to
-           drop into a state whose only escape was a rescan, which just re-ran
-           auto-selection — so it could strand the user on the wrong port.
+           choosing where to send is the only real decision.  A disconnect
+           would leave a rescan as the only escape, which just re-runs
+           auto-selection — and could strand the user on the wrong port.
 
            The badge reports whether a module has *answered*, not whether a
-           port exists.  Those are different facts and the old single
-           "Connected" conflated them: a virtual port with nothing behind it, a
-           stale port left after a re-flash, and Rack with its MIDI output
-           unset all read as connected while the page was talking to nobody. -->
+           port exists.  Those are different facts: a virtual port with nothing
+           behind it, a stale port left after a re-flash, and Rack with its
+           MIDI output unset all have a port while the page talks to nobody. -->
       <!-- The link-state badge describes whichever transport is sending, so it
            renders in that transport's section and nowhere else. Showing it here
            while the page is on Bluetooth would read as a claim about the USB

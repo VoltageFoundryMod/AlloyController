@@ -21,10 +21,8 @@ export interface PresetSlot {
 
 // Slot names are per module: the slots live in each module's own flash, so
 // "Preset 3" on an Alloy Coil has nothing to do with "Preset 3" on an
-// AlloyFlux.  A single shared key would have shown one module's names against
-// the other's patches as soon as the page started following the connected
-// device.  The old unnamespaced key is left alone rather than migrated — it
-// cannot be attributed to a module now, and guessing would mislabel slots.
+// AlloyFlux.  A single shared key would show one module's names against the
+// other's patches.
 const storageKey = (moduleId: string) => `${moduleId}-preset-names`;
 
 function loadNames(): Record<number, string> {
