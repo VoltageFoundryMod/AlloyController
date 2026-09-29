@@ -63,6 +63,16 @@ const TIMEOUT_MS = 10_000;
 
 export class PicobootError extends Error {}
 
+/** The vendor interface is not listed — yet, usually; see Picoboot.open(). */
+class NoVendorInterface extends PicobootError {
+  constructor() {
+    super(
+      "The bootloader's PICOBOOT interface did not appear. Unplug the " +
+        "module, hold BOOTSEL, plug it back in and flash again.",
+    );
+  }
+}
+
 /** WebUSB is present — Chrome and Edge on desktop and Android. */
 export function webUsbSupported(): boolean {
   return typeof navigator !== "undefined" && "usb" in navigator;
@@ -74,13 +84,19 @@ function usb(): USB {
 
 const FILTER = { vendorId: RP_VENDOR_ID, productId: RP2350_BOOT_PID };
 
-/** A bootloader this origin already has permission for, if one is attached. */
-export async function findBootloader(): Promise<USBDevice | null> {
+/** A bootloader this origin already has permission for, if one is attached —
+ *  the one with `serial`, when given (the chip id, so the same board). */
+export async function findBootloader(
+  serial?: string,
+): Promise<USBDevice | null> {
   if (!webUsbSupported()) return null;
   const devs = await usb().getDevices();
   return (
     devs.find(
-      (d) => d.vendorId === RP_VENDOR_ID && d.productId === RP2350_BOOT_PID,
+      (d) =>
+        d.vendorId === RP_VENDOR_ID &&
+        d.productId === RP2350_BOOT_PID &&
+        (serial === undefined || d.serialNumber === serial),
     ) ?? null
   );
 }
@@ -156,8 +172,37 @@ export class Picoboot {
     private epIn: number,
   ) {}
 
-  /** Open the device and claim its PICOBOOT interface. */
+  /**
+   * Open the device and claim its PICOBOOT interface, allowing for Windows
+   * being slow to finish with it.
+   *
+   * The bootloader is a composite device, and Windows binds its two interfaces
+   * one after the other — the RPI-RP2350 drive and the PICOBOOT interface's
+   * WinUSB driver. A device Chrome hands over in between opens fine but lists
+   * no vendor interface yet, which read as "PICOBOOT disabled" on some flashes
+   * and not others. So a missing interface is retried, with the device looked
+   * up afresh each time, for a few seconds before it counts as real.
+   */
   static async open(dev: USBDevice): Promise<Picoboot> {
+    const serial = dev.serialNumber;
+    for (let attempt = 0; ; attempt++) {
+      try {
+        return await Picoboot.openOnce(dev);
+      } catch (e) {
+        if (!(e instanceof NoVendorInterface) || attempt >= 12) throw e;
+        try {
+          await dev.close();
+        } catch {
+          /* not open */
+        }
+        await new Promise((r) => setTimeout(r, 300));
+        const fresh = await findBootloader(serial).catch(() => null);
+        if (fresh) dev = fresh;
+      }
+    }
+  }
+
+  private static async openOnce(dev: USBDevice): Promise<Picoboot> {
     try {
       if (!dev.opened) await dev.open();
     } catch (e) {
@@ -178,10 +223,7 @@ export class Picoboot {
         i.alternate.interfaceClass === 0xff &&
         i.alternate.endpoints.filter((e) => e.type === "bulk").length === 2,
     );
-    if (!intf)
-      throw new PicobootError(
-        "This bootloader has PICOBOOT disabled (no vendor interface).",
-      );
+    if (!intf) throw new NoVendorInterface();
     await dev.claimInterface(intf.interfaceNumber);
     const eps = intf.alternate.endpoints;
     const pb = new Picoboot(
