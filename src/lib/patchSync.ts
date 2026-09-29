@@ -140,7 +140,8 @@ export const IDENTITY_REQUEST: readonly number[] = [
 export interface FirmwareIdentity {
   /** The module the reply names, or null for a signature this build lacks. */
   module: ModuleInfo | null;
-  /** Built for a Pico 2 W — the image with BLE MIDI. */
+  /** Running on a Pico 2 W — the module found a radio at boot and has BLE
+   *  MIDI. From M94 this is the board, not the build: one image serves both. */
   wireless: boolean;
   major: number;
   minor: number;

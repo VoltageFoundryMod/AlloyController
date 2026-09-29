@@ -28,14 +28,14 @@ export default defineConfig(() => {
   /**
    * Where the built site will be served from.
    *
-   * ⚠ **Must stay `/` for everything except GitHub Pages.** Capacitor serves
+   * ⚠ **Must stay `/` for the builds we ship.** Capacitor serves
    * the same `dist/` from the root of `capacitor://localhost`, so a build with
    * a sub-path base produces an app whose every asset 404s — a white screen,
    * with nothing in the UI to say why. `make app-sync` therefore never sets
-   * this, and CI sets it only for the Pages job.
+   * this, and the deploy job sets it to `/` for alloy.vfmod.com.
    *
-   * Pages publishes a project site at `/<repo>/`, so the deploy workflow passes
-   * `BASE_URL=/AlloyFlux/`. A trailing slash is required by both Vite and the
+   * A sub-path is only for hosting under one, e.g. a GitHub Pages project site
+   * at `/<repo>/`, which would pass `BASE_URL=/<repo>/`. A trailing slash is required by both Vite and the
    * service worker scope below; the normalisation is here rather than in the
    * workflow so the rule lives with the thing that depends on it.
    */
