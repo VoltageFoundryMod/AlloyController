@@ -36,6 +36,8 @@
     isSameVersion,
     parseVersion,
     rememberBoard,
+    imageFor,
+    needsBoardChoice,
     rememberedBoard,
     type Board,
     type FirmwareCatalogue,
@@ -87,13 +89,13 @@
   const releases = $derived(
     (catalogue?.releases ?? []).filter(
       (r) =>
-        (showPre || !r.prerelease) && !!r.images[targetModule]?.[targetBoard],
+        (showPre || !r.prerelease) && !!imageFor(r, targetModule, targetBoard),
     ),
   );
   const newestStable = $derived(
     (catalogue?.releases ?? []).find(
       (r) =>
-        !r.prerelease && !!r.images[installedModule?.id ?? ""]?.[targetBoard],
+        !r.prerelease && !!imageFor(r, installedModule?.id, targetBoard),
     ) ?? null,
   );
   const updateAvailable = $derived(
@@ -104,13 +106,14 @@
   const release = $derived<FirmwareRelease | null>(
     releases.find((r) => r.version === versionChoice) ?? releases[0] ?? null,
   );
-  const image = $derived(release?.images[targetModule]?.[targetBoard] ?? null);
+  const image = $derived(imageFor(release, targetModule, targetBoard));
+  const needsBoard = $derived(needsBoardChoice(release, targetModule));
 
   const switching = $derived(
     !!installedModule && installedModule.id !== targetModule,
   );
   const boardMismatch = $derived(
-    !!fw && fw.wireless !== (targetBoard === "pico2w"),
+    needsBoard && !!fw && fw.wireless !== (targetBoard === "pico2w"),
   );
   const moduleName = (id: string) =>
     MODULE_LIST.find((m) => m.id === id)?.name ?? id;
@@ -182,7 +185,9 @@
 
   async function flashRelease() {
     if (!release || !image) return;
-    const label = `${moduleName(targetModule)} ${release.version} (${targetBoard})`;
+    const label =
+      `${moduleName(targetModule)} ${release.version}` +
+      (needsBoard ? ` (${targetBoard})` : "");
     if (
       switching &&
       !confirm(
@@ -202,7 +207,7 @@
       )
     )
       return;
-    rememberBoard(targetBoard);
+    if (needsBoard) rememberBoard(targetBoard);
     const parsed = parseVersion(release.version);
     await start(
       async () => {
@@ -408,21 +413,6 @@
         {/each}
       </select>
 
-      <label for="fw-board">Board</label>
-      <select
-        id="fw-board"
-        disabled={busy}
-        value={targetBoard}
-        onchange={(e) => {
-          boardChoice = e.currentTarget.value as Board;
-          versionChoice = null;
-        }}
-      >
-        {#each Object.entries(BOARD_LABEL) as [b, l] (b)}
-          <option value={b}>{l}</option>
-        {/each}
-      </select>
-
       <label for="fw-version">Version</label>
       <select
         id="fw-version"
@@ -439,6 +429,22 @@
           <option value={r.version}>{releaseLabel(r)}</option>
         {/each}
       </select>
+
+      <!-- Only for releases that still ship one image per board (v0.1.0).
+           From M94 on, one image serves both, and there is nothing to pick. -->
+      {#if needsBoard}
+        <label for="fw-board">Board</label>
+        <select
+          id="fw-board"
+          disabled={busy}
+          value={targetBoard}
+          onchange={(e) => (boardChoice = e.currentTarget.value as Board)}
+        >
+          {#each Object.entries(BOARD_LABEL) as [b, l] (b)}
+            <option value={b}>{l}</option>
+          {/each}
+        </select>
+      {/if}
     </div>
 
     <label class="check">

@@ -31,7 +31,34 @@ export interface FirmwareRelease {
   prerelease: boolean;
   /** Markdown, from the tag's message (see release.yml); "" when none. */
   notes: string;
-  images: Partial<Record<string, Partial<Record<Board, FirmwareImage>>>>;
+  /** Per module: `any` for a release with one image for both boards (M94
+   *  on), or `pico2w`/`pico2` for one built per board (v0.1.0). */
+  images: Partial<
+    Record<string, Partial<Record<Board | "any", FirmwareImage>>>
+  >;
+}
+
+/** The image to flash for a module on a board — the shared one if the release
+ *  has it, else that board's own. */
+export function imageFor(
+  release: FirmwareRelease | null,
+  moduleId: string | undefined,
+  board: Board,
+): FirmwareImage | null {
+  if (!release || !moduleId) return null;
+  const imgs = release.images[moduleId];
+  return imgs?.any ?? imgs?.[board] ?? null;
+}
+
+/** True when the release still ships a separate image per board, so the board
+ *  has to be chosen — and chosen right: a Pico 2 W image of that era hangs at
+ *  boot on a plain Pico 2. */
+export function needsBoardChoice(
+  release: FirmwareRelease | null,
+  moduleId: string,
+): boolean {
+  const imgs = release?.images[moduleId];
+  return !!imgs && !imgs.any;
 }
 
 export interface FirmwareCatalogue {

@@ -24,13 +24,14 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 const out = process.argv[2] ?? "dist/firmware";
-const repo = process.env.GITHUB_REPOSITORY || "carlosedp/AlloyFlux";
+const repo = process.env.GITHUB_REPOSITORY || "VoltageFoundryMod/AlloyPlatform";
 const token = process.env.GH_TOKEN || process.env.GITHUB_TOKEN || "";
 const keep = Number(process.env.FIRMWARE_RELEASES || 6);
 
-// AlloyFlux-v1.2.0-pico2w.uf2 → module, version, board. The names are made by
-// release.yml's Package step; the two must agree.
-const ASSET = /^(AlloyFlux|AlloyCoil)-(.+)-(pico2w|pico2)\.uf2$/;
+// The names are made by release.yml's Package step; the two must agree.
+//   AlloyFlux-v0.2.0.uf2         one image for both boards (M94 on) → "any"
+//   AlloyFlux-v0.1.0-pico2w.uf2  a per-board image (v0.1.0)         → its board
+const ASSET = /^(AlloyFlux|AlloyCoil)-(.+?)(?:-(pico2w|pico2))?\.uf2$/;
 const MODULE_ID = { AlloyFlux: "alloyflux", AlloyCoil: "alloycoil" };
 
 const headers = {
@@ -64,7 +65,7 @@ async function main() {
     for (const asset of rel.assets ?? []) {
       const m = ASSET.exec(asset.name);
       if (!m) continue;
-      const [, mod, , board] = m;
+      const [, mod, , board = "any"] = m;
       const id = MODULE_ID[mod];
 
       // The asset endpoint with octet-stream is what works for a private
