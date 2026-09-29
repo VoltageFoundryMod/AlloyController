@@ -68,13 +68,6 @@ export interface BleConnectOptions {
   deviceName?: string;
 }
 
-export interface BleSessionInfo {
-  /** Stable enough to reconnect to later. Origin-scoped on the web; a platform
-   *  UUID or MAC on native. Opaque — only ever handed back to `reconnect`. */
-  readonly deviceId: string;
-  readonly deviceName: string;
-}
-
 export interface BleLink {
   /** Which implementation this is — surfaced in the UI, and in bug reports. */
   readonly kind: "web" | "native";

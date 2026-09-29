@@ -126,12 +126,6 @@ export function valueToDisplay(param: CCParam, value: number): number {
   return value;
 }
 
-/** The inverse of valueToDisplay(). Mirrors ParamDescriptor::fromDisplay(). */
-export function displayToValue(param: CCParam, display: number): number {
-  if (param.displayTransform === "gain-db") return Math.pow(10, display / 20);
-  return display;
-}
-
 /**
  * How many decimals to show. Mirrors ParamDescriptor::displayDigits().
  *

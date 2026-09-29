@@ -4,23 +4,6 @@ import type { CCParam } from "./paramMapTypes";
 export type { CCParam, ParamType, SelectOption } from "./paramMapTypes";
 export { ccToFloat, floatToCC } from "./paramMapTypes";
 
-export const PARAM_CATEGORIES = [
-  "Voice",
-  "Oscillator",
-  "Animation",
-  "Envelope",
-  "Filter",
-  "FX Chain",
-  "Output",
-  "Chorus",
-  "Reverb",
-  "Delay",
-  "Expander",
-  "Modulation",
-] as const;
-
-export type ParamCategory = (typeof PARAM_CATEGORIES)[number];
-
 export const PARAM_MAP: CCParam[] = [
   {
     cc: 115,
@@ -1104,7 +1087,3 @@ export const PARAM_MAP: CCParam[] = [
     ],
   },
 ];
-
-export const PARAMS_BY_CATEGORY = Object.fromEntries(
-  PARAM_CATEGORIES.map((c) => [c, PARAM_MAP.filter((p) => p.category === c)]),
-) as Record<ParamCategory, CCParam[]>;

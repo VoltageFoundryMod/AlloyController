@@ -35,7 +35,6 @@ export const FLASH_BASE = 0x10000000;
 export const FLASH_LIMIT = 0x101ff000;
 
 export const SECTOR = 4096;
-export const PAGE = 256;
 
 /** One 4 KB flash sector's worth of image, ready to erase and program. */
 export interface FlashSector {

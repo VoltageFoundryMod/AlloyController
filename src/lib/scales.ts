@@ -73,8 +73,3 @@ export function scaleNotes(ccValue: number): boolean[] {
   const mask = SCALE_MASKS[ccValue] ?? SCALE_MASKS[0];
   return Array.from({ length: 12 }, (_, i) => (mask & (1 << i)) !== 0);
 }
-
-/** How many semitones the scale lets through. */
-export function scaleNoteCount(ccValue: number): number {
-  return scaleNotes(ccValue).filter(Boolean).length;
-}

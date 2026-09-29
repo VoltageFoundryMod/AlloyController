@@ -9,7 +9,6 @@
   import {
     activeModule,
     setActiveModule,
-    MODULES,
     type ModuleInfo,
   } from "./lib/activeModule";
   import { midi } from "./lib/midi";
@@ -47,9 +46,6 @@
   // The parameter table of whichever module is on the port, following it as
   // the discovery probe identifies one. Everything below reads this rather
   // than a build-time import.
-  //
-  // The tables also carry PARAM_CATEGORIES / PARAMS_BY_CATEGORY, which nothing
-  // here reads: the panel places controls by name through lib/panelLayout.ts.
   const PARAM_MAP = $derived($params.PARAM_MAP);
 
   function seedSliders(map: CCParam[]): Record<number, number> {
@@ -474,13 +470,6 @@
       // Nor in the plugin: there is no Web MIDI access to refresh there, and
       // the native side enumerates on demand when the picker asks.
       if (!onBluetooth && !midi.isNative()) void midi.scan();
-
-      // Firmware older than the wildcard ignores a broadcast, so from here
-      // also ask each known module by name. Only in the slow phase: it is
-      // legacy discovery, it costs one message per module, and new firmware
-      // has already answered the broadcast long before this.
-      for (const m of Object.values(MODULES))
-        midi.sendSysEx(SysexCmd.REQUEST, [], m.sysexDev);
 
       // Keep asking, slowly, for as long as the port is there. This is what
       // makes starting Rack, or flashing the module, recover on its own

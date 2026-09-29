@@ -68,11 +68,6 @@ export function setWakeLock(on: boolean): void {
   else void drop();
 }
 
-/** Whether a lock is actually held right now — for the UI, not for control. */
-export function wakeLockHeld(): boolean {
-  return sentinel !== null;
-}
-
 // Re-acquire on every return to the foreground, for as long as the app still
 // wants one. Registered once, at module scope: there is a single screen and a
 // single lock, so this is not per-component state.

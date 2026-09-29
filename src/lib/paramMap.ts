@@ -23,22 +23,11 @@ import * as alloycoil from "./paramMapAlloyCoil";
 export type { CCParam, ParamType, SelectOption } from "./paramMapTypes";
 export { ccToFloat, floatToCC } from "./paramMapTypes";
 
-/**
- * One module's tables.
- *
- * Categories are widened to `string` on purpose. Each generated table narrows
- * its own to a literal union of its own names, and those unions differ between
- * modules — the categories are a UI grouping read out of the data at runtime,
- * not a compile-time contract, so the literal types were never buying anything
- * here.
- */
+/** One module's tables. A parameter's `category` is a UI grouping read out
+ *  of the data at runtime (see panelLayout.ts), not a compile-time type. */
 export interface ModuleParams {
-  readonly PARAM_CATEGORIES: readonly string[];
   readonly PARAM_MAP: CCParam[];
-  readonly PARAMS_BY_CATEGORY: Record<string, CCParam[]>;
 }
-
-export type ParamCategory = string;
 
 const TABLES: Readonly<Record<string, ModuleParams>> = {
   alloyflux,
