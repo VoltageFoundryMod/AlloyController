@@ -2,7 +2,7 @@
 #
 # This builds a *control surface*, not an instrument: it renders no audio and
 # contains no SynthEngine. Design, constraints and open questions are in
-# references/AlloyFlux-VST-Controller.md — read that before changing anything
+# docs/design/vst-controller.md — read that before changing anything
 # structural here.
 #
 # Build through the root Makefile (`make vst`), which checks the toolchain and

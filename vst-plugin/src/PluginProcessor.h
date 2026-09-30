@@ -49,7 +49,7 @@
  * the CC byte each parameter was last known to agree with. Nothing is written
  * to the wire unless a parameter's CC differs from it.
  *
- * See references/AlloyFlux-VST-Controller.md. The threading rule from that
+ * See docs/design/vst-controller.md. The threading rule from that
  * document holds here and is not negotiable: **no blocking I/O on the audio
  * thread, ever.**
  */

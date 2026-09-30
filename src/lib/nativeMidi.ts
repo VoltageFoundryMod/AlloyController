@@ -11,7 +11,7 @@
  * deliberately does not pass raw MIDI out, and SysEx framing does not survive
  * the wrapper's output event list in any host — so the plugin opens the
  * module's port itself and the DAW is not in the MIDI path. See
- * references/AlloyFlux-VST-Controller.md.
+ * docs/design/vst-controller.md.
  *
  * ── The shape of the seam ────────────────────────────────────────────────────
  *

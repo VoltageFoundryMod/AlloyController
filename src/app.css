@@ -1,7 +1,7 @@
 /* AlloyFlux Web Configurator — global reset & theme
  *
  * The palette is lifted from the physical panel artwork (panel-src/*.svg and
- * references/Panel-ConceptArt.png) rather than invented here, so the app and
+ * docs/design/Panel-ConceptArt.png) rather than invented here, so the app and
  * the module in the rack read as the same object: near-black slate ground,
  * copper hairlines and arcs, cool grey secondary text, white only for the
  * pointer on a control. Anything needing a colour outside that set — a

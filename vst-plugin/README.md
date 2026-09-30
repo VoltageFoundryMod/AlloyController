@@ -7,7 +7,7 @@ hardware module over MIDI.
 **It renders no audio and contains no `SynthEngine`.** The engine stays in the
 firmware and in VCV. This is a control surface, and porting the DSP to VST3 is
 explicitly not in scope — see
-[the design doc](../references/AlloyFlux-VST-Controller.md).
+[the design doc](../docs/design/vst-controller.md).
 
 ## Status
 

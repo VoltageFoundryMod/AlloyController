@@ -15,7 +15,7 @@
  * ⚠ **This is not the MIDI bridge.** The plugin's transport — the one that
  * takes MIDI off Web MIDI and onto a native port owned by the plugin — is a
  * separate and much larger piece of work (see
- * references/AlloyFlux-VST-Controller.md). This file deliberately does not
+ * docs/design/vst-controller.md). This file deliberately does not
  * anticipate it: it is one function that predates the bridge and would be
  * wrong to grow into it.
  */

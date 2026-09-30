@@ -16,7 +16,7 @@
  * wrapper's output event list in any of them. Our entire patch protocol is
  * SysEx, so handing events back to the host is not an option and the plugin
  * opens the module's port itself — the same thing every hardware editor plugin
- * does. See references/AlloyFlux-VST-Controller.md.
+ * does. See docs/design/vst-controller.md.
  *
  * ── Threading ────────────────────────────────────────────────────────────────
  *
