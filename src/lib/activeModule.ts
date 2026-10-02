@@ -52,6 +52,15 @@ export const MODULES: Readonly<Record<string, ModuleInfo>> = {
     sysexDev: [0x41, 0x43], // 'A','C'
     paramNs: "coil",
   },
+  alloyfathom: {
+    id: "alloyfathom",
+    name: "Alloy Fathom",
+    // 'A','H' — 'A','F' is AlloyFlux's. modules/alloyfathom/src/module_hooks.cpp.
+    sysexDev: [0x41, 0x48],
+    // ⚠️ Reserved for the plugin (M95c's VST step); must match the key that
+    // step adds to VST_MODULE_KEYS in tools/gen_params.py.
+    paramNs: "fathom",
+  },
 } as const;
 
 /**
@@ -77,7 +86,7 @@ export const MODULE_LIST: readonly ModuleInfo[] = Object.values(MODULES);
  * the badge is not reporting a fact — it is showing the last module seen — so
  * it doubles as a way to look at another module's panel without owning the
  * hardware. Cycling rather than a menu keeps the badge a badge: it is a pill
- * two words wide, and one click is already the whole choice at two modules.
+ * two words wide, and at three modules two clicks still reach any of them.
  */
 export function nextModule(info: ModuleInfo): ModuleInfo {
   const i = MODULE_LIST.findIndex((m) => m.id === info.id);

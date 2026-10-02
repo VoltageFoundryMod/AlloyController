@@ -19,6 +19,7 @@ import { activeModule, currentModule } from "./activeModule";
 import type { CCParam } from "./paramMapTypes";
 import * as alloyflux from "./paramMapAlloyFlux";
 import * as alloycoil from "./paramMapAlloyCoil";
+import * as alloyfathom from "./paramMapAlloyFathom";
 
 export type { CCParam, ParamType, SelectOption } from "./paramMapTypes";
 export { ccToFloat, floatToCC } from "./paramMapTypes";
@@ -32,6 +33,7 @@ export interface ModuleParams {
 const TABLES: Readonly<Record<string, ModuleParams>> = {
   alloyflux,
   alloycoil,
+  alloyfathom,
 };
 
 /** Tables for a module id. Falls back to AlloyFlux rather than throwing. */
