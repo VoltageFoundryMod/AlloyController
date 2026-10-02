@@ -197,17 +197,21 @@ Each entry in `params.json` becomes one host-automatable parameter.
 Markdown ones, so the plugin's parameter list is generated from the same source
 as the firmware's CC table and cannot fall out of step.
 
-**The list is the union of both modules, declared statically.** A VST3 parameter
-list is fixed at instantiation — hosts tolerate a title change, but adding or
-removing parameters at runtime is not something to rely on, so "one plugin that
-follows the answering module" cannot mean a list that changes when it does. Nor
-can the two modules share parameters by CC number: the same CC is a different
-control in AlloyFlux than in Alloy Coil. So the plugin declares all of them up
-front, namespaced by module — `flux.<name>` and `coil.<name>`, 76 + 49 = 125 —
-and the inactive module's half is inert. The cost is a longer parameter list in
-the host's browser; the gain is that a saved project's automation lanes stay
-bound to the same controls forever, which is the only property that actually
-matters here.
+**The list is the union of every module, declared statically.** A VST3
+parameter list is fixed at instantiation — hosts tolerate a title change, but
+adding or removing parameters at runtime is not something to rely on, so "one
+plugin that follows the answering module" cannot mean a list that changes when
+it does. Nor can the modules share parameters by CC number: the same CC is a
+different control in AlloyFlux than in Alloy Coil. So the plugin declares all of
+them up front, namespaced by module — `flux.<name>`, `coil.<name>` and
+`fathom.<name>`, 80 + 56 + 12 = 148 as of M95 — and the inactive modules' rows
+are inert. The cost is a longer parameter list in the host's browser; the gain
+is that a saved project's automation lanes stay bound to the same controls
+forever, which is the only property that actually matters here.
+
+Adding a module **appends** its rows: the existing ones keep their ids, so no
+lane saved against them detaches (M95 checked this by diffing the generated
+table — only the banner changed above Fathom's rows).
 
 The mapping is unusually clean, and it is worth noticing why: **a VST3 parameter is
 normalised 0–1, which is exactly our "control position".** `ParamDescriptor::fromPos()`

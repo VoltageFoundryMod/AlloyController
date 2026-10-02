@@ -57,9 +57,7 @@ export const MODULES: Readonly<Record<string, ModuleInfo>> = {
     name: "Alloy Fathom",
     // 'A','H' — 'A','F' is AlloyFlux's. modules/alloyfathom/src/module_hooks.cpp.
     sysexDev: [0x41, 0x48],
-    // ⚠️ Reserved for the plugin (M95c's VST step); must match the key that
-    // step adds to VST_MODULE_KEYS in tools/gen_params.py.
-    paramNs: "fathom",
+    paramNs: "fathom", // VST_MODULE_KEYS in tools/gen_params.py
   },
 } as const;
 

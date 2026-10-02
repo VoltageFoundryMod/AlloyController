@@ -138,8 +138,8 @@ juce::AudioProcessorValueTreeState::ParameterLayout makeParameterLayout()
 {
     juce::AudioProcessorValueTreeState::ParameterLayout layout;
 
-    // One group per module, so a host's parameter browser shows two collapsible
-    // halves rather than 125 flat rows. The category is folded into the
+    // One group per module, so a host's parameter browser shows one collapsible
+    // group each rather than ~150 flat rows. The category is folded into the
     // parameter's display name instead of becoming a third level: hosts vary
     // wildly in how deep a group tree they will render, and two levels is the
     // depth all of them handle.
@@ -147,6 +147,8 @@ juce::AudioProcessorValueTreeState::ParameterLayout makeParameterLayout()
         "flux", "AlloyFlux", "|");
     auto coil = std::make_unique<juce::AudioProcessorParameterGroup>(
         "coil", "Alloy Coil", "|");
+    auto fathom = std::make_unique<juce::AudioProcessorParameterGroup>(
+        "fathom", "Alloy Fathom", "|");
 
     for(int i = 0; i < (int)kParamSpecCount; ++i)
     {
@@ -191,14 +193,18 @@ juce::AudioProcessorValueTreeState::ParameterLayout makeParameterLayout()
                     .withLabel(text(s.unit)));
         }
 
-        if(juce::String(s.module) == "coil")
+        const juce::String mod(s.module);
+        if(mod == "coil")
             coil->addChild(std::move(param));
+        else if(mod == "fathom")
+            fathom->addChild(std::move(param));
         else
             flux->addChild(std::move(param));
     }
 
     layout.add(std::move(flux));
     layout.add(std::move(coil));
+    layout.add(std::move(fathom));
     return layout;
 }
 
