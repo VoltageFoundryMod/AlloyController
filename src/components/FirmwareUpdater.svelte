@@ -5,7 +5,8 @@
    * Pick a release (or a local .uf2), press Flash: the module is asked over
    * MIDI to reboot into its USB bootloader, and the image is written through
    * PICOBOOT over WebUSB, read back and booted. The same button switches a
-   * module between AlloyFlux and Alloy Coil, which share the board.
+   * module between AlloyFlux, Alloy Coil and Alloy Fathom, which share the
+   * board.
    *
    * Three facts shape the flow:
    *

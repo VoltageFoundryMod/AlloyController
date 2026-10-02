@@ -31,8 +31,12 @@ const keep = Number(process.env.FIRMWARE_RELEASES || 6);
 // The names are made by release.yml's Package step; the two must agree.
 //   AlloyFlux-v0.2.0.uf2         one image for both boards (M94 on) → "any"
 //   AlloyFlux-v0.1.0-pico2w.uf2  a per-board image (v0.1.0)         → its board
-const ASSET = /^(AlloyFlux|AlloyCoil)-(.+?)(?:-(pico2w|pico2))?\.uf2$/;
-const MODULE_ID = { AlloyFlux: "alloyflux", AlloyCoil: "alloycoil" };
+const ASSET = /^(AlloyFlux|AlloyCoil|AlloyFathom)-(.+?)(?:-(pico2w|pico2))?\.uf2$/;
+const MODULE_ID = {
+  AlloyFlux: "alloyflux",
+  AlloyCoil: "alloycoil",
+  AlloyFathom: "alloyfathom",
+};
 
 const headers = {
   Accept: "application/vnd.github+json",
