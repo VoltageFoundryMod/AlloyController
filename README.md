@@ -1,6 +1,6 @@
 # Alloy Controller
 
-An editor for the **Alloy Flux** and **Alloy Coil** Eurorack modules by Voltage Foundry Modular.  
+An editor for the **Alloy Platform** Eurorack modules by Voltage Foundry Modular.  
 Connects over **USB MIDI**, **serial** or **Bluetooth LE** to read and write all parameters in real time, manage presets, and monitor the serial console — no drivers required.
 
 **Live at <https://alloy.vfmod.com/>** — published from `main` automatically.
