@@ -173,6 +173,19 @@
       midi.sendSysEx(SysexCmd.SET_MIDI_CHANNEL, [ch & 0x7f]);
   }
 
+  // Knob takeover (M62): 0 jump, 1 pickup, 2 scale. The board's setting, not
+  // the patch's — reported as CC 111 in every patch dump, set by SysEx 0x09,
+  // and never part of a preset or a .syx file. null = the last dump did not
+  // carry it (VCV Rack, whose knobs are virtual, or older firmware), and the
+  // row is hidden rather than showing a value nobody reported.
+  let potTakeover = $state<number | null>(null);
+
+  function sendPotTakeover(mode: number) {
+    potTakeover = mode;
+    if ($midi.deviceConnected)
+      midi.sendSysEx(SysexCmd.SET_POT_TAKEOVER, [mode & 0x7f]);
+  }
+
   // Refs for pushing incoming MIDI-in to the right component. Deliberately not
   // $state: nothing renders from them, they are only called imperatively, and
   // the reassignment on a module switch is a cleanup rather than an update
@@ -318,6 +331,9 @@
         midiChannel = value; // 0=omni, 1-16
         continue;
       }
+      // CC 111 reports knob takeover; the dump handler reads it. Never replayed
+      // to the device — the module only takes it over SysEx.
+      if (cc === 111) continue;
       const param = map.find((p) => p.cc === cc);
       if (!param) continue;
       if (param.type === "select") {
@@ -533,6 +549,9 @@
       // Switch first, then decode against the map we just switched to: the
       // `$derived` tables have not recomputed at this point in the tick.
       const tables = switchModule(patch.module);
+      // A dump is the whole state, so a missing CC 111 means this module does
+      // not have the setting, not that it is unchanged.
+      potTakeover = patch.pairs.find((p) => p.cc === 111)?.value ?? null;
       applyPatch(patch.pairs, false, tables.PARAM_MAP);
     });
     return () => {
@@ -995,8 +1014,7 @@
         aria-pressed={utility.settings}
         onclick={() => toggleUtility("settings")}>Settings</button
       >
-      <button class="bar-btn" onclick={() => (manualOpen = true)}
-        >Manual</button
+      <button class="bar-btn" onclick={() => (manualOpen = true)}>Manual</button
       >
     </div>
   </div>
@@ -1063,6 +1081,34 @@
             <div class="settings-body">
               <h4 class="settings-group">MIDI</h4>
               {@render midiChannelRow()}
+              {#if potTakeover !== null}
+                <h4 class="settings-group">Panel</h4>
+                <div class="midi-channel-row">
+                  <label class="midi-channel-label" for="pot-takeover-select"
+                    >Knob takeover</label
+                  >
+                  <select
+                    id="pot-takeover-select"
+                    class="midi-channel-select"
+                    value={potTakeover}
+                    onchange={(e) =>
+                      sendPotTakeover(
+                        parseInt((e.target as HTMLSelectElement).value, 10),
+                      )}
+                    disabled={!$midi.deviceConnected}
+                  >
+                    <option value={2}>Scale</option>
+                    <option value={1}>Pickup</option>
+                    <option value={0}>Jump</option>
+                  </select>
+                </div>
+                <small class="setting-hint">
+                  What a panel knob does after the controller, MIDI or a preset
+                  has moved its value. <b>Scale</b> steers smoothly from where
+                  the value is; <b>Pickup</b> waits until the knob passes it;
+                  <b>Jump</b> takes over at once. Saved on the module, not in presets.
+                </small>
+              {/if}
               {#if wakeLockSupported}
                 <h4 class="settings-group">Display</h4>
                 <label class="setting-toggle">
@@ -1139,47 +1185,47 @@
          Web Serial port the WebView cannot open, so there it is a drawer that
          can only ever report being disconnected. -->
     {#if browserTransports}
-    <div class="console-drawer" class:open={consoleOpen}>
-      <button class="console-tab" onclick={toggleConsole}>
-        <span class="console-conn-dot" class:connected={$serial.connected}
-        ></span>
-        Serial Console {consoleOpen ? "▼" : "▲"}
-      </button>
-      {#if consoleOpen}
-        <div class="console-body" bind:this={consoleBodyEl}>
-          {#each serialLines as line}
-            <div class="console-line">{line}</div>
-          {/each}
-          {#if serialLines.length === 0}
-            <div class="console-empty">No output yet.</div>
-          {/if}
-        </div>
-        <div class="console-input-row">
-          <input
-            class="console-input"
-            type="text"
-            placeholder={$serial.connected
-              ? "Type a command…"
-              : "Not connected"}
-            disabled={!$serial.connected}
-            bind:value={consoleInput}
-            onkeydown={handleConsoleKeydown}
-          />
-          <button
-            class="console-send"
-            disabled={!$serial.connected}
-            onclick={sendConsoleCommand}>Send</button
-          >
-          <button
-            class="console-send"
-            disabled={!$serial.connected}
-            onclick={() => {
-              serial.send("help");
-            }}>Help</button
-          >
-        </div>
-      {/if}
-    </div>
+      <div class="console-drawer" class:open={consoleOpen}>
+        <button class="console-tab" onclick={toggleConsole}>
+          <span class="console-conn-dot" class:connected={$serial.connected}
+          ></span>
+          Serial Console {consoleOpen ? "▼" : "▲"}
+        </button>
+        {#if consoleOpen}
+          <div class="console-body" bind:this={consoleBodyEl}>
+            {#each serialLines as line}
+              <div class="console-line">{line}</div>
+            {/each}
+            {#if serialLines.length === 0}
+              <div class="console-empty">No output yet.</div>
+            {/if}
+          </div>
+          <div class="console-input-row">
+            <input
+              class="console-input"
+              type="text"
+              placeholder={$serial.connected
+                ? "Type a command…"
+                : "Not connected"}
+              disabled={!$serial.connected}
+              bind:value={consoleInput}
+              onkeydown={handleConsoleKeydown}
+            />
+            <button
+              class="console-send"
+              disabled={!$serial.connected}
+              onclick={sendConsoleCommand}>Send</button
+            >
+            <button
+              class="console-send"
+              disabled={!$serial.connected}
+              onclick={() => {
+                serial.send("help");
+              }}>Help</button
+            >
+          </div>
+        {/if}
+      </div>
     {/if}
   </div>
 </div>
@@ -1505,6 +1551,12 @@
   .midi-channel-select:disabled {
     opacity: 0.4;
     cursor: not-allowed;
+  }
+  .setting-hint {
+    display: block;
+    color: var(--text-faint);
+    font-size: 0.74rem;
+    line-height: 1.35;
   }
   .footer-label {
     font-size: 0.75rem;

@@ -55,6 +55,7 @@ export const SysexCmd = {
   PRESET_LOAD: 0x05, // host → device: load slot into params + auto-dump (arg0 = slot 0-9)
   PRESET_RESET: 0x06, // host → device: reset slot to defaults (arg0 = slot 0-9, or 0x7F = all)
   SET_MIDI_CHANNEL: 0x07, // host → device: set MIDI receive channel (arg0 = 0 omni, 1-16)
+  SET_POT_TAKEOVER: 0x09, // host → device: knob takeover (arg0 = 0 jump, 1 pickup, 2 scale)
 } as const;
 
 export interface CCPair {
