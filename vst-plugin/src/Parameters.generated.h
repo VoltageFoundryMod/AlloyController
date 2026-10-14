@@ -602,6 +602,120 @@ static const ParamOption kOpts_coil_echosync[] = {
     { "1/8 D"                 , 104, 111 },
     { "1/16 D"                , 112, 127 },
 };
+static const ParamOption kOpts_fathom_modlock1[] = {
+    { "Follow"                ,   0,  63 },
+    { "Locked"                ,  64, 127 },
+};
+static const ParamOption kOpts_fathom_modlock2[] = {
+    { "Follow"                ,   0,  63 },
+    { "Locked"                ,  64, 127 },
+};
+static const ParamOption kOpts_fathom_modlock3[] = {
+    { "Follow"                ,   0,  63 },
+    { "Locked"                ,  64, 127 },
+};
+static const ParamOption kOpts_fathom_modlock4[] = {
+    { "Follow"                ,   0,  63 },
+    { "Locked"                ,  64, 127 },
+};
+static const ParamOption kOpts_fathom_modsrc1[] = {
+    { "Off"                   ,   0,  17 },
+    { "LFO 1"                 ,  18,  35 },
+    { "LFO 2"                 ,  36,  53 },
+    { "Velocity"              ,  54,  72 },
+    { "Pressure"              ,  73,  90 },
+    { "MIDI CC"               ,  91, 108 },
+    { "Offset"                , 109, 127 },
+};
+static const ParamOption kOpts_fathom_modsrc2[] = {
+    { "Off"                   ,   0,  17 },
+    { "LFO 1"                 ,  18,  35 },
+    { "LFO 2"                 ,  36,  53 },
+    { "Velocity"              ,  54,  72 },
+    { "Pressure"              ,  73,  90 },
+    { "MIDI CC"               ,  91, 108 },
+    { "Offset"                , 109, 127 },
+};
+static const ParamOption kOpts_fathom_modsrc3[] = {
+    { "Off"                   ,   0,  17 },
+    { "LFO 1"                 ,  18,  35 },
+    { "LFO 2"                 ,  36,  53 },
+    { "Velocity"              ,  54,  72 },
+    { "Pressure"              ,  73,  90 },
+    { "MIDI CC"               ,  91, 108 },
+    { "Offset"                , 109, 127 },
+};
+static const ParamOption kOpts_fathom_modsrc4[] = {
+    { "Off"                   ,   0,  17 },
+    { "LFO 1"                 ,  18,  35 },
+    { "LFO 2"                 ,  36,  53 },
+    { "Velocity"              ,  54,  72 },
+    { "Pressure"              ,  73,  90 },
+    { "MIDI CC"               ,  91, 108 },
+    { "Offset"                , 109, 127 },
+};
+static const ParamOption kOpts_fathom_moddst1[] = {
+    { "None"                  ,   0,  15 },
+    { "X"                     ,  16,  31 },
+    { "Y"                     ,  32,  47 },
+    { "Z"                     ,  48,  63 },
+    { "Index"                 ,  64,  79 },
+    { "Animate"               ,  80,  95 },
+    { "Pitch"                 ,  96, 111 },
+    { "Volume"                , 112, 127 },
+};
+static const ParamOption kOpts_fathom_moddst2[] = {
+    { "None"                  ,   0,  15 },
+    { "X"                     ,  16,  31 },
+    { "Y"                     ,  32,  47 },
+    { "Z"                     ,  48,  63 },
+    { "Index"                 ,  64,  79 },
+    { "Animate"               ,  80,  95 },
+    { "Pitch"                 ,  96, 111 },
+    { "Volume"                , 112, 127 },
+};
+static const ParamOption kOpts_fathom_moddst3[] = {
+    { "None"                  ,   0,  15 },
+    { "X"                     ,  16,  31 },
+    { "Y"                     ,  32,  47 },
+    { "Z"                     ,  48,  63 },
+    { "Index"                 ,  64,  79 },
+    { "Animate"               ,  80,  95 },
+    { "Pitch"                 ,  96, 111 },
+    { "Volume"                , 112, 127 },
+};
+static const ParamOption kOpts_fathom_moddst4[] = {
+    { "None"                  ,   0,  15 },
+    { "X"                     ,  16,  31 },
+    { "Y"                     ,  32,  47 },
+    { "Z"                     ,  48,  63 },
+    { "Index"                 ,  64,  79 },
+    { "Animate"               ,  80,  95 },
+    { "Pitch"                 ,  96, 111 },
+    { "Volume"                , 112, 127 },
+};
+static const ParamOption kOpts_fathom_cvout1src[] = {
+    { "Off"                   ,   0,  13 },
+    { "LFO 1"                 ,  14,  27 },
+    { "LFO 2"                 ,  28,  41 },
+    { "Level"                 ,  42,  55 },
+    { "Chord"                 ,  56,  70 },
+    { "Tide"                  ,  71,  84 },
+    { "Velocity"              ,  85,  98 },
+    { "Pressure"              ,  99, 112 },
+    { "MIDI CC"               , 113, 127 },
+};
+static const ParamOption kOpts_fathom_cvout2src[] = {
+    { "Off"                   ,   0,  13 },
+    { "LFO 1"                 ,  14,  27 },
+    { "LFO 2"                 ,  28,  41 },
+    { "Level"                 ,  42,  55 },
+    { "Chord"                 ,  56,  70 },
+    { "Tide"                  ,  71,  84 },
+    { "Velocity"              ,  85,  98 },
+    { "Pressure"              ,  99, 112 },
+    { "MIDI CC"               , 113, 127 },
+};
 
 static const ParamSpec kParamSpecs[] = {
     { "flux.mode"           , "flux"  , "mode"            , "Voice Mode"                , "Voice"       , 115, ParamKind::Choice,   0, 127,  0.000000f, 0.0f, 0.0f, false, 1.0f, false, nullptr, 0, kOpts_flux_mode, sizeof(kOpts_flux_mode) / sizeof(kOpts_flux_mode[0]),  0 },
@@ -752,6 +866,38 @@ static const ParamSpec kParamSpecs[] = {
     { "fathom.zatt"         , "fathom", "zatt"            , "Z CV Amount"               , "CV & LFO"    ,  24, ParamKind::Float,    0, 127,  0.500000f,        -1.0f,         1.0f, false,     1.0f, false, nullptr , 2, nullptr, 0, 0 },
     { "fathom.lforate"      , "fathom", "lforate"         , "LFO Rate"                  , "CV & LFO"    ,  26, ParamKind::Float,    0, 127,  0.500000f,       0.125f,         8.0f, true ,     1.0f, false, "x"     , 2, nullptr, 0, 0 },
     { "fathom.vol"          , "fathom", "vol"             , "Volume"                    , "Output"      ,   7, ParamKind::Float,    0, 127,  0.800000f,         0.0f,         1.0f, false,     1.0f, false, nullptr , 2, nullptr, 0, 0 },
+    { "fathom.modmacro"     , "fathom", "modmacro"        , "Macro"                     , "Modulation"  ,   9, ParamKind::Float,    0, 127,  1.000000f,         0.0f,         1.0f, false,     1.0f, false, nullptr , 2, nullptr, 0, 0 },
+    { "fathom.modlock1"     , "fathom", "modlock1"        , "Mod Row 1 Lock"            , "Modulation"  ,  10, ParamKind::Choice,   0, 127,  0.000000f, 0.0f, 0.0f, false, 1.0f, false, nullptr, 0, kOpts_fathom_modlock1, sizeof(kOpts_fathom_modlock1) / sizeof(kOpts_fathom_modlock1[0]),  0 },
+    { "fathom.modlock2"     , "fathom", "modlock2"        , "Mod Row 2 Lock"            , "Modulation"  ,  11, ParamKind::Choice,   0, 127,  0.000000f, 0.0f, 0.0f, false, 1.0f, false, nullptr, 0, kOpts_fathom_modlock2, sizeof(kOpts_fathom_modlock2) / sizeof(kOpts_fathom_modlock2[0]),  0 },
+    { "fathom.modlock3"     , "fathom", "modlock3"        , "Mod Row 3 Lock"            , "Modulation"  ,  12, ParamKind::Choice,   0, 127,  0.000000f, 0.0f, 0.0f, false, 1.0f, false, nullptr, 0, kOpts_fathom_modlock3, sizeof(kOpts_fathom_modlock3) / sizeof(kOpts_fathom_modlock3[0]),  0 },
+    { "fathom.modlock4"     , "fathom", "modlock4"        , "Mod Row 4 Lock"            , "Modulation"  ,  13, ParamKind::Choice,   0, 127,  0.000000f, 0.0f, 0.0f, false, 1.0f, false, nullptr, 0, kOpts_fathom_modlock4, sizeof(kOpts_fathom_modlock4) / sizeof(kOpts_fathom_modlock4[0]),  0 },
+    { "fathom.modccsrc"     , "fathom", "modccsrc"        , "MIDI CC Source"            , "Modulation"  ,  27, ParamKind::Float,    0, 127,  0.007874f,         0.0f,       127.0f, false,     1.0f, false, nullptr , 0, nullptr, 0, 0 },
+    { "fathom.modsrc1"      , "fathom", "modsrc1"         , "Mod Row 1 Source"          , "Modulation"  ,  40, ParamKind::Choice,   0, 127,  0.000000f, 0.0f, 0.0f, false, 1.0f, false, nullptr, 0, kOpts_fathom_modsrc1, sizeof(kOpts_fathom_modsrc1) / sizeof(kOpts_fathom_modsrc1[0]),  0 },
+    { "fathom.modsrc2"      , "fathom", "modsrc2"         , "Mod Row 2 Source"          , "Modulation"  ,  41, ParamKind::Choice,   0, 127,  0.000000f, 0.0f, 0.0f, false, 1.0f, false, nullptr, 0, kOpts_fathom_modsrc2, sizeof(kOpts_fathom_modsrc2) / sizeof(kOpts_fathom_modsrc2[0]),  0 },
+    { "fathom.modsrc3"      , "fathom", "modsrc3"         , "Mod Row 3 Source"          , "Modulation"  ,  42, ParamKind::Choice,   0, 127,  0.000000f, 0.0f, 0.0f, false, 1.0f, false, nullptr, 0, kOpts_fathom_modsrc3, sizeof(kOpts_fathom_modsrc3) / sizeof(kOpts_fathom_modsrc3[0]),  0 },
+    { "fathom.modsrc4"      , "fathom", "modsrc4"         , "Mod Row 4 Source"          , "Modulation"  ,  43, ParamKind::Choice,   0, 127,  0.000000f, 0.0f, 0.0f, false, 1.0f, false, nullptr, 0, kOpts_fathom_modsrc4, sizeof(kOpts_fathom_modsrc4) / sizeof(kOpts_fathom_modsrc4[0]),  0 },
+    { "fathom.moddst1"      , "fathom", "moddst1"         , "Mod Col 1 Destination"     , "Modulation"  ,  44, ParamKind::Choice,   0, 127,  0.000000f, 0.0f, 0.0f, false, 1.0f, false, nullptr, 0, kOpts_fathom_moddst1, sizeof(kOpts_fathom_moddst1) / sizeof(kOpts_fathom_moddst1[0]),  0 },
+    { "fathom.moddst2"      , "fathom", "moddst2"         , "Mod Col 2 Destination"     , "Modulation"  ,  45, ParamKind::Choice,   0, 127,  0.000000f, 0.0f, 0.0f, false, 1.0f, false, nullptr, 0, kOpts_fathom_moddst2, sizeof(kOpts_fathom_moddst2) / sizeof(kOpts_fathom_moddst2[0]),  0 },
+    { "fathom.moddst3"      , "fathom", "moddst3"         , "Mod Col 3 Destination"     , "Modulation"  ,  46, ParamKind::Choice,   0, 127,  0.000000f, 0.0f, 0.0f, false, 1.0f, false, nullptr, 0, kOpts_fathom_moddst3, sizeof(kOpts_fathom_moddst3) / sizeof(kOpts_fathom_moddst3[0]),  0 },
+    { "fathom.moddst4"      , "fathom", "moddst4"         , "Mod Col 4 Destination"     , "Modulation"  ,  47, ParamKind::Choice,   0, 127,  0.000000f, 0.0f, 0.0f, false, 1.0f, false, nullptr, 0, kOpts_fathom_moddst4, sizeof(kOpts_fathom_moddst4) / sizeof(kOpts_fathom_moddst4[0]),  0 },
+    { "fathom.moddepth11"   , "fathom", "moddepth11"      , "Mod Depth 1×1"             , "Modulation"  ,  48, ParamKind::Float,    0, 127,  0.500000f,        -1.0f,         1.0f, false,     1.0f, false, nullptr , 2, nullptr, 0, 0 },
+    { "fathom.moddepth12"   , "fathom", "moddepth12"      , "Mod Depth 1×2"             , "Modulation"  ,  49, ParamKind::Float,    0, 127,  0.500000f,        -1.0f,         1.0f, false,     1.0f, false, nullptr , 2, nullptr, 0, 0 },
+    { "fathom.moddepth13"   , "fathom", "moddepth13"      , "Mod Depth 1×3"             , "Modulation"  ,  50, ParamKind::Float,    0, 127,  0.500000f,        -1.0f,         1.0f, false,     1.0f, false, nullptr , 2, nullptr, 0, 0 },
+    { "fathom.moddepth14"   , "fathom", "moddepth14"      , "Mod Depth 1×4"             , "Modulation"  ,  51, ParamKind::Float,    0, 127,  0.500000f,        -1.0f,         1.0f, false,     1.0f, false, nullptr , 2, nullptr, 0, 0 },
+    { "fathom.moddepth21"   , "fathom", "moddepth21"      , "Mod Depth 2×1"             , "Modulation"  ,  52, ParamKind::Float,    0, 127,  0.500000f,        -1.0f,         1.0f, false,     1.0f, false, nullptr , 2, nullptr, 0, 0 },
+    { "fathom.moddepth22"   , "fathom", "moddepth22"      , "Mod Depth 2×2"             , "Modulation"  ,  53, ParamKind::Float,    0, 127,  0.500000f,        -1.0f,         1.0f, false,     1.0f, false, nullptr , 2, nullptr, 0, 0 },
+    { "fathom.moddepth23"   , "fathom", "moddepth23"      , "Mod Depth 2×3"             , "Modulation"  ,  54, ParamKind::Float,    0, 127,  0.500000f,        -1.0f,         1.0f, false,     1.0f, false, nullptr , 2, nullptr, 0, 0 },
+    { "fathom.moddepth24"   , "fathom", "moddepth24"      , "Mod Depth 2×4"             , "Modulation"  ,  55, ParamKind::Float,    0, 127,  0.500000f,        -1.0f,         1.0f, false,     1.0f, false, nullptr , 2, nullptr, 0, 0 },
+    { "fathom.moddepth31"   , "fathom", "moddepth31"      , "Mod Depth 3×1"             , "Modulation"  ,  56, ParamKind::Float,    0, 127,  0.500000f,        -1.0f,         1.0f, false,     1.0f, false, nullptr , 2, nullptr, 0, 0 },
+    { "fathom.moddepth32"   , "fathom", "moddepth32"      , "Mod Depth 3×2"             , "Modulation"  ,  57, ParamKind::Float,    0, 127,  0.500000f,        -1.0f,         1.0f, false,     1.0f, false, nullptr , 2, nullptr, 0, 0 },
+    { "fathom.moddepth33"   , "fathom", "moddepth33"      , "Mod Depth 3×3"             , "Modulation"  ,  58, ParamKind::Float,    0, 127,  0.500000f,        -1.0f,         1.0f, false,     1.0f, false, nullptr , 2, nullptr, 0, 0 },
+    { "fathom.moddepth34"   , "fathom", "moddepth34"      , "Mod Depth 3×4"             , "Modulation"  ,  59, ParamKind::Float,    0, 127,  0.500000f,        -1.0f,         1.0f, false,     1.0f, false, nullptr , 2, nullptr, 0, 0 },
+    { "fathom.moddepth41"   , "fathom", "moddepth41"      , "Mod Depth 4×1"             , "Modulation"  ,  60, ParamKind::Float,    0, 127,  0.500000f,        -1.0f,         1.0f, false,     1.0f, false, nullptr , 2, nullptr, 0, 0 },
+    { "fathom.moddepth42"   , "fathom", "moddepth42"      , "Mod Depth 4×2"             , "Modulation"  ,  61, ParamKind::Float,    0, 127,  0.500000f,        -1.0f,         1.0f, false,     1.0f, false, nullptr , 2, nullptr, 0, 0 },
+    { "fathom.moddepth43"   , "fathom", "moddepth43"      , "Mod Depth 4×3"             , "Modulation"  ,  62, ParamKind::Float,    0, 127,  0.500000f,        -1.0f,         1.0f, false,     1.0f, false, nullptr , 2, nullptr, 0, 0 },
+    { "fathom.moddepth44"   , "fathom", "moddepth44"      , "Mod Depth 4×4"             , "Modulation"  ,  63, ParamKind::Float,    0, 127,  0.500000f,        -1.0f,         1.0f, false,     1.0f, false, nullptr , 2, nullptr, 0, 0 },
+    { "fathom.cvout1src"    , "fathom", "cvout1src"       , "CV Out 1 Source"           , "Expander"    ,  28, ParamKind::Choice,   0, 127,  0.110236f, 0.0f, 0.0f, false, 1.0f, false, nullptr, 0, kOpts_fathom_cvout1src, sizeof(kOpts_fathom_cvout1src) / sizeof(kOpts_fathom_cvout1src[0]),  1 },
+    { "fathom.cvout2src"    , "fathom", "cvout2src"       , "CV Out 2 Source"           , "Expander"    ,  29, ParamKind::Choice,   0, 127,  0.220472f, 0.0f, 0.0f, false, 1.0f, false, nullptr, 0, kOpts_fathom_cvout2src, sizeof(kOpts_fathom_cvout2src) / sizeof(kOpts_fathom_cvout2src[0]),  2 },
 };
 
 static const uint16_t kParamSpecCount
