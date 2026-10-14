@@ -64,6 +64,7 @@
     map,
     paramValues = $bindable(),
     selectValues = $bindable(),
+    externalTempo = null,
     onclose,
   }: {
     map: CCParam[];
@@ -71,6 +72,9 @@
     paramValues: Record<number, number>;
     /** Raw CC values keyed by CC — every selector. */
     selectValues: Record<number, number>;
+    /** The tempo an external clock is imposing (M96, CC 108/109), or null
+     *  while the Tempo dial is the one in force. */
+    externalTempo?: { bpm: number; jack: boolean; held: boolean } | null;
     onclose: () => void;
   } = $props();
 
@@ -103,8 +107,9 @@
   const lfoMode = $derived(byName.get("lfomode"));
   const lfoPolarity = $derived(byName.get("lfopolarity"));
 
-  // M53 — the clock. Tempo is only used with no MIDI clock arriving; LFO Sync
-  // replaces the rate with a division of whichever tempo is in force.
+  // M53 — the clock. Tempo is only used with no external clock arriving — MIDI
+  // clock, or the expander's CLOCK IN (M96); LFO Sync replaces the rate with a
+  // division of whichever tempo is in force.
   const tempo = $derived(byName.get("tempo"));
   const lfoSync = $derived(byName.get("lfosync"));
 
@@ -766,12 +771,75 @@
             well.
           </p>
         {/if}
+        {#if jacks.length > 0}
+          <h4 class="group">Expander CV Out</h4>
+          <div class="jacks">
+            {#each jacks as j (j.cc)}
+              <label class="field">
+                <span class="field-label">{j.label.replace(" Source", "")}</span
+                >
+                <select
+                  value={idxOf(j)}
+                  onchange={(e) =>
+                    setSelect(j, +(e.target as HTMLSelectElement).value)}
+                >
+                  {#each j.options ?? [] as o, i}
+                    <option value={i}>{o.label}</option>
+                  {/each}
+                </select>
+              </label>
+            {/each}
+          </div>
+          <p class="note">
+            What each jack carries. Independent of the grid, which needs no
+            expander attached.
+          </p>
+        {/if}
       {/if}
     </div>
 
     <div class="col-side">
+      {#if tempo && lfoSync}
+        <h4 class="group first">Clock</h4>
+        <div class="clock">
+          <!-- Dimmed while a live clock overrides it: the dial still works —
+               moving it is how a held tempo is let go — but it is not what
+               the module is playing to. -->
+          <div class:overridden={externalTempo && !externalTempo.held}>
+            <Knob
+              param={tempo}
+              bind:value={paramValues[tempo.cc]}
+              label="Tempo"
+              size="sm"
+            />
+          </div>
+          {#key selectValues[lfoSync.cc]}
+            <PanelSelect
+              param={lfoSync}
+              initial={selectValues[lfoSync.cc]}
+              variant="dropdown"
+              label="LFO Sync"
+              onchange={(cc) => (selectValues[lfoSync.cc] = cc)}
+            />
+          {/key}
+        </div>
+        {#if externalTempo}
+          <p class="clock-ext">
+            Following <b>{externalTempo.jack ? "CLOCK IN" : "MIDI clock"}</b>
+            — {externalTempo.bpm.toFixed(1)} BPM{externalTempo.held
+              ? ", held"
+              : ""}
+          </p>
+        {/if}
+        <p class="note">
+          An external clock — MIDI clock, or a clock patched into the expander's
+          CLOCK IN — sets the tempo whenever it is arriving, and its last tempo
+          is held after it stops; Tempo takes over again once it is moved. A
+          synced LFO in Free mode also locks to the beat.
+        </p>
+      {/if}
       {#if lfoRate && lfoShape}
-        <h4 class="group first">LFO</h4>
+        <h4 class="group">LFO</h4>
         <div class="lfo">
           <!-- The dial is the panel's own Knob, so the LFO rate feels like every
              other continuous control and carries the same log curve, the same
@@ -870,56 +938,6 @@
         <p class="note">
           Free-running, with its own rate. The trace is the shape the module
           runs, but is not locked to its phase.
-        </p>
-      {/if}
-
-      {#if tempo && lfoSync}
-        <h4 class="group">Clock</h4>
-        <div class="clock">
-          <Knob
-            param={tempo}
-            bind:value={paramValues[tempo.cc]}
-            label="Tempo"
-            size="sm"
-          />
-          {#key selectValues[lfoSync.cc]}
-            <PanelSelect
-              param={lfoSync}
-              initial={selectValues[lfoSync.cc]}
-              variant="dropdown"
-              label="LFO Sync"
-              onchange={(cc) => (selectValues[lfoSync.cc] = cc)}
-            />
-          {/key}
-        </div>
-        <p class="note">
-          MIDI clock sets the tempo whenever it is arriving, and its last tempo
-          is held after it stops — Tempo takes over again once it is moved. A
-          synced LFO in Free mode also locks to the beat.
-        </p>
-      {/if}
-
-      {#if jacks.length > 0}
-        <h4 class="group">Expander CV Out</h4>
-        <div class="jacks">
-          {#each jacks as j (j.cc)}
-            <label class="field">
-              <span class="field-label">{j.label.replace(" Source", "")}</span>
-              <select
-                value={idxOf(j)}
-                onchange={(e) =>
-                  setSelect(j, +(e.target as HTMLSelectElement).value)}
-              >
-                {#each j.options ?? [] as o, i}
-                  <option value={i}>{o.label}</option>
-                {/each}
-              </select>
-            </label>
-          {/each}
-        </div>
-        <p class="note">
-          What each jack carries. Independent of the grid, which needs no
-          expander attached.
         </p>
       {/if}
     </div>
@@ -1778,6 +1796,21 @@
       min-width: 0;
     }
   }
+  /* M96 — the tempo an external clock imposes, and the dial it overrides. */
+  .overridden {
+    opacity: 0.45;
+  }
+  .clock-ext {
+    margin: 0.35rem 0 0;
+    font-size: 0.8rem;
+    color: var(--text-dim);
+    font-variant-numeric: tabular-nums;
+  }
+  .clock-ext b {
+    color: var(--copper-bright);
+    font-weight: 600;
+  }
+
   /* M53 — tempo dial beside the sync picker. */
   .clock {
     display: flex;

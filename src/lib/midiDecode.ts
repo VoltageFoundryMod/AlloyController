@@ -56,12 +56,17 @@ const SYSEX_CMD_NAMES: Record<number, string> = {
   [SysexCmd.PRESET_RESET]: "PRESET_RESET",
   [SysexCmd.SET_MIDI_CHANNEL]: "SET_MIDI_CHANNEL",
   [SysexCmd.SET_POT_TAKEOVER]: "SET_POT_TAKEOVER",
+  [SysexCmd.SET_CLOCK_JACKS]: "SET_CLOCK_JACKS",
 };
 
 // CCs that are not plain parameters — these never appear in PARAM_MAP.
 const CC_SPECIAL: Record<number, string> = {
   64: "Sustain / gate hold",
   110: "MIDI receive channel",
+  106: "Clock in PPQN (report)",
+  107: "Clock out division (report)",
+  108: "Tempo in force, high (report)",
+  109: "Tempo in force, low (report)",
   111: "Knob takeover (report)",
   120: "All Sound Off",
   121: "Reset All Controllers",

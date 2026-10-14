@@ -186,6 +186,65 @@
       midi.sendSysEx(SysexCmd.SET_POT_TAKEOVER, [mode & 0x7f]);
   }
 
+  // The expander's clock jacks (M96) — board settings like knob takeover:
+  // reported as CC 106 (CLOCK IN pulses per quarter note) and CC 107 (CLOCK OUT
+  // division, a ClockDiv index from platform/include/io/MidiClock.h) in every
+  // dump, set together by SysEx 0x0A. null = the dump did not carry them
+  // (VCV Rack keeps them on the expander's context menu, or older firmware).
+  const CLOCK_PPQN = [1, 2, 4, 24] as const;
+  // Mirrors ClockDiv::kBeats' order — index 0 is "off".
+  const CLOCK_DIVISIONS = [
+    "Off",
+    "4 bars",
+    "2 bars",
+    "1 bar",
+    "1/2",
+    "1/4",
+    "1/8",
+    "1/16",
+    "1/32",
+    "1/4 triplet",
+    "1/8 triplet",
+    "1/16 triplet",
+    "1/4 dotted",
+    "1/8 dotted",
+    "1/16 dotted",
+  ] as const;
+  let clockInPpqn = $state<number | null>(null);
+  let clockOutDiv = $state<number | null>(null);
+
+  // The tempo the module is actually following (M96), CC 108/109 — see
+  // ClockJacks::tempoReport() in platform/include/io/ClockJacks.h. 0 means
+  // TEMPO is in force and the dial is already right; otherwise BPM × 10, with
+  // flags for "from CLOCK IN" and "held after the clock stopped". The two
+  // halves arrive as separate CCs, so the last of each is kept here.
+  let tempoMsb = 0;
+  let tempoLsb = 0;
+  let externalTempo = $state<{
+    bpm: number;
+    jack: boolean;
+    held: boolean;
+  } | null>(null);
+
+  function decodeTempo() {
+    const v = ((tempoMsb & 0x1f) << 7) | (tempoLsb & 0x7f);
+    externalTempo =
+      v === 0
+        ? null
+        : {
+            bpm: v / 10,
+            jack: (tempoMsb & 0x40) !== 0,
+            held: (tempoMsb & 0x20) !== 0,
+          };
+  }
+
+  function sendClockJacks(ppqn: number, div: number) {
+    clockInPpqn = ppqn;
+    clockOutDiv = div;
+    if ($midi.deviceConnected)
+      midi.sendSysEx(SysexCmd.SET_CLOCK_JACKS, [ppqn & 0x7f, div & 0x7f]);
+  }
+
   // Refs for pushing incoming MIDI-in to the right component. Deliberately not
   // $state: nothing renders from them, they are only called imperatively, and
   // the reassignment on a module switch is a cleanup rather than an update
@@ -272,6 +331,13 @@
       // Drop our own echo, and anything arriving mid-gesture for a control the
       // user is currently working. Full syncs go through applyPatch() instead.
       if (midi.shouldIgnoreInbound(cc)) return;
+      // M96 — the live tempo report, not a parameter.
+      if (cc === 108 || cc === 109) {
+        if (cc === 108) tempoMsb = value;
+        else tempoLsb = value;
+        decodeTempo();
+        return;
+      }
       const param = PARAM_MAP.find((p) => p.cc === cc);
       if (!param) return;
       if (param.type === "select") {
@@ -331,9 +397,10 @@
         midiChannel = value; // 0=omni, 1-16
         continue;
       }
-      // CC 111 reports knob takeover; the dump handler reads it. Never replayed
-      // to the device — the module only takes it over SysEx.
-      if (cc === 111) continue;
+      // CC 111 reports knob takeover, CC 106/107 the clock jacks; the dump
+      // handler reads them. Never replayed to the device — the module only
+      // takes them over SysEx.
+      if (cc === 111 || (cc >= 106 && cc <= 109)) continue;
       const param = map.find((p) => p.cc === cc);
       if (!param) continue;
       if (param.type === "select") {
@@ -552,6 +619,11 @@
       // A dump is the whole state, so a missing CC 111 means this module does
       // not have the setting, not that it is unchanged.
       potTakeover = patch.pairs.find((p) => p.cc === 111)?.value ?? null;
+      clockInPpqn = patch.pairs.find((p) => p.cc === 106)?.value ?? null;
+      clockOutDiv = patch.pairs.find((p) => p.cc === 107)?.value ?? null;
+      tempoMsb = patch.pairs.find((p) => p.cc === 108)?.value ?? 0;
+      tempoLsb = patch.pairs.find((p) => p.cc === 109)?.value ?? 0;
+      decodeTempo();
       applyPatch(patch.pairs, false, tables.PARAM_MAP);
     });
     return () => {
@@ -1109,6 +1181,56 @@
                   <b>Jump</b> takes over at once. Saved on the module, not in presets.
                 </small>
               {/if}
+              {#if clockInPpqn !== null && clockOutDiv !== null}
+                <h4 class="settings-group">Expander clock</h4>
+                <div class="midi-channel-row">
+                  <label class="midi-channel-label" for="clock-in-select"
+                    >Clock in</label
+                  >
+                  <select
+                    id="clock-in-select"
+                    class="midi-channel-select"
+                    value={clockInPpqn}
+                    onchange={(e) =>
+                      sendClockJacks(
+                        parseInt((e.target as HTMLSelectElement).value, 10),
+                        clockOutDiv ?? 5,
+                      )}
+                    disabled={!$midi.deviceConnected}
+                  >
+                    {#each CLOCK_PPQN as p (p)}
+                      <option value={p}>{p} PPQN</option>
+                    {/each}
+                  </select>
+                </div>
+                <div class="midi-channel-row">
+                  <label class="midi-channel-label" for="clock-out-select"
+                    >Clock out</label
+                  >
+                  <select
+                    id="clock-out-select"
+                    class="midi-channel-select"
+                    value={clockOutDiv}
+                    onchange={(e) =>
+                      sendClockJacks(
+                        clockInPpqn ?? 1,
+                        parseInt((e.target as HTMLSelectElement).value, 10),
+                      )}
+                    disabled={!$midi.deviceConnected}
+                  >
+                    {#each CLOCK_DIVISIONS as name, i (i)}
+                      <option value={i}>{name}</option>
+                    {/each}
+                  </select>
+                </div>
+                <small class="setting-hint">
+                  <b>Clock in</b> is how many pulses the expander's CLOCK IN
+                  counts as one beat; it becomes the module's tempo, as MIDI
+                  clock does. <b>Clock out</b> sends that tempo — or TEMPO, with
+                  no clock arriving — at the chosen division. Saved on the module,
+                  not in presets.
+                </small>
+              {/if}
               {#if wakeLockSupported}
                 <h4 class="settings-group">Display</h4>
                 <label class="setting-toggle">
@@ -1142,6 +1264,7 @@
     {#key $activeModule.id}
       <ModMatrixOverlay
         map={PARAM_MAP}
+        {externalTempo}
         bind:paramValues
         bind:selectValues
         onclose={() => (utility.matrix = false)}
