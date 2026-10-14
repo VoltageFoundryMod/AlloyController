@@ -166,7 +166,30 @@ function createBleMidi() {
    */
   let writeChain: Promise<void> = Promise.resolve();
 
+  /**
+   * Writes queued and not yet settled, and the channel messages waiting to be
+   * packed into the next one.
+   *
+   * Without packing, every note-on and note-off was its own GATT write, and the
+   * chain lets only one out per connection interval — 7.5–30 ms. A chord is
+   * four writes down and four up, so playing quickly built a queue that came
+   * out audibly late, and anything that failed was dropped from it: the on-
+   * screen keyboard's "delayed, missing keys" over Bluetooth. BLE MIDI allows
+   * any number of [timestamp][message] groups in one packet (the firmware's
+   * parser and its own sender both do this), so while a write is in flight the
+   * next messages share a packet instead of each waiting their turn.
+   */
+  let inFlight = 0;
+  let pending: number[] = [];
+
+  function resetWrites(): void {
+    writeChain = Promise.resolve();
+    inFlight = 0;
+    pending = [];
+  }
+
   function enqueueWrite(packet: Uint8Array): void {
+    inFlight++;
     writeChain = writeChain
       .then(() => session?.write(packet))
       .then(
@@ -174,7 +197,23 @@ function createBleMidi() {
         (e: unknown) => {
           store.update((s) => ({ ...s, error: String(e) }));
         },
-      );
+      )
+      .finally(() => {
+        inFlight = Math.max(0, inFlight - 1);
+        // The link is free: whatever piled up behind goes as one packet.
+        if (inFlight === 0) flushPending();
+      });
+  }
+
+  /** Send the packed channel messages, if there are any. */
+  function flushPending(): void {
+    if (pending.length > 1) {
+      const pkt = Uint8Array.from(pending);
+      pending = [];
+      enqueueWrite(pkt);
+    } else {
+      pending = [];
+    }
   }
 
   /** Fragment one complete MIDI message into packets and queue them. */
@@ -184,13 +223,33 @@ function createBleMidi() {
     if (data.length === 0) return;
 
     if (data[0] !== 0xf0) {
-      // Channel / system message — always fits in one packet.
-      const pkt = new Uint8Array(data.length + 2);
-      pkt[0] = headerByte();
-      pkt[1] = timestampByte();
-      pkt.set(data, 2);
-      enqueueWrite(pkt);
+      // Channel / system message. The link idle: out at once, alone, so a
+      // single note costs no latency. Busy: packed with the others waiting.
+      if (inFlight === 0 && pending.length === 0) {
+        const pkt = new Uint8Array(data.length + 2);
+        pkt[0] = headerByte();
+        pkt[1] = timestampByte();
+        pkt.set(data, 2);
+        enqueueWrite(pkt);
+        return;
+      }
+      if (pending.length + 1 + data.length > MAX_TX_PACKET) {
+        // This packet is full — queue it and start the next.
+        const full = Uint8Array.from(pending);
+        pending = [];
+        enqueueWrite(full);
+      }
+      if (pending.length === 0) pending.push(headerByte());
+      pending.push(timestampByte(), ...data);
       return;
+    }
+
+    // SysEx keeps its place in the stream: what was packed before it goes
+    // first.
+    if (pending.length > 1) {
+      const pkt = Uint8Array.from(pending);
+      pending = [];
+      enqueueWrite(pkt);
     }
 
     // SysEx. Strip the caller's F0/F7 and re-add them where the framing wants
@@ -368,7 +427,7 @@ function createBleMidi() {
       });
 
       resetParser();
-      writeChain = Promise.resolve();
+      resetWrites();
       if (session) {
         writeLastDevice({
           kind: link.kind,
@@ -441,7 +500,7 @@ function createBleMidi() {
 
       session = s;
       resetParser();
-      writeChain = Promise.resolve();
+      resetWrites();
       store.update((st) => ({
         ...st,
         connected: true,

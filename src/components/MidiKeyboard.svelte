@@ -65,33 +65,41 @@
   //        C D E F G A B   C+D+E+F+
   // Black: W E   T Y U     O P
   //       C#D#  F#G#A#    C#D#
-  const KEY_PAIRS: readonly [string, number][] = [
-    ["a", 0],
-    ["w", 1],
-    ["s", 2],
-    ["e", 3],
-    ["d", 4],
-    ["f", 5],
-    ["t", 6],
-    ["g", 7],
-    ["y", 8],
-    ["h", 9],
-    ["u", 10],
-    ["j", 11],
-    ["k", 12],
-    ["o", 13],
-    ["l", 14],
-    ["p", 15],
-    [";", 16],
-    ["'", 17],
+  //
+  // By PHYSICAL key (KeyboardEvent.code), never by the character it types.
+  // `e.key` broke three ways: on layouts where ' and ´ are dead keys (ABNT2,
+  // US-International) the key reports "Dead" and plays nothing — and swallows
+  // the next letter into an accent, so that note goes too; Shift turns ; into
+  // :, so a note started without Shift is never released with it; and on any
+  // non-US layout the right-hand keys are other characters entirely. The
+  // label is the US legend, which is where the key sits on every layout.
+  const KEY_PAIRS: readonly [string, number, string][] = [
+    ["KeyA", 0, "A"],
+    ["KeyW", 1, "W"],
+    ["KeyS", 2, "S"],
+    ["KeyE", 3, "E"],
+    ["KeyD", 4, "D"],
+    ["KeyF", 5, "F"],
+    ["KeyT", 6, "T"],
+    ["KeyG", 7, "G"],
+    ["KeyY", 8, "Y"],
+    ["KeyH", 9, "H"],
+    ["KeyU", 10, "U"],
+    ["KeyJ", 11, "J"],
+    ["KeyK", 12, "K"],
+    ["KeyO", 13, "O"],
+    ["KeyL", 14, "L"],
+    ["KeyP", 15, "P"],
+    ["Semicolon", 16, ";"],
+    ["Quote", 17, "'"],
   ] as const;
 
   const OFFSET_LABEL: Record<number, string> = Object.fromEntries(
-    KEY_PAIRS.map(([k, o]) => [o, k.toUpperCase()]),
+    KEY_PAIRS.map(([, o, label]) => [o, label]),
   );
 
-  const qwertyMap = $derived(
-    Object.fromEntries(KEY_PAIRS.map(([k, off]) => [k, baseNote + off])),
+  const OFFSET_BY_CODE: Record<string, number> = Object.fromEntries(
+    KEY_PAIRS.map(([code, o]) => [code, o]),
   );
 
   const VEL_STEPS: readonly [string, number][] = [
@@ -104,7 +112,39 @@
     ["7", 112],
     ["8", 127],
   ] as const;
-  const VEL_MAP = Object.fromEntries(VEL_STEPS);
+  /** Digit row and numpad alike, by code. */
+  const VEL_BY_CODE: Record<string, number> = Object.fromEntries(
+    VEL_STEPS.flatMap(([d, v]) => [
+      [`Digit${d}`, v],
+      [`Numpad${d}`, v],
+    ]),
+  );
+
+  /**
+   * The note each held computer key started — so its release ends *that* note,
+   * whatever the octave or the modifiers are by then. Released wholesale when
+   * the page loses focus, since the key-up then goes somewhere else and a note
+   * left "on" here is a key that silently refuses to play again.
+   */
+  const heldKeys = new Map<string, number>();
+
+  function releaseAllKeys() {
+    for (const note of heldKeys.values()) noteOff(note);
+    heldKeys.clear();
+  }
+
+  $effect(() => {
+    const onHidden = () => {
+      if (document.visibilityState === "hidden") releaseAllKeys();
+    };
+    window.addEventListener("blur", releaseAllKeys);
+    document.addEventListener("visibilitychange", onHidden);
+    return () => {
+      window.removeEventListener("blur", releaseAllKeys);
+      document.removeEventListener("visibilitychange", onHidden);
+      releaseAllKeys(); // the panel closing must not leave notes sounding
+    };
+  });
 
   function noteOn(note: number) {
     if (activeNotes.has(note)) return;
@@ -125,42 +165,51 @@
     baseOctave = Math.min(8, baseOctave + 1);
   }
 
-  function onKeyDown(e: KeyboardEvent) {
+  function isTyping(e: KeyboardEvent) {
     const target = e.target as HTMLElement;
-    if (
+    return (
       target.tagName === "INPUT" ||
       target.tagName === "TEXTAREA" ||
+      target.tagName === "SELECT" ||
       target.isContentEditable
-    )
-      return;
-    if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
-    const k = e.key.toLowerCase();
-    if (k === "z") {
-      octaveDown();
+    );
+  }
+
+  function onKeyDown(e: KeyboardEvent) {
+    if (isTyping(e)) return;
+    // A shortcut (Ctrl+R, Alt+…) is the browser's, not a note.
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const code = e.code;
+    const offset = OFFSET_BY_CODE[code];
+    const isOurs =
+      offset !== undefined ||
+      code in VEL_BY_CODE ||
+      code === "KeyZ" ||
+      code === "KeyX";
+    if (!isOurs) return;
+    // Ours, so nothing else acts on it — no find-as-you-type, no accent
+    // composition, no default action on a focused button.
+    e.preventDefault();
+    if (e.repeat) return;
+    if (code === "KeyZ") return octaveDown();
+    if (code === "KeyX") return octaveUp();
+    if (code in VEL_BY_CODE) {
+      velocity = VEL_BY_CODE[code];
       return;
     }
-    if (k === "x") {
-      octaveUp();
-      return;
-    }
-    if (k in VEL_MAP) {
-      velocity = VEL_MAP[k];
-      return;
-    }
-    const note = qwertyMap[k];
-    if (note !== undefined) noteOn(note);
+    if (heldKeys.has(code)) return;
+    const note = baseNote + offset;
+    heldKeys.set(code, note);
+    noteOn(note);
   }
   function onKeyUp(e: KeyboardEvent) {
-    const target = e.target as HTMLElement;
-    if (
-      target.tagName === "INPUT" ||
-      target.tagName === "TEXTAREA" ||
-      target.isContentEditable
-    )
-      return;
-    if (e.ctrlKey || e.metaKey || e.altKey) return;
-    const note = qwertyMap[e.key.toLowerCase()];
-    if (note !== undefined) noteOff(note);
+    // Every release, modifiers or not: a key-up that is ignored is a note that
+    // never ends, and a key that will not play again.
+    const note = heldKeys.get(e.code);
+    if (note === undefined) return;
+    e.preventDefault();
+    heldKeys.delete(e.code);
+    noteOff(note);
   }
   function noContext(e: MouseEvent) {
     e.preventDefault();
