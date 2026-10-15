@@ -1,10 +1,10 @@
 /**
- * Preset store — manages 10 preset slots locally in the browser
+ * Preset store — manages 13 preset slots locally in the browser
  * and syncs to the device via serial `config save/load` commands
  * or, if only MIDI is connected, via AlloyFlux SysEx preset commands.
  *
  * Slot 0 = live auto-save state (device-side).
- * Slots 1-9 = user presets saved on the device; browser holds a name cache.
+ * Slots 1-12 = user presets saved on the device; browser holds a name cache.
  */
 
 import { writable, get } from "svelte/store";
@@ -13,8 +13,14 @@ import { midi } from "./midi";
 import { activeModule, currentModule } from "./activeModule";
 import { SysexCmd } from "./patchSync";
 
+/**
+ * Slot 0 plus twelve user presets — kMaxPresets in platform/include/ConfigSlot.h.
+ * Twelve because the panel shows them as two banks of its six ring LEDs.
+ */
+export const SLOT_COUNT = 13;
+
 export interface PresetSlot {
-  slot: number; // 0-9
+  slot: number; // 0-12
   name: string; // user-visible label (stored in localStorage)
   savedAt: number | null; // Date.now() timestamp when last saved
 }
@@ -37,10 +43,7 @@ function loadNames(): Record<number, string> {
 
 function saveNames(names: Record<number, string>) {
   try {
-    localStorage.setItem(
-      storageKey(currentModule().id),
-      JSON.stringify(names),
-    );
+    localStorage.setItem(storageKey(currentModule().id), JSON.stringify(names));
   } catch {
     // Storage unavailable — the names stay for this session only.
   }
@@ -48,7 +51,7 @@ function saveNames(names: Record<number, string>) {
 
 function defaultSlots(): PresetSlot[] {
   const names = loadNames();
-  return Array.from({ length: 10 }, (_, i) => ({
+  return Array.from({ length: SLOT_COUNT }, (_, i) => ({
     slot: i,
     name: names[i] ?? (i === 0 ? "Live State" : `Preset ${i}`),
     savedAt: null,
@@ -107,8 +110,8 @@ function createPresets() {
         slot === "all"
           ? "config reset all"
           : slot === 0
-            ? "config reset"
-            : `config reset ${slot}`;
+          ? "config reset"
+          : `config reset ${slot}`;
       await serial.send(cmd);
       // For live slot or full reset, re-request dump so the UI reflects defaults.
       if (slot === 0 || slot === "all") {

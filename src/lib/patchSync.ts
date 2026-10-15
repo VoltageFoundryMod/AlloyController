@@ -51,9 +51,9 @@ export const SysexCmd = {
   REQUEST: 0x01, // host → device: send current patch
   DUMP: 0x02, // device → host: full patch as CC pairs
   APPLY: 0x03, // host → device: load CC pairs into params
-  PRESET_SAVE: 0x04, // host → device: save current params to slot (arg0 = slot 0-9)
-  PRESET_LOAD: 0x05, // host → device: load slot into params + auto-dump (arg0 = slot 0-9)
-  PRESET_RESET: 0x06, // host → device: reset slot to defaults (arg0 = slot 0-9, or 0x7F = all)
+  PRESET_SAVE: 0x04, // host → device: save current params to slot (arg0 = slot 0-12)
+  PRESET_LOAD: 0x05, // host → device: load slot into params + auto-dump (arg0 = slot 0-12)
+  PRESET_RESET: 0x06, // host → device: reset slot to defaults (arg0 = slot 0-12, or 0x7F = all)
   SET_MIDI_CHANNEL: 0x07, // host → device: set MIDI receive channel (arg0 = 0 omni, 1-16)
   SET_POT_TAKEOVER: 0x09, // host → device: knob takeover (arg0 = 0 jump, 1 pickup, 2 scale)
   SET_CLOCK_JACKS: 0x0a, // host → device: expander clock (arg0 = in PPQN 1/2/4/24, arg1 = out division)

@@ -1,6 +1,7 @@
 <script lang="ts">
   /**
-   * PresetManager — 10-slot preset panel (slot 0 = live state, 1–9 = user presets).
+   * PresetManager — the preset panel: user presets 1–12. Slot 0, the old live
+   * slot, is not listed — every module keeps its live patch in the journal.
    * Also exposes patch file export (.syx) and import.
    */
   import { presets, type PresetSlot } from "../lib/presets";
@@ -192,7 +193,7 @@
   {/if}
 
   <div class="slot-list">
-    {#each $presets as slot}
+    {#each $presets.filter((s) => s.slot !== 0) as slot}
       <div class="preset-slot" class:live-slot={slot.slot === 0}>
         <div class="slot-left">
           <span class="slot-num">{slot.slot === 0 ? "●" : slot.slot}</span>

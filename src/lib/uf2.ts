@@ -10,9 +10,9 @@
  *
  *   • only RP2350 Arm images (the family the arduino-pico build stamps),
  *   • only blocks addressed inside the firmware region, [0x10000000,
- *     0x101FF000) — the LittleFS region and the EEPROM sector above it are
- *     `platform/include/FlashLayout.h`'s, and a block there is an error, not
- *     something to skip,
+ *     0x101D0000) — the live-state journal, LittleFS and the EEPROM sector
+ *     above it are `platform/include/FlashLayout.h`'s, and a block there is
+ *     an error, not something to skip,
  *   • blocks of the ABSOLUTE family (the RP2350-E10 errata workaround picotool
  *     prepends) are dropped: they are addressed far outside the region and
  *     exist for the drag-and-drop path only.
@@ -31,8 +31,11 @@ const ACCEPTED_FAMILIES = new Set([FAMILY_RP2350_ARM_S]);
 
 /** Start of XIP flash, where the image lives. */
 export const FLASH_BASE = 0x10000000;
-/** First byte the updater may not touch: LittleFS starts here (FlashLayout.h). */
-export const FLASH_LIMIT = 0x101ff000;
+/**
+ * First byte the updater may not touch: the live-state journal starts here
+ * (`kJournalBase` in FlashLayout.h), with LittleFS and the EEPROM sector above.
+ */
+export const FLASH_LIMIT = 0x101d0000;
 
 export const SECTOR = 4096;
 
