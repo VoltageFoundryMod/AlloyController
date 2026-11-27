@@ -59,6 +59,16 @@ export const MODULES: Readonly<Record<string, ModuleInfo>> = {
     sysexDev: [0x41, 0x48],
     paramNs: "fathom", // VST_MODULE_KEYS in tools/gen_params.py
   },
+  alloystrike: {
+    id: "alloystrike",
+    name: "Alloy Strike",
+    // 'A','S'. Not built from this repo: the firmware is in the AlloyStrike
+    // repo (firmware/module/src/module_hooks.cpp).
+    sysexDev: [0x41, 0x53],
+    // No VST plugin for Strike, so not in VST_MODULE_KEYS; the namespace only
+    // names controls for host gestures, which the browser discards.
+    paramNs: "strike",
+  },
 } as const;
 
 /**

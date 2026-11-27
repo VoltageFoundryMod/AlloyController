@@ -20,6 +20,9 @@ import type { CCParam } from "./paramMapTypes";
 import * as alloyflux from "./paramMapAlloyFlux";
 import * as alloycoil from "./paramMapAlloyCoil";
 import * as alloyfathom from "./paramMapAlloyFathom";
+// Alloy Strike lives in its own repo; its table is generated there
+// (firmware/module/params.json) and copied here.
+import * as alloystrike from "./paramMapAlloyStrike";
 
 export type { CCParam, ParamType, SelectOption } from "./paramMapTypes";
 export { ccToFloat, floatToCC } from "./paramMapTypes";
@@ -34,6 +37,7 @@ const TABLES: Readonly<Record<string, ModuleParams>> = {
   alloyflux,
   alloycoil,
   alloyfathom,
+  alloystrike,
 };
 
 /** Tables for a module id. Falls back to AlloyFlux rather than throwing. */

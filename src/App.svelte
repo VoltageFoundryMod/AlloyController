@@ -25,6 +25,7 @@
   } from "./lib/patchSync";
   import ConnectionBar from "./components/ConnectionBar.svelte";
   import MidiKeyboard from "./components/MidiKeyboard.svelte";
+  import DrumPads from "./components/DrumPads.svelte";
   import PresetManager from "./components/PresetManager.svelte";
   import FirmwareUpdater from "./components/FirmwareUpdater.svelte";
   import ManualOverlay from "./components/ManualOverlay.svelte";
@@ -817,6 +818,8 @@
   // out as the stable API, and gated on the module too: keyed by CC number,
   // Alloy Coil's revdecay (also CC 92) would show COLOR's "FM depth" hint.
   const isAlloyFlux = $derived($activeModule.id === "alloyflux");
+  // Alloy Strike's bottom drawer holds drum pads instead of the keyboard.
+  const isDrumModule = $derived($activeModule.id === "alloystrike");
 
   let sliderHints = $derived<Record<string, string | undefined>>(
     isAlloyFlux ? { rel: relHint, color: colorHint } : {},
@@ -1072,7 +1075,8 @@
         class="bar-btn"
         class:on={utility.keyboard}
         aria-pressed={utility.keyboard}
-        onclick={() => toggleUtility("keyboard")}>Keyboard</button
+        onclick={() => toggleUtility("keyboard")}
+        >{isDrumModule ? "Pads" : "Keyboard"}</button
       >
       <button
         class="bar-btn"
@@ -1291,11 +1295,17 @@
          drives — the tab and the button are two handles on one flag. -->
     <div class="kbd-drawer">
       <button class="kbd-tab" onclick={() => toggleUtility("keyboard")}>
-        Keyboard {utility.keyboard ? "▼" : "▲"}
+        {isDrumModule ? "Pads" : "Keyboard"}
+        {utility.keyboard ? "▼" : "▲"}
       </button>
       {#if utility.keyboard}
         <div class="kbd-body">
-          <MidiKeyboard />
+          <!-- A drum module plays parts, not pitches: pads in place of keys. -->
+          {#if isDrumModule}
+            <DrumPads />
+          {:else}
+            <MidiKeyboard />
+          {/if}
         </div>
       {/if}
     </div>

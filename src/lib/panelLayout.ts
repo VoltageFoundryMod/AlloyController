@@ -620,10 +620,53 @@ const ALLOYFATHOM: PanelLayout = {
   ],
 };
 
+/**
+ * Alloy Strike — six drum parts, as six channel strips.
+ *
+ * A mixer's grammar: one column per part with its level on top, pan under it
+ * and the output bus at the bottom, so a row reads across the kit. Early-days
+ * layout for the firmware's first parameters (levels and routing); the engine
+ * and macro controls arrive with the voices, and whatever is not placed here
+ * lands in the catch-all meanwhile.
+ */
+const partStrip = (n: number): PanelStack => ({
+  stack: [
+    { name: `level${n}`, size: "md", label: `Part ${n}` },
+    { name: `pan${n}`, size: "sm", label: "Pan" },
+    { name: `bus${n}`, control: "dropdown", label: "Bus" },
+  ],
+});
+
+const ALLOYSTRIKE: PanelLayout = {
+  stageWidth: 1050,
+  sections: [
+    // ── Band 1 ──────────────────────────────────────────────────────── 12
+    {
+      title: "Parts",
+      span: 12,
+      controls: [1, 2, 3, 4, 5, 6].map(partStrip),
+    },
+    // ── Band 2 ──────────────────────────────────────────────────── 6 + 6
+    {
+      title: "Output",
+      span: 6,
+      stretch: true,
+      controls: [{ name: "volume", size: "lg", label: "Level" }],
+    },
+    {
+      title: "Test",
+      span: 6,
+      stretch: true,
+      controls: [{ name: "testtone", label: "Test Tone", sub: "1 kHz" }],
+    },
+  ],
+};
+
 const LAYOUTS: Readonly<Record<string, PanelLayout>> = {
   alloyflux: ALLOYFLUX,
   alloycoil: ALLOYCOIL,
   alloyfathom: ALLOYFATHOM,
+  alloystrike: ALLOYSTRIKE,
 };
 
 /** One control paired with the parameter behind it. */
