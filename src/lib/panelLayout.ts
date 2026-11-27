@@ -621,15 +621,29 @@ const ALLOYFATHOM: PanelLayout = {
 };
 
 /**
- * Alloy Strike — six drum parts, as six channel strips.
+ * Alloy Strike — six drum parts, as six channel strips, twice over.
  *
- * A mixer's grammar: one column per part with its level on top, pan under it
- * and the output bus at the bottom, so a row reads across the kit. Early-days
- * layout for the firmware's first parameters (levels and routing); the engine
- * and macro controls arrive with the voices, and whatever is not placed here
- * lands in the catch-all meanwhile.
+ * Band 1 is the sound of each part: the engine on top, then its five macros.
+ * Band 2 is the mixer: level, pan and bus. One column per part in both, so a
+ * column reads as one drum from its engine down to where it is sent.
+ *
+ * The macro labels are generic here (TUNE, DECAY, TONE, SNAP, DRIVE); each
+ * engine gives them its own meaning (the firmware's EngineInfo has per-engine
+ * labels, e.g. a hat's SNAP is its noise blend), which a later version of the
+ * page can show once the patch dump carries them.
  */
-const partStrip = (n: number): PanelStack => ({
+const soundStrip = (n: number): PanelStack => ({
+  stack: [
+    { name: `engine${n}`, control: "dropdown", label: `Part ${n}` },
+    { name: `tune${n}`, size: "md", label: "Tune" },
+    { name: `decay${n}`, size: "md", label: "Decay" },
+    { name: `tone${n}`, size: "sm", label: "Tone" },
+    { name: `snap${n}`, size: "sm", label: "Snap" },
+    { name: `drive${n}`, size: "sm", label: "Drive" },
+  ],
+});
+
+const mixStrip = (n: number): PanelStack => ({
   stack: [
     { name: `level${n}`, size: "md", label: `Part ${n}` },
     { name: `pan${n}`, size: "sm", label: "Pan" },
@@ -642,11 +656,17 @@ const ALLOYSTRIKE: PanelLayout = {
   sections: [
     // ── Band 1 ──────────────────────────────────────────────────────── 12
     {
-      title: "Parts",
+      title: "Sounds",
       span: 12,
-      controls: [1, 2, 3, 4, 5, 6].map(partStrip),
+      controls: [1, 2, 3, 4, 5, 6].map(soundStrip),
     },
-    // ── Band 2 ──────────────────────────────────────────────────── 6 + 6
+    // ── Band 2 ──────────────────────────────────────────────────────── 12
+    {
+      title: "Mix",
+      span: 12,
+      controls: [1, 2, 3, 4, 5, 6].map(mixStrip),
+    },
+    // ── Band 3 ──────────────────────────────────────────────────── 6 + 6
     {
       title: "Output",
       span: 6,

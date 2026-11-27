@@ -19,8 +19,8 @@
     { note: 38, name: "Snare" },
     { note: 42, name: "Hat" },
     { note: 46, name: "Open hat" },
-    { note: 45, name: "Perc 1" },
-    { note: 49, name: "Perc 2" },
+    { note: 45, name: "Tom" },
+    { note: 49, name: "Rim" },
   ];
 
   const NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
