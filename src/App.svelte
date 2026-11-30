@@ -38,6 +38,7 @@
   import { setWakeLock, wakeLockSupported } from "./lib/wakeLock";
   import { hostShell } from "./lib/hostShell";
   import { hasBrowserTransports } from "./lib/platform";
+  import { STRIKE_MACROS, STRIKE_MACRO_LABELS } from "./lib/strikeEngines";
 
   // Whether the browser's own transports are part of this shell's story. False
   // in the plugin, where the serial console below is tooling for an API the
@@ -828,6 +829,23 @@
     isAlloyFlux ? { rel: relDisplayOverride, color: colorDisplayOverride } : {},
   );
 
+  // Alloy Strike: each part's five macro knobs, named by the engine the part
+  // runs (a hat's SNAP is its noise blend). The engine is read from the
+  // part's own select, so the legends follow a patch load or a CC too.
+  let sliderLabels = $derived.by<Record<string, string | undefined>>(() => {
+    if (!isDrumModule) return {};
+    const out: Record<string, string | undefined> = {};
+    for (let n = 1; n <= 6; n++) {
+      const p = PARAM_MAP.find((x) => x.name === `engine${n}`);
+      if (!p?.options) continue;
+      const v = selectValues[p.cc] ?? p.default;
+      const labels = STRIKE_MACRO_LABELS[p.options.findIndex((o) => v >= o.ccMin && v <= o.ccMax)];
+      if (!labels) continue;
+      STRIKE_MACROS.forEach((m, k) => (out[`${m}${n}`] = labels[k]));
+    }
+    return out;
+  });
+
   // ── Controls the current mode ignores ─────────────────────────────────────
   // The envelope type picks which set of timing controls is live, and the
   // other set does nothing at all — mirrors CurveEngine.h:
@@ -1123,6 +1141,7 @@
           {selectRefs}
           {sliderHints}
           {sliderDisplays}
+          {sliderLabels}
           {disabledParams}
         />
       {/key}

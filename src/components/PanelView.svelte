@@ -98,6 +98,7 @@
     selectRefs,
     sliderHints = {},
     sliderDisplays = {},
+    sliderLabels = {},
     disabledParams = new Set<string>(),
     stacked = false,
   }: {
@@ -113,6 +114,11 @@
     /** Mode-contextual hints and readouts, keyed by param name. */
     sliderHints?: Record<string, string | undefined>;
     sliderDisplays?: Record<string, string | undefined>;
+    /**
+     * Legends that follow the patch, keyed by param name, over the layout's
+     * own: Alloy Strike's macro knobs, named by the engine each part runs.
+     */
+    sliderLabels?: Record<string, string | undefined>;
     /** Param names the current mode ignores — drawn greyed and inert. */
     disabledParams?: Set<string>;
     /**
@@ -310,7 +316,7 @@
   {:else}
     <Knob
       {param}
-      label={spec.label}
+      label={sliderLabels[param.name] ?? spec.label}
       sub={spec.sub}
       size={spec.size}
       icons={spec.icons}

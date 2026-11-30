@@ -627,10 +627,12 @@ const ALLOYFATHOM: PanelLayout = {
  * Band 2 is the mixer: level, pan and bus. One column per part in both, so a
  * column reads as one drum from its engine down to where it is sent.
  *
- * The macro labels are generic here (TUNE, DECAY, TONE, SNAP, DRIVE); each
- * engine gives them its own meaning (the firmware's EngineInfo has per-engine
- * labels, e.g. a hat's SNAP is its noise blend), which a later version of the
- * page can show once the patch dump carries them.
+ * The macro labels here are the generic names (TUNE, DECAY, TONE, SNAP,
+ * DRIVE). App.svelte replaces them with the engine's own (lib/strikeEngines.ts,
+ * e.g. a hat's SNAP reads NOISE), following each part's engine select.
+ *
+ * CHOKE sits with the mixer: parts in one group cut each other (closed and
+ * open hat share group A by default).
  */
 const soundStrip = (n: number): PanelStack => ({
   stack: [
@@ -648,6 +650,7 @@ const mixStrip = (n: number): PanelStack => ({
     { name: `level${n}`, size: "md", label: `Part ${n}` },
     { name: `pan${n}`, size: "sm", label: "Pan" },
     { name: `bus${n}`, control: "dropdown", label: "Bus" },
+    { name: `choke${n}`, control: "dropdown", label: "Choke" },
   ],
 });
 
