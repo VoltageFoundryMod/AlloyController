@@ -89,6 +89,11 @@ export interface MidiStore {
    *  monitor's traffic tap, so both totals keep running while the monitor is
    *  closed — the asymmetry between them is the diagnostic. */
   rxBytes: number;
+  /** Whether the monitor's own traffic (MONITOR / STATUS, ten a second while
+   *  the Status panel is open) shows in the traffic tap and the byte counters.
+   *  Off by default: it is housekeeping, and it would bury everything else.
+   *  setShowTelemetry() changes it; it persists in localStorage. */
+  showTelemetry: boolean;
 
   // --- Link state -----------------------------------------------------------
   // `connected` above only ever meant "an output port exists", which is a much
@@ -129,6 +134,27 @@ export interface MidiStore {
   bleDeviceName: string | null;
 }
 
+const SHOW_TELEMETRY_KEY = "alloy.midi.showTelemetry";
+
+function loadShowTelemetry(): boolean {
+  try {
+    return localStorage.getItem(SHOW_TELEMETRY_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+/** A monitor message (SysEx 7D <id0> <id1> 0B MONITOR or 0C STATUS), with or
+ *  without its F0. */
+export function isTelemetry(bytes: ArrayLike<number>): boolean {
+  const o = bytes[0] === 0xf0 ? 1 : 0;
+  return (
+    bytes.length > o + 3 &&
+    bytes[o] === 0x7d &&
+    (bytes[o + 3] === 0x0b || bytes[o + 3] === 0x0c)
+  );
+}
+
 function createMidi() {
   const store: Writable<MidiStore> = writable({
     supported:
@@ -145,6 +171,7 @@ function createMidi() {
     error: null,
     txBytes: 0,
     rxBytes: 0,
+    showTelemetry: loadShowTelemetry(),
     probing: false,
     moduleAnswered: false,
     moduleName: null,
@@ -313,8 +340,10 @@ function createMidi() {
    */
   function handleMidiBytes(data: Uint8Array, portName: string) {
     if (!data || data.length < 1) return;
-    emitTraffic("in", data, portName);
-    store.update((s) => ({ ...s, rxBytes: s.rxBytes + data.length }));
+    if (get(store).showTelemetry || !isTelemetry(data)) {
+      emitTraffic("in", data, portName);
+      store.update((s) => ({ ...s, rxBytes: s.rxBytes + data.length }));
+    }
     const status = data[0];
 
     // SysEx: data[0] = 0xF0, data includes F0 and trailing F7
@@ -825,12 +854,7 @@ function createMidi() {
       // and are transport-independent, so they are fed exactly as the other
       // two branches feed them.
       nativeMidi.send(bytes);
-      emitTraffic("out", bytes, "Plugin");
-      store.update((s) => ({
-        ...s,
-        txBytes: s.txBytes + bytes.length,
-        error: null,
-      }));
+      accountOut(bytes, "Plugin");
       return;
     }
 
@@ -843,12 +867,7 @@ function createMidi() {
         return;
       }
       bleMidi.send(bytes);
-      emitTraffic("out", bytes, "Bluetooth");
-      store.update((s) => ({
-        ...s,
-        txBytes: s.txBytes + bytes.length,
-        error: null,
-      }));
+      accountOut(bytes, "Bluetooth");
       return;
     }
 
@@ -866,12 +885,28 @@ function createMidi() {
   /** Hand bytes to one specific port and account for them. */
   function sendRawTo(out: MIDIOutput, bytes: number[] | Uint8Array): void {
     out.send(bytes as number[]);
-    emitTraffic("out", bytes, out.name ?? "?");
+    accountOut(bytes, out.name ?? "?");
+  }
+
+  /** The traffic tap and the TX counter for one sent message. The monitor's
+   *  own messages are left out unless showTelemetry is on. */
+  function accountOut(bytes: number[] | Uint8Array, port: string): void {
+    const counted = get(store).showTelemetry || !isTelemetry(bytes);
+    if (counted) emitTraffic("out", bytes, port);
     store.update((s) => ({
       ...s,
-      txBytes: s.txBytes + bytes.length,
+      txBytes: counted ? s.txBytes + bytes.length : s.txBytes,
       error: null,
     }));
+  }
+
+  function setShowTelemetry(on: boolean): void {
+    try {
+      localStorage.setItem(SHOW_TELEMETRY_KEY, on ? "1" : "0");
+    } catch {
+      /* private mode: the choice lasts until the page closes */
+    }
+    store.update((s) => ({ ...s, showTelemetry: on }));
   }
 
   /**
@@ -1356,6 +1391,7 @@ function createMidi() {
     onSysEx,
     onTraffic,
     resetCounters,
+    setShowTelemetry,
     shouldIgnoreInbound,
     // M48 — the plugin transport. No-ops outside the plugin, so callers need
     // no shell test of their own.

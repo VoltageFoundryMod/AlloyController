@@ -197,6 +197,14 @@
         <label><input type="checkbox" bind:checked={showNotes} /> Notes</label>
         <label><input type="checkbox" bind:checked={showSysEx} /> SysEx</label>
         <label><input type="checkbox" bind:checked={showOther} /> Other</label>
+        <label
+          title="The Status panel's own messages (MONITOR / STATUS, up to ten a second). Off: kept out of this list and out of the byte counters; the Status panel still gets them."
+          ><input
+            type="checkbox"
+            checked={$midi.showTelemetry}
+            onchange={(e) => midi.setShowTelemetry(e.currentTarget.checked)}
+          /> Status</label
+        >
       </span>
       <span class="midi-sep"></span>
       <input
