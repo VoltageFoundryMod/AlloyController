@@ -20,6 +20,8 @@ import {
  *     0x01  REQUEST_DUMP  — host → device: please send your current patch
  *     0x02  PATCH_DUMP    — device → host: here are all the CC pairs
  *     0x03  APPLY_PATCH   — host → device: apply these CC pairs
+ *     0x0B  MONITOR       — host → device: subscribe to STATUS
+ *     0x0C  STATUS        — device → host: live health (parseStatus below)
  *
  * Serial dump format:
  *   send "dump\r\n", device responds:
@@ -57,7 +59,58 @@ export const SysexCmd = {
   SET_MIDI_CHANNEL: 0x07, // host → device: set MIDI receive channel (arg0 = 0 omni, 1-16)
   SET_POT_TAKEOVER: 0x09, // host → device: knob takeover (arg0 = 0 jump, 1 pickup, 2 scale)
   SET_CLOCK_JACKS: 0x0a, // host → device: expander clock (arg0 = in PPQN 1/2/4/24, arg1 = out division)
+  MONITOR: 0x0b, // host → device: subscribe to STATUS (arg0 = 1 on / 0 off, arg1 = rate Hz 1-20)
+  STATUS: 0x0c, // device → host: health numbers + the module's own section
 } as const;
+
+/**
+ * One STATUS message (SysEx 0x0C), the module's live health. The layout is
+ * AlloyPlatform's docs/reference/midi.md, "How MONITOR and STATUS work".
+ */
+export interface MonitorStatus {
+  audioOk: boolean;
+  /** 0 no radio, 1 idle, 2 advertising, 3 connected. */
+  ble: number;
+  /** 0 power-on, 1 control core hang, 2 audio core stall, 3 other. */
+  lastReset: number;
+  blockUs: number;
+  /** Longest block since the previous STATUS. */
+  peakUs: number;
+  budgetUs: number;
+  latencyUs: number;
+  underflows: number;
+  slowBlocks: number;
+  uptimeS: number;
+  /** The module's own section; its format is the module's business. */
+  extra: Uint8Array;
+}
+
+/** Parse a STATUS body (bytes between F0 and F7), or null if it is not one. */
+export function parseStatus(body: Uint8Array): MonitorStatus | null {
+  if (body.length < 24 || body[0] !== SYSEX_MFR || body[3] !== SysexCmd.STATUS)
+    return null;
+  const p = body.subarray(4);
+  if (p[0] !== 1) return null; // a format this build does not know
+  const n7 = (at: number, groups: number) => {
+    let v = 0;
+    for (let i = 0; i < groups; i++) v = (v << 7) | (p[at + i] & 0x7f);
+    return v;
+  };
+  const extraLen = p[19] ?? 0;
+  return {
+    audioOk: (p[1] & 1) !== 0,
+    ble: (p[1] >> 1) & 3,
+    lastReset: (p[1] >> 3) & 3,
+    blockUs: n7(2, 2),
+    peakUs: n7(4, 2),
+    budgetUs: n7(6, 2),
+    latencyUs: n7(8, 2),
+    underflows: n7(10, 3),
+    slowBlocks: n7(13, 3),
+    uptimeS: n7(16, 3),
+    extra: p.slice(20, 20 + extraLen),
+  };
+}
 
 export interface CCPair {
   cc: number; // 0–127 MIDI CC number

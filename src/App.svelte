@@ -27,6 +27,11 @@
   import MidiKeyboard from "./components/MidiKeyboard.svelte";
   import DrumPads from "./components/DrumPads.svelte";
   import PresetManager from "./components/PresetManager.svelte";
+  import StatusPanel from "./components/StatusPanel.svelte";
+  import { telemetry } from "./lib/telemetry";
+  // Recording runs whenever a module is connected, with the Status panel open
+  // or not: the history is for the dropout someone noticed ten minutes ago.
+  telemetry.start();
   import FirmwareUpdater from "./components/FirmwareUpdater.svelte";
   import ManualOverlay from "./components/ManualOverlay.svelte";
   import MidiMonitor from "./components/MidiMonitor.svelte";
@@ -86,6 +91,7 @@
     presets: false,
     keyboard: false,
     settings: false,
+    status: false,
     matrix: false,
   });
 
@@ -103,6 +109,7 @@
   const RAIL_PANELS = [
     "presets",
     "settings",
+    "status",
   ] as const satisfies readonly Utility[];
 
   const isRailPanel = (u: Utility): u is (typeof RAIL_PANELS)[number] =>
@@ -134,7 +141,9 @@
   // 400px rail it got 26px keys and a toolbar three rows deep. It lives in the
   // bottom dock instead, where it has the width it wants; `utility.keyboard`
   // still toggles it, so the toolbar button works either way.
-  const railOpen = $derived(utility.presets || utility.settings);
+  const railOpen = $derived(
+    utility.presets || utility.settings || utility.status,
+  );
 
   // ── Keep screen awake (M80) ────────────────────────────────────────────────
   // Defaults ON, because the case for it is the case for the app: a Controller
@@ -1108,6 +1117,13 @@
         aria-pressed={utility.settings}
         onclick={() => toggleUtility("settings")}>Settings</button
       >
+      <button
+        class="bar-btn"
+        class:on={utility.status}
+        aria-pressed={utility.status}
+        title="Live audio CPU, dropouts, latency and Bluetooth, from the module"
+        onclick={() => toggleUtility("status")}>Status</button
+      >
       <button class="bar-btn" onclick={() => (manualOpen = true)}>Manual</button
       >
     </div>
@@ -1159,6 +1175,7 @@
         onclick={() => {
           utility.presets = false;
           utility.settings = false;
+          utility.status = false;
         }}
       ></div>
       <aside class="dock-rail">
@@ -1270,6 +1287,11 @@
               <h4 class="settings-group">Firmware</h4>
               <FirmwareUpdater />
             </div>
+          </DockPanel>
+        {/if}
+        {#if utility.status}
+          <DockPanel title="Status" onclose={() => (utility.status = false)}>
+            <StatusPanel />
           </DockPanel>
         {/if}
       </aside>
