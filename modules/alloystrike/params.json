@@ -2,7 +2,7 @@
   "$comment": [
     "Single source of truth for Alloy Strike's externally-controllable parameters.",
     "",
-    "Generated consumers (run `python firmware/tools/gen_params.py firmware/module` after",
+    "Generated consumers (run `python tools/gen_params.py modules/alloystrike` after",
     "editing, and commit the output so a normal build never needs Python):",
     "  include/param_manifest.generated.h  — C++ descriptor table",
     "  include/param_struct.generated.h    — StrikeParamGoals, one instance's worth",
@@ -12,9 +12,9 @@
     "The full set (per-part engine, macros, bus, pan, ENV OUT, globals) lands with the",
     "voices in phase 2; docs/firmware.md section 4 has the estimate.",
     "",
-    "  controller/paramMapAlloyStrike.ts    — the web controller's table; copy it to",
-    "                                         Alloy/web-configurator/src/lib/ until the",
-    "                                         controller has its own repo",
+    "The Alloy Controller (VoltageFoundryMod/AlloyController) syncs this file into",
+    "its modules/alloystrike/ and generates its own web and VST tables from it. Each",
+    "`name` is part of a VST3 parameter id there: renaming one detaches saved automation.",
     "",
     "CC map: tone 14-19, level 20-25, bus 26-31, pan 40-45, engine 46-51, tune 52-57,",
     "decay 58-63, snap 70-75, volume 80, drive 85-90, choke 112-117, test tone 119.",
@@ -30,7 +30,6 @@
     "instance": "gStrikeParams"
   },
   "globals_output": true,
-  "ts_output": "controller/paramMapAlloyStrike.ts",
   "cpp_includes": [
     "params.h"
   ],

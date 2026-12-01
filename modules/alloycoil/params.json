@@ -14,7 +14,7 @@
     "  include/param_manifest.generated.h  — C++ descriptor table",
     "  include/param_struct.generated.h    — CoilParamGoals, one instance's worth",
     "  include/param_globals.generated.h   — the firmware's one instance",
-    "  ../../web-configurator/src/lib/paramMapAlloyCoil.ts",
+    "  the Alloy Controller's web map and VST table, generated in its own repo",
     "",
     "`default` therefore lands in one place and reaches all four consumers of",
     "it: the boot value of every instance (via param_struct), factory reset (via",
@@ -32,7 +32,6 @@
     "(7 volume, 91 reverb mix, 93 echo send, 95 echo mix-ish, 74/75 filters) so",
     "a generic MIDI controller feels familiar across both modules."
   ],
-  "ts_output": "../../web-configurator/src/lib/paramMapAlloyCoil.ts",
   "md_output": "MANUAL.md",
   "struct_output": {
     "header": "param_struct.generated.h",

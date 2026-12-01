@@ -8,7 +8,7 @@
     "  include/param_struct.generated.h    — FathomParamGoals, one instance's worth",
     "  include/param_globals.generated.h   — the firmware's one instance",
     "",
-    "  ../../web-configurator/src/lib/paramMapAlloyFathom.ts",
+    "  the Alloy Controller's web map and VST table, generated in its own repo",
     "",
     "  MANUAL.md — the CC map, between its markers",
     "",
@@ -23,7 +23,6 @@
     "OVERLAY_CATEGORIES), so a knob the layout forgot would vanish instead of",
     "landing in the catch-all."
   ],
-  "ts_output": "../../web-configurator/src/lib/paramMapAlloyFathom.ts",
   "md_output": "MANUAL.md",
   "struct_output": {
     "header": "param_struct.generated.h",
