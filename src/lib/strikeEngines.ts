@@ -18,4 +18,6 @@ export const STRIKE_MACRO_LABELS: readonly (readonly string[])[] = [
   ["Tune", "Decay", "Tone", "Noise", "Drive"], // 808 Hat
   ["Tune", "Decay", "Sweep", "Snap", "Drive"], // 808 Tom
   ["Tune", "Decay", "Partial", "Click", "Drive"], // 808 Rim
+  ["Tune", "Decay", "Tone", "Spread", "Drive"], // 808 Clap
+  ["Tune", "Decay", "Tone", "Snap", "Drive"], // 808 Cowbell
 ];
