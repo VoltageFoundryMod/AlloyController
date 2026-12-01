@@ -2,9 +2,10 @@
  * Parameter maps, keyed by module.
  *
  * Hand-written, unlike the per-module tables it re-exports — those are emitted
- * by tools/gen_params.py from each module's params.json. Every module's table
- * is in the bundle and the active one is picked at runtime, from whichever
- * module answered the discovery probe (see activeModule.ts).
+ * into src/lib/generated/ by tools/gen-params.mjs from each module's
+ * params.json. Every module's table is in the bundle and the active one is
+ * picked at runtime, from whichever module answered the discovery probe (see
+ * activeModule.ts).
  *
  * That costs nothing over a build-time branch, which would not tree-shake
  * either: Rollup keeps a namespace import alive once anything reads through
@@ -17,12 +18,7 @@
 import { derived, type Readable } from "svelte/store";
 import { activeModule, currentModule } from "./activeModule";
 import type { CCParam } from "./paramMapTypes";
-import * as alloyflux from "./paramMapAlloyFlux";
-import * as alloycoil from "./paramMapAlloyCoil";
-import * as alloyfathom from "./paramMapAlloyFathom";
-// Alloy Strike lives in its own repo; its table is generated there
-// (firmware/module/params.json) and copied here.
-import * as alloystrike from "./paramMapAlloyStrike";
+import { REGISTRY } from "./generated/registry";
 
 export type { CCParam, ParamType, SelectOption } from "./paramMapTypes";
 export { ccToFloat, floatToCC } from "./paramMapTypes";
@@ -33,16 +29,13 @@ export interface ModuleParams {
   readonly PARAM_MAP: CCParam[];
 }
 
-const TABLES: Readonly<Record<string, ModuleParams>> = {
-  alloyflux,
-  alloycoil,
-  alloyfathom,
-  alloystrike,
-};
+const TABLES: Readonly<Record<string, ModuleParams>> = Object.fromEntries(
+  REGISTRY.map((m) => [m.info.id, { PARAM_MAP: m.params }]),
+);
 
 /** Tables for a module id. Falls back to AlloyFlux rather than throwing. */
 export function paramsFor(moduleId: string): ModuleParams {
-  return TABLES[moduleId] ?? TABLES.alloyflux;
+  return TABLES[moduleId] ?? TABLES.alloyflux ?? Object.values(TABLES)[0];
 }
 
 /** Tables for the active module, for code that cannot subscribe. */

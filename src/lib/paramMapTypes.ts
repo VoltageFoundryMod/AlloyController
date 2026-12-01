@@ -1,9 +1,9 @@
 /**
  * Types for the generated parameter map.
  *
- * These live apart from `paramMap.ts` because that file is emitted by
- * `tools/gen_params.py` from `modules/alloyflux/params.json` — the same source
- * the firmware's CC table comes from. Keeping the types hand-written here means
+ * These live apart from the per-module maps because those are emitted by
+ * `tools/gen-params.mjs` from `modules/<id>/params.json`, the same source the
+ * firmware's CC table comes from. Keeping the types hand-written here means
  * the generator only has to produce data.
  */
 

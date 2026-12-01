@@ -354,7 +354,12 @@
 
   function releaseLabel(r: FirmwareRelease): string {
     const tags = [];
-    if (r === catalogue?.releases.find((x) => !x.prerelease)) tags.push("latest");
+    // Per module: the catalogue mixes releases from every module repository,
+    // so the newest stable release overall may not carry this module at all.
+    const latest = catalogue?.releases.find(
+      (x) => !x.prerelease && !!imageFor(x, targetModule, targetBoard),
+    );
+    if (r === latest) tags.push("latest");
     if (r.prerelease) tags.push("pre-release");
     if (targetModule === installedModule?.id && isSameVersion(r, fw))
       tags.push("installed");

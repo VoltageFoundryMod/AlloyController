@@ -1,0 +1,75 @@
+# Publish the Alloy Controller to GitHub Pages: https://alloy.vfmod.com
+#
+# A static bundle with no backend, so "deploy" is `npm run build` (which also
+# renders the module manuals), a copy of the firmware releases for the
+# updater, and a Pages upload.
+#
+# One-time setup, in the repository settings:
+#   Pages → Source: GitHub Actions
+#   Pages → Custom domain: alloy.vfmod.com (then a CNAME record for
+#           alloy.vfmod.com pointing at voltagefoundrymod.github.io)
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  # sync.yml starts this after mirroring a new firmware release, so the
+  # updater lists it within minutes.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Let a running deploy finish rather than cancelling it.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+
+      - run: npm ci
+
+      - name: Type-check
+        run: npm run check
+
+      - name: Build
+        env:
+          # Root, because the site is served from its own domain. A fork on
+          # <user>.github.io/<repo>/ without a custom domain needs
+          # `/${{ github.event.repository.name }}/` here instead, or every
+          # asset 404s. See the note in vite.config.ts.
+          BASE_URL: /
+        run: npm run build
+
+      # After the build, so the PWA precache never swallows megabytes of
+      # firmware. Reads this repository's own (public) releases.
+      - name: Copy firmware releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/fetch-firmware.mjs dist/firmware
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

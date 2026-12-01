@@ -38,7 +38,7 @@
   import { setWakeLock, wakeLockSupported } from "./lib/wakeLock";
   import { hostShell } from "./lib/hostShell";
   import { hasBrowserTransports } from "./lib/platform";
-  import { STRIKE_MACROS, STRIKE_MACRO_LABELS } from "./lib/strikeEngines";
+  import { STRIKE_MACROS, STRIKE_MACRO_LABELS } from "../modules/alloystrike/engines";
 
   // Whether the browser's own transports are part of this shell's story. False
   // in the plugin, where the serial console below is tooling for an API the

@@ -85,8 +85,8 @@ export default defineConfig(() => {
           name: "Alloy Controller",
           short_name: "Alloy",
           description:
-            "Editor and controller for Alloy Flux and Alloy Coil synthesiser " +
-            "modules, over USB MIDI, serial or Bluetooth LE.",
+            "Editor and controller for the Alloy Platform modules, over USB " +
+            "MIDI, serial or Bluetooth LE.",
           // Matches --bg in app.css. The browser paints this behind the page
           // during launch, so a mismatch shows as a flash of the wrong colour.
           theme_color: "#131518",

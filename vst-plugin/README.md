@@ -31,7 +31,7 @@ make vst
 make vst-install
 ```
 
-Requirements and how to install them are in [DEVELOPING.md](../DEVELOPING.md).
+Requirements are below and in the root [Makefile](../Makefile) (`make help`).
 The short version: CMake 3.22+ and a C++20 compiler, which on Windows means
 **MSVC, not the msys2 toolchain the Rack plugin uses**. JUCE is fetched by CMake
 and is not vendored.
@@ -43,7 +43,7 @@ tab — and uploads it as an artifact.
 ## How the GUI gets here
 
 ```
-web-configurator/src/   →   make web   →   web-configurator/dist/   →   embedded
+src/ + modules/   →   make web   →   dist/   →   embedded
 ```
 
 `make vst` embeds the exact bundle `make web` produced. It does not rebuild it,

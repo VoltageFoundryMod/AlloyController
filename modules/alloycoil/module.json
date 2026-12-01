@@ -1,0 +1,8 @@
+{
+  "id": "alloycoil",
+  "name": "Alloy Coil",
+  "sysex": "AC",
+  "paramNs": "coil",
+  "firmware": "AlloyCoil",
+  "vst": true
+}

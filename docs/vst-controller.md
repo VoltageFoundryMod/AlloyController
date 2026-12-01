@@ -1,6 +1,6 @@
 # Alloy Controller as a Plugin
 
-Design notes for **M48** — shipping the existing [Alloy Controller](../../web-configurator/README.md)
+Design notes for **M48** — shipping the existing [Alloy Controller](../README.md)
 as a VST3 plugin so the module can be driven, automated and recalled from a DAW
 session.
 
@@ -39,7 +39,7 @@ Two things it talks to, and they are the same conversation:
   (It remains the obvious later move — `AlloyFlux.cpp` already runs the real engine
   through `IHardwareIO`/`IOBridge`, so a third implementation is all it would take —
   but it is a different product and it is not this one.)
-- **The serial transport is dropped.** [`lib/serial.ts`](../../web-configurator/src/lib/serial.ts)
+- **The serial transport is dropped.** [`lib/serial.ts`](../src/lib/serial.ts)
   and the console drawer are development tooling; they do not follow into the
   plugin. The web build keeps them — they are gated off, not deleted, since the
   drawer lives inline in `App.svelte`. See
@@ -59,7 +59,7 @@ This has to be settled first because it decides the whole architecture.
 - **SysEx output is effectively broken.** The `F0`/`F7` framing does not reliably
   survive the wrapper's output event list in any host. Our entire patch sync —
   `REQUEST` / `DUMP` / `APPLY` / `PRESET_*` / `SET_MIDI_CHANNEL`, see
-  [`patchSync.ts`](../../web-configurator/src/lib/patchSync.ts) — is SysEx. This is
+  [`patchSync.ts`](../src/lib/patchSync.ts) — is SysEx. This is
   disqualifying, not inconvenient.
 
 **So the plugin opens the MIDI port itself** and the DAW is not in the MIDI path at
@@ -106,12 +106,12 @@ step, but one artifact consumed twice.** M80 has since made it three — the plu
 is not the first shell to embed the bundle, and that is the point.
 
 ```
-web-configurator/src/          ← the only GUI source that exists
+src/                           ← the only GUI source that exists
         │
    make web  (vite build)
         │
         ▼
-web-configurator/dist/         ← the only GUI build that exists
+dist/                          ← the only GUI build that exists
         │              │                  │
   deployed as a site   make app-sync      embedded as a binary resource
         │              │                  │
@@ -135,7 +135,7 @@ what the transport reports it supports, not by asking where we are.
 ### The transport seam — mostly already built
 
 There is no transport interface to extract from
-[`lib/midi.ts`](../../web-configurator/src/lib/midi.ts): M78c and M80 built both
+[`lib/midi.ts`](../src/lib/midi.ts): M78c and M80 built both
 halves for Bluetooth's sake, and the plugin inherits them:
 
 - **One outbound funnel.** All twenty `midi.send*` call sites across seven files
@@ -148,7 +148,7 @@ halves for Bluetooth's sake, and the plugin inherits them:
   discovery probe, the CC listeners moving the panel — has exactly one copy. The
   native side hands it byte arrays and nothing below that line can tell where
   they came from.
-- **Shell detection is a solved idiom.** [`isNativeShell()`](../../web-configurator/src/lib/bleLink.ts)
+- **Shell detection is a solved idiom.** [`isNativeShell()`](../src/lib/bleLink.ts)
   reads a global the shell injects before any app code runs, and `bleLink()`
   memoises the choice once. The plugin does the same with its own global. No
   component asks.
@@ -168,15 +168,15 @@ to cover is already small and already stable:
 
 Note what is _not_ in that list: nothing above is Web MIDI-specific. The store's
 `probing` / `moduleAnswered` / `probeFailed` discovery state and the whole
-[`patchSync.ts`](../../web-configurator/src/lib/patchSync.ts) protocol layer are
+[`patchSync.ts`](../src/lib/patchSync.ts) protocol layer are
 transport-agnostic already and move across untouched. So does
-[`midiDecode.ts`](../../web-configurator/src/lib/midiDecode.ts) and the MIDI monitor.
+[`midiDecode.ts`](../src/lib/midiDecode.ts) and the MIDI monitor.
 
 ### What the shell must gate rather than delete
 
 ⚠️ The "serial is dropped" line above is right about intent and wrong about where
 the code lives. `lib/serial.ts` is only the driver — roughly three hundred lines
-of console drawer sit inline in [`App.svelte`](../../web-configurator/src/App.svelte),
+of console drawer sit inline in [`App.svelte`](../src/App.svelte),
 along with the wake lock and the 357-line `PwaStatus` with its install tip and
 persistent-storage request. None of that can be deleted, because the web build
 still wants all of it.
@@ -281,7 +281,7 @@ automation pass.
 **Automation write needs gesture boundaries across the bridge.** Writing
 automation only on the plugin's own GUI touch (see the open questions) means
 JUCE's `beginChangeGesture` / `endChangeGesture`, which means the WebView has to
-say when a drag starts and ends. [`Knob.svelte`](../../web-configurator/src/components/panel/Knob.svelte)
+say when a drag starts and ends. [`Knob.svelte`](../src/components/panel/Knob.svelte)
 already tracks `dragging` for its own styling — the state exists, it is simply not
 published. Emit begin/end on the transport unconditionally and let the web
 transport drop them on the floor; that keeps the rule above intact, since the
@@ -502,13 +502,13 @@ judged unacceptable.
 GPL-3.0-or-later tree is permitted (GPLv3 §13), but the distributed plugin then
 carries AGPL obligations. For a desktop plugin with no network interaction those
 obligations are practically inert — but it is a licence change on one build target
-and it must be recorded in [LICENSING.md](../../LICENSING.md) if we go that way.
+and it must be recorded in [LICENSING.md](../LICENSING.md) if we go that way.
 JUCE Personal (free, revenue-capped) sidesteps AGPL entirely; the CLAP route
 avoids the question.
 
 The VST3 SDK itself is dual GPLv3/proprietary and its GPLv3 side fits us either way.
 
-Both rows are now recorded in [LICENSING.md](../../LICENSING.md); the AGPLv3 vs
+Both rows are now recorded in [LICENSING.md](../LICENSING.md); the AGPLv3 vs
 JUCE Personal choice is still open and must be closed before the first release.
 
 ⚠️ **JUCE is fetched by CMake, not vendored.** It is ~100 MB against daisysp's
@@ -573,7 +573,7 @@ disappears with the bridge, so it is one more reason to build that next.
 
 | Target     | Command            | Notes                                                                                                                        |
 | ---------- | ------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
-| Plugin     | `make vst`         | ⚠️ requires `make web` to have run — embeds `web-configurator/dist/`, never rebuilds it, and errors clearly if it is missing |
+| Plugin     | `make vst`         | ⚠️ requires `make web` to have run — embeds `dist/`, never rebuilds it, and errors clearly if it is missing |
 |            | `make vst-install` | into the system VST3 folder                                                                                                  |
 |            | `make vst-dist`    | packaged, signed/notarised — **not implemented**                                                                             |
 |            | `make vst-clean`   | remove the CMake build tree                                                                                                  |
@@ -598,7 +598,7 @@ rarely. Fold `vst` into `everything` once the toolchain is a stated requirement
 rather than an optional extra.
 
 Requirements and installation for all of it are in
-[DEVELOPING.md](../../DEVELOPING.md).
+[the Makefile](../Makefile).
 
 ---
 
@@ -631,7 +631,7 @@ the same way it is unknown for everyone shipping a plugin.
 
 1. **Framework** — JUCE 8 and the AGPL question, or CLAP and the extra work. Decide before anything else; it is the only choice here that is expensive to reverse.
    A: We can go with JUCE as it's a no-brainer
-2. **Both modules, one plugin?** The web app already switches on the answering module via [`activeModule.ts`](../../web-configurator/src/lib/activeModule.ts) and the SysEx signature. One plugin that follows the port, as Rack ships one binary with every module in it, is the consistent answer — confirm it.
+2. **Both modules, one plugin?** The web app already switches on the answering module via [`activeModule.ts`](../src/lib/activeModule.ts) and the SysEx signature. One plugin that follows the port, as Rack ships one binary with every module in it, is the consistent answer — confirm it.
    A: Yes, one plugin for both modules is the preferred approach, following the model of Rack and leveraging the existing web app's module switching logic.
 3. **Automation write behaviour** — does turning a knob on the hardware write automation when the track is armed, or only when the user touches the plugin's own GUI? Cheapest correct answer is the latter.
    A: Only when the user interacts with the plugin's own GUI.

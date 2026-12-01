@@ -8,7 +8,7 @@
  * The plugin window — a WebView showing the Alloy Controller.
  *
  * There is no JUCE UI here and there should never be one. The panel, the knobs
- * and the layout are the Svelte app in `web-configurator/`, embedded as the
+ * and the layout are the Svelte app at the repository root, embedded as the
  * binary `dist/` that `make web` produced, so a change to a control lands in
  * the browser, the phone apps and the plugin at once.
  *

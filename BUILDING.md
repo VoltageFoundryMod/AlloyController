@@ -19,7 +19,7 @@ All commands run from the **repository root** unless stated otherwise.
 ## Web / PWA
 
 ```bash
-make web            # production build → web-configurator/dist/
+make web            # production build → dist/
 make web-dev        # dev server on localhost:5173
 make web-host       # same over HTTPS on the LAN, for phone testing
 make web-check      # svelte-check + tsc
@@ -115,7 +115,7 @@ make app-install    # the same, then adb install to a plugged-in phone
 ```
 
 The APK lands at
-`web-configurator/android/app/build/outputs/apk/debug/app-debug.apk`.
+`android/app/build/outputs/apk/debug/app-debug.apk`.
 
 Plug the phone in with **USB debugging** enabled (Settings → Developer options).
 `adb devices` should list it as `device`; `unauthorized` means the confirmation
@@ -181,9 +181,8 @@ CoreBluetooth instead, running the identical page above it.
 
 ## Deploying the web build
 
-Pushing to `main` with anything under `web-configurator/` changed publishes the
-Controller to GitHub Pages, via
-[`.github/workflows/deploy-controller.yml`](../.github/workflows/deploy-controller.yml).
+Every push to `main` publishes the Controller to GitHub Pages, via
+[`.github/workflows/deploy.yml`](.github/workflows/deploy.yml).
 It type-checks, builds, and uploads — roughly `make web-check && make web`.
 
 **One-time setup, which CI cannot do for itself:** in the repository's

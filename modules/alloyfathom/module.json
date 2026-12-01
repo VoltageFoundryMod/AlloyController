@@ -1,0 +1,8 @@
+{
+  "id": "alloyfathom",
+  "name": "Alloy Fathom",
+  "sysex": "AH",
+  "paramNs": "fathom",
+  "firmware": "AlloyFathom",
+  "vst": true
+}

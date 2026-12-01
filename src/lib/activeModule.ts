@@ -18,9 +18,10 @@
  */
 
 import { writable } from "svelte/store";
+import { REGISTRY } from "./generated/registry";
 
 export interface ModuleInfo {
-  /** Module directory name under modules/, and the key in MODULES. */
+  /** Directory name under modules/, and the key in MODULES. */
   readonly id: string;
   /** Shown in the UI header. */
   readonly name: string;
@@ -30,46 +31,34 @@ export interface ModuleInfo {
    * The namespace this module's parameters carry in the plugin's parameter
    * list — `flux.cutoff`, `coil.echotime`.
    *
-   * ⚠️ Must match VST_MODULE_KEYS in tools/gen_params.py. The two modules reuse
-   * CC numbers for different controls, so the plugin declares the union of both
-   * namespaced; these strings are hashed into VST3 ParamIDs, which makes them a
-   * released interface — changing one detaches every automation lane a user has
-   * saved against that module.
+   * ⚠️ Modules reuse CC numbers for different controls, so the plugin declares
+   * the union of all of them, namespaced. These strings are hashed into VST3
+   * ParamIDs, which makes them a released interface: changing one detaches
+   * every automation lane a user has saved against that module.
    */
   readonly paramNs: string;
+  /** Release asset prefix of its firmware image: `AlloyFlux-v1.2.0.uf2`. */
+  readonly firmware: string;
 }
 
-export const MODULES: Readonly<Record<string, ModuleInfo>> = {
-  alloyflux: {
-    id: "alloyflux",
-    name: "AlloyFlux",
-    sysexDev: [0x41, 0x46], // 'A','F'
-    paramNs: "flux",
-  },
-  alloycoil: {
-    id: "alloycoil",
-    name: "Alloy Coil",
-    sysexDev: [0x41, 0x43], // 'A','C'
-    paramNs: "coil",
-  },
-  alloyfathom: {
-    id: "alloyfathom",
-    name: "Alloy Fathom",
-    // 'A','H' — 'A','F' is AlloyFlux's. modules/alloyfathom/src/module_hooks.cpp.
-    sysexDev: [0x41, 0x48],
-    paramNs: "fathom", // VST_MODULE_KEYS in tools/gen_params.py
-  },
-  alloystrike: {
-    id: "alloystrike",
-    name: "Alloy Strike",
-    // 'A','S'. Not built from this repo: the firmware is in the AlloyStrike
-    // repo (firmware/module/src/module_hooks.cpp).
-    sysexDev: [0x41, 0x53],
-    // No VST plugin for Strike, so not in VST_MODULE_KEYS; the namespace only
-    // names controls for host gestures, which the browser discards.
-    paramNs: "strike",
-  },
-} as const;
+/**
+ * Every module, from modules/<id>/module.json. Insertion order is modules.json
+ * order, which is the order the header badge cycles through.
+ */
+export const MODULES: Readonly<Record<string, ModuleInfo>> = Object.fromEntries(
+  REGISTRY.map(({ info }) => [
+    info.id,
+    {
+      id: info.id,
+      name: info.name,
+      // "AF" → [0x41, 0x46]. Written as characters in module.json because
+      // that is how the firmware's module_hooks.cpp spells them.
+      sysexDev: [info.sysex.charCodeAt(0), info.sysex.charCodeAt(1)],
+      paramNs: info.paramNs,
+      firmware: info.firmware,
+    },
+  ]),
+);
 
 /**
  * A parameter's id in the plugin's parameter list, for the module currently
@@ -129,7 +118,7 @@ function initialModule(): ModuleInfo {
   // Never connected to anything, or storage is unavailable. Whichever module
   // is shown is a guess until the probe answers, and the header badge stays
   // muted to say so.
-  return MODULES.alloyflux;
+  return MODULES.alloyflux ?? MODULE_LIST[0];
 }
 
 // Resolved once: initialModule() touches localStorage, which should not happen

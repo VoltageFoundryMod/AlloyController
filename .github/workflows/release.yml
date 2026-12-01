@@ -1,0 +1,186 @@
+# Build and publish the desktop Alloy Controller (VST3 + Standalone) for
+# Windows, macOS and Linux.
+#
+# A v* tag (v1.0.0, v1.1.0-rc1, ...) builds every platform and publishes a
+# release with one zip each. A manual run builds the same zips as run
+# artifacts and stops there.
+#
+# Firmware is not built here: tools/mirror-firmware.mjs copies it from each
+# module's repository into releases tagged <source>-<tag> (sync.yml). Those
+# are published with --latest=false, so "latest release" always means the
+# desktop Controller.
+#
+# The plugin embeds dist/ rather than building its own GUI, so the web build
+# runs first, exactly as it does locally.
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  # Goes into every asset name. A manual run has no tag, so it gets the run
+  # number instead of a branch name that could carry a slash.
+  VERSION: ${{ github.ref_type == 'tag' && github.ref_name || format('dev-{0}', github.run_number) }}
+  # Compiled into the binaries: the tag on a release, empty (a dev build) on
+  # a manual run. See ALLOY_VERSION in the Makefile.
+  ALLOY_VERSION: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+
+jobs:
+  controller:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            name: windows
+            standalone: Alloy Controller.exe
+          - os: macos-latest
+            name: macos
+            standalone: Alloy Controller.app
+          - os: ubuntu-latest
+            name: linux
+            standalone: Alloy Controller
+
+    runs-on: ${{ matrix.os }}
+    name: Controller (${{ matrix.name }})
+
+    # ⚠️ Linux is best-effort: WebKitGTK is the flakiest of the three WebView
+    # backends, so a failure here must not block a release.
+    continue-on-error: ${{ matrix.name == 'linux' }}
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+
+      # JUCE's GUI dependencies. WebKitGTK backs the embedded browser; without
+      # it the WebBrowserComponent compiles to a stub.
+      - name: Linux dependencies
+        if: matrix.name == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libasound2-dev \
+            libfreetype-dev libx11-dev libxrandr-dev libxinerama-dev \
+            libxcursor-dev libcurl4-openssl-dev
+
+      - name: Build the web app
+        run: |
+          npm ci
+          npm run build
+
+      # JUCE is fetched by CMake (~100 MB); cache it per JUCE tag.
+      - name: Cache JUCE
+        uses: actions/cache@v6
+        with:
+          path: vst-plugin/build/_deps
+          key: juce-${{ matrix.name }}-${{ hashFiles('vst-plugin/CMakeLists.txt') }}
+
+      - name: Configure
+        run: >-
+          cmake -S vst-plugin -B vst-plugin/build -DCMAKE_BUILD_TYPE=Release
+          "-DALLOY_VERSION=${{ env.ALLOY_VERSION }}"
+
+      - name: Build
+        run: cmake --build vst-plugin/build --config Release --parallel
+
+      # Zipped on the runner that built it: upload-artifact's zip drops
+      # symlinks and the executable bit, which breaks the macOS bundles and the
+      # Linux binary. The products are named, not globbed, so an empty Debug
+      # skeleton from the Visual Studio generator can never ship.
+      - name: Package
+        shell: bash
+        env:
+          ARTEFACTS: vst-plugin/build/AlloyController_artefacts/Release
+          STANDALONE: ${{ matrix.standalone }}
+        run: |
+          pkg="AlloyController-${VERSION}-${{ matrix.name }}"
+          mkdir -p "_stage/$pkg" _dist
+          cp -R "$ARTEFACTS/VST3/Alloy Controller.vst3" "_stage/$pkg/"
+          cp -R "$ARTEFACTS/Standalone/$STANDALONE"     "_stage/$pkg/"
+          rm -f "_stage/$pkg/Alloy Controller.vst3/desktop.ini"
+          case "${{ matrix.name }}" in
+            windows) (cd _stage && 7z a -tzip "../_dist/$pkg.zip" "$pkg") ;;
+            macos)   ditto -c -k --sequesterRsrc --keepParent \
+                       "_stage/$pkg" "_dist/$pkg.zip" ;;
+            linux)   (cd _stage && zip -ry "../_dist/$pkg.zip" "$pkg") ;;
+          esac
+          ls -l _dist
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: controller-${{ matrix.name }}
+          path: _dist/*.zip
+          if-no-files-found: error
+
+  release:
+    name: GitHub release
+    if: github.ref_type == 'tag'
+    needs: [controller]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/download-artifact@v8
+        with:
+          path: _dist
+          merge-multiple: true
+
+      # Linux may be missing (see above); the others are required.
+      - name: Check assets
+        run: |
+          ls -l _dist
+          for f in AlloyController-${VERSION}-windows.zip \
+                   AlloyController-${VERSION}-macos.zip; do
+            test -f "_dist/$f" || { echo "::error::missing release asset $f"; exit 1; }
+          done
+          test -f "_dist/AlloyController-${VERSION}-linux.zip" ||
+            echo "::warning::Linux build failed; releasing without it"
+
+      # A tag with a suffix (v1.1.0-rc1) is a pre-release. The notes are the
+      # annotated tag's message (`git tag -a v1.2.0 -F notes.md`).
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INSTALL: |
+            Each zip holds the VST3 plugin (`Alloy Controller.vst3`, copy it
+            into your VST3 folder) and the standalone app. The Controller also
+            runs in the browser at https://alloy.vfmod.com.
+
+            The desktop builds are not code-signed yet, so macOS Gatekeeper
+            and Windows SmartScreen will warn on first launch.
+        run: |
+          # actions/checkout rewrites an annotated tag as a lightweight one
+          # (actions/checkout#290), losing its message. Fetch it back.
+          git fetch --force origin "refs/tags/$GITHUB_REF_NAME:refs/tags/$GITHUB_REF_NAME"
+          notes=""
+          if [ "$(git cat-file -t "$GITHUB_REF_NAME")" = tag ]; then
+            notes=$(git tag -l --format='%(contents:subject)%0a%0a%(contents:body)' "$GITHUB_REF_NAME")
+          fi
+          { [ -n "$(echo "$notes" | tr -d '[:space:]')" ] && printf '%s\n\n' "$notes"; echo "$INSTALL"; } > _notes.md
+
+          prerelease=""
+          [[ "$GITHUB_REF_NAME" == *-* ]] && prerelease="--prerelease"
+          gh release create "$GITHUB_REF_NAME" \
+            --verify-tag \
+            --title "Alloy Controller $GITHUB_REF_NAME" \
+            --notes-file _notes.md \
+            --generate-notes \
+            $prerelease \
+            _dist/*.zip

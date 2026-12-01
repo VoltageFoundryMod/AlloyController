@@ -1,0 +1,8 @@
+{
+  "id": "alloyflux",
+  "name": "AlloyFlux",
+  "sysex": "AF",
+  "paramNs": "flux",
+  "firmware": "AlloyFlux",
+  "vst": true
+}

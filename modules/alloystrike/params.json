@@ -1,0 +1,1500 @@
+{
+  "$comment": [
+    "Single source of truth for Alloy Strike's externally-controllable parameters.",
+    "",
+    "Generated consumers (run `python firmware/tools/gen_params.py firmware/module` after",
+    "editing, and commit the output so a normal build never needs Python):",
+    "  include/param_manifest.generated.h  — C++ descriptor table",
+    "  include/param_struct.generated.h    — StrikeParamGoals, one instance's worth",
+    "  include/param_globals.generated.h   — the firmware's one instance",
+    "",
+    "Phase 0 skeleton: enough rows to exercise the CC path, the patch dump and presets.",
+    "The full set (per-part engine, macros, bus, pan, ENV OUT, globals) lands with the",
+    "voices in phase 2; docs/firmware.md section 4 has the estimate.",
+    "",
+    "  controller/paramMapAlloyStrike.ts    — the web controller's table; copy it to",
+    "                                         Alloy/web-configurator/src/lib/ until the",
+    "                                         controller has its own repo",
+    "",
+    "CC map: tone 14-19, level 20-25, bus 26-31, pan 40-45, engine 46-51, tune 52-57,",
+    "decay 58-63, snap 70-75, volume 80, drive 85-90, choke 112-117, test tone 119.",
+    "Never use: 106-109 (platform clock reports), 110 (MIDI channel), 111 (knob",
+    "takeover) — platform/src/midi_core.cpp sends them in every dump. Also kept clear:",
+    "0/32 bank, 1 mod wheel, 6/38 data entry, 7 volume, 10 pan, 11 expression,",
+    "64-69 pedals, 96-101 (N)RPN, 120-127 channel mode."
+  ],
+  "struct_output": {
+    "header": "param_struct.generated.h",
+    "name": "StrikeParamGoals",
+    "type": "StrikeParams",
+    "instance": "gStrikeParams"
+  },
+  "globals_output": true,
+  "ts_output": "controller/paramMapAlloyStrike.ts",
+  "cpp_includes": [
+    "params.h"
+  ],
+  "categories": [
+    "Engines",
+    "Parts",
+    "Routing",
+    "Output",
+    "Test"
+  ],
+  "params": [
+    {
+      "cc": 46,
+      "name": "engine1",
+      "label": "Part 1 Engine",
+      "doc": "The sound model part 1 runs (default: Kick)",
+      "category": "Engines",
+      "kind": "enum",
+      "target": "gStrikeParams.engine1",
+      "default": 0,
+      "options": [
+        {
+          "label": "808 Kick",
+          "ccMin": 0,
+          "ccMax": 17,
+          "value": 0
+        },
+        {
+          "label": "808 Snare",
+          "ccMin": 18,
+          "ccMax": 36,
+          "value": 1
+        },
+        {
+          "label": "808 Hat",
+          "ccMin": 37,
+          "ccMax": 54,
+          "value": 2
+        },
+        {
+          "label": "808 Tom",
+          "ccMin": 55,
+          "ccMax": 72,
+          "value": 3
+        },
+        {
+          "label": "808 Rim",
+          "ccMin": 73,
+          "ccMax": 90,
+          "value": 4
+        },
+        {
+          "label": "808 Clap",
+          "ccMin": 91,
+          "ccMax": 109,
+          "value": 5
+        },
+        {
+          "label": "808 Cowbell",
+          "ccMin": 110,
+          "ccMax": 127,
+          "value": 6
+        }
+      ]
+    },
+    {
+      "cc": 47,
+      "name": "engine2",
+      "label": "Part 2 Engine",
+      "doc": "The sound model part 2 runs (default: Snare)",
+      "category": "Engines",
+      "kind": "enum",
+      "target": "gStrikeParams.engine2",
+      "default": 1,
+      "options": [
+        {
+          "label": "808 Kick",
+          "ccMin": 0,
+          "ccMax": 17,
+          "value": 0
+        },
+        {
+          "label": "808 Snare",
+          "ccMin": 18,
+          "ccMax": 36,
+          "value": 1
+        },
+        {
+          "label": "808 Hat",
+          "ccMin": 37,
+          "ccMax": 54,
+          "value": 2
+        },
+        {
+          "label": "808 Tom",
+          "ccMin": 55,
+          "ccMax": 72,
+          "value": 3
+        },
+        {
+          "label": "808 Rim",
+          "ccMin": 73,
+          "ccMax": 90,
+          "value": 4
+        },
+        {
+          "label": "808 Clap",
+          "ccMin": 91,
+          "ccMax": 109,
+          "value": 5
+        },
+        {
+          "label": "808 Cowbell",
+          "ccMin": 110,
+          "ccMax": 127,
+          "value": 6
+        }
+      ]
+    },
+    {
+      "cc": 48,
+      "name": "engine3",
+      "label": "Part 3 Engine",
+      "doc": "The sound model part 3 runs (default: Closed hat)",
+      "category": "Engines",
+      "kind": "enum",
+      "target": "gStrikeParams.engine3",
+      "default": 2,
+      "options": [
+        {
+          "label": "808 Kick",
+          "ccMin": 0,
+          "ccMax": 17,
+          "value": 0
+        },
+        {
+          "label": "808 Snare",
+          "ccMin": 18,
+          "ccMax": 36,
+          "value": 1
+        },
+        {
+          "label": "808 Hat",
+          "ccMin": 37,
+          "ccMax": 54,
+          "value": 2
+        },
+        {
+          "label": "808 Tom",
+          "ccMin": 55,
+          "ccMax": 72,
+          "value": 3
+        },
+        {
+          "label": "808 Rim",
+          "ccMin": 73,
+          "ccMax": 90,
+          "value": 4
+        },
+        {
+          "label": "808 Clap",
+          "ccMin": 91,
+          "ccMax": 109,
+          "value": 5
+        },
+        {
+          "label": "808 Cowbell",
+          "ccMin": 110,
+          "ccMax": 127,
+          "value": 6
+        }
+      ]
+    },
+    {
+      "cc": 49,
+      "name": "engine4",
+      "label": "Part 4 Engine",
+      "doc": "The sound model part 4 runs (default: Open hat)",
+      "category": "Engines",
+      "kind": "enum",
+      "target": "gStrikeParams.engine4",
+      "default": 2,
+      "options": [
+        {
+          "label": "808 Kick",
+          "ccMin": 0,
+          "ccMax": 17,
+          "value": 0
+        },
+        {
+          "label": "808 Snare",
+          "ccMin": 18,
+          "ccMax": 36,
+          "value": 1
+        },
+        {
+          "label": "808 Hat",
+          "ccMin": 37,
+          "ccMax": 54,
+          "value": 2
+        },
+        {
+          "label": "808 Tom",
+          "ccMin": 55,
+          "ccMax": 72,
+          "value": 3
+        },
+        {
+          "label": "808 Rim",
+          "ccMin": 73,
+          "ccMax": 90,
+          "value": 4
+        },
+        {
+          "label": "808 Clap",
+          "ccMin": 91,
+          "ccMax": 109,
+          "value": 5
+        },
+        {
+          "label": "808 Cowbell",
+          "ccMin": 110,
+          "ccMax": 127,
+          "value": 6
+        }
+      ]
+    },
+    {
+      "cc": 50,
+      "name": "engine5",
+      "label": "Part 5 Engine",
+      "doc": "The sound model part 5 runs (default: Tom)",
+      "category": "Engines",
+      "kind": "enum",
+      "target": "gStrikeParams.engine5",
+      "default": 3,
+      "options": [
+        {
+          "label": "808 Kick",
+          "ccMin": 0,
+          "ccMax": 17,
+          "value": 0
+        },
+        {
+          "label": "808 Snare",
+          "ccMin": 18,
+          "ccMax": 36,
+          "value": 1
+        },
+        {
+          "label": "808 Hat",
+          "ccMin": 37,
+          "ccMax": 54,
+          "value": 2
+        },
+        {
+          "label": "808 Tom",
+          "ccMin": 55,
+          "ccMax": 72,
+          "value": 3
+        },
+        {
+          "label": "808 Rim",
+          "ccMin": 73,
+          "ccMax": 90,
+          "value": 4
+        },
+        {
+          "label": "808 Clap",
+          "ccMin": 91,
+          "ccMax": 109,
+          "value": 5
+        },
+        {
+          "label": "808 Cowbell",
+          "ccMin": 110,
+          "ccMax": 127,
+          "value": 6
+        }
+      ]
+    },
+    {
+      "cc": 51,
+      "name": "engine6",
+      "label": "Part 6 Engine",
+      "doc": "The sound model part 6 runs (default: Rim)",
+      "category": "Engines",
+      "kind": "enum",
+      "target": "gStrikeParams.engine6",
+      "default": 4,
+      "options": [
+        {
+          "label": "808 Kick",
+          "ccMin": 0,
+          "ccMax": 17,
+          "value": 0
+        },
+        {
+          "label": "808 Snare",
+          "ccMin": 18,
+          "ccMax": 36,
+          "value": 1
+        },
+        {
+          "label": "808 Hat",
+          "ccMin": 37,
+          "ccMax": 54,
+          "value": 2
+        },
+        {
+          "label": "808 Tom",
+          "ccMin": 55,
+          "ccMax": 72,
+          "value": 3
+        },
+        {
+          "label": "808 Rim",
+          "ccMin": 73,
+          "ccMax": 90,
+          "value": 4
+        },
+        {
+          "label": "808 Clap",
+          "ccMin": 91,
+          "ccMax": 109,
+          "value": 5
+        },
+        {
+          "label": "808 Cowbell",
+          "ccMin": 110,
+          "ccMax": 127,
+          "value": 6
+        }
+      ]
+    },
+    {
+      "cc": 52,
+      "name": "tune1",
+      "label": "Part 1 Tune",
+      "doc": "Pitch",
+      "category": "Engines",
+      "kind": "float",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.4,
+      "scale": "linear",
+      "unit": "",
+      "target": "gStrikeParams.tune1"
+    },
+    {
+      "cc": 53,
+      "name": "tune2",
+      "label": "Part 2 Tune",
+      "doc": "Pitch",
+      "category": "Engines",
+      "kind": "float",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.5,
+      "scale": "linear",
+      "unit": "",
+      "target": "gStrikeParams.tune2"
+    },
+    {
+      "cc": 54,
+      "name": "tune3",
+      "label": "Part 3 Tune",
+      "doc": "Pitch",
+      "category": "Engines",
+      "kind": "float",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.5,
+      "scale": "linear",
+      "unit": "",
+      "target": "gStrikeParams.tune3"
+    },
+    {
+      "cc": 55,
+      "name": "tune4",
+      "label": "Part 4 Tune",
+      "doc": "Pitch",
+      "category": "Engines",
+      "kind": "float",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.5,
+      "scale": "linear",
+      "unit": "",
+      "target": "gStrikeParams.tune4"
+    },
+    {
+      "cc": 56,
+      "name": "tune5",
+      "label": "Part 5 Tune",
+      "doc": "Pitch",
+      "category": "Engines",
+      "kind": "float",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.4,
+      "scale": "linear",
+      "unit": "",
+      "target": "gStrikeParams.tune5"
+    },
+    {
+      "cc": 57,
+      "name": "tune6",
+      "label": "Part 6 Tune",
+      "doc": "Pitch",
+      "category": "Engines",
+      "kind": "float",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.5,
+      "scale": "linear",
+      "unit": "",
+      "target": "gStrikeParams.tune6"
+    },
+    {
+      "cc": 58,
+      "name": "decay1",
+      "label": "Part 1 Decay",
+      "doc": "Length of the hit",
+      "category": "Engines",
+      "kind": "float",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.5,
+      "scale": "linear",
+      "unit": "",
+      "target": "gStrikeParams.decay1"
+    },
+    {
+      "cc": 59,
+      "name": "decay2",
+      "label": "Part 2 Decay",
+      "doc": "Length of the hit",
+      "category": "Engines",
+      "kind": "float",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.4,
+      "scale": "linear",
+      "unit": "",
+      "target": "gStrikeParams.decay2"
+    },
+    {
+      "cc": 60,
+      "name": "decay3",
+      "label": "Part 3 Decay",
+      "doc": "Length of the hit",
+      "category": "Engines",
+      "kind": "float",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.1,
+      "scale": "linear",
+      "unit": "",
+      "target": "gStrikeParams.decay3"
+    },
+    {
+      "cc": 61,
+      "name": "decay4",
+      "label": "Part 4 Decay",
+      "doc": "Length of the hit",
+      "category": "Engines",
+      "kind": "float",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.6,
+      "scale": "linear",
+      "unit": "",
+      "target": "gStrikeParams.decay4"
+    },
+    {
+      "cc": 62,
+      "name": "decay5",
+      "label": "Part 5 Decay",
+      "doc": "Length of the hit",
+      "category": "Engines",
+      "kind": "float",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.45,
+      "scale": "linear",
+      "unit": "",
+      "target": "gStrikeParams.decay5"
+    },
+    {
+      "cc": 63,
+      "name": "decay6",
+      "label": "Part 6 Decay",
+      "doc": "Length of the hit",
+      "category": "Engines",
+      "kind": "float",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.3,
+      "scale": "linear",
+      "unit": "",
+      "target": "gStrikeParams.decay6"
+    },
+    {
+      "cc": 14,
+      "name": "tone1",
+      "label": "Part 1 Tone",
+      "doc": "Engine-specific colour: sweep, brightness or partial mix",
+      "category": "Engines",
+      "kind": "float",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.5,
+      "scale": "linear",
+      "unit": "",
+      "target": "gStrikeParams.tone1"
+    },
+    {
+      "cc": 15,
+      "name": "tone2",
+      "label": "Part 2 Tone",
+      "doc": "Engine-specific colour: sweep, brightness or partial mix",
+      "category": "Engines",
+      "kind": "float",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.5,
+      "scale": "linear",
+      "unit": "",
+      "target": "gStrikeParams.tone2"
+    },
+    {
+      "cc": 16,
+      "name": "tone3",
+      "label": "Part 3 Tone",
+      "doc": "Engine-specific colour: sweep, brightness or partial mix",
+      "category": "Engines",
+      "kind": "float",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.6,
+      "scale": "linear",
+      "unit": "",
+      "target": "gStrikeParams.tone3"
+    },
+    {
+      "cc": 17,
+      "name": "tone4",
+      "label": "Part 4 Tone",
+      "doc": "Engine-specific colour: sweep, brightness or partial mix",
+      "category": "Engines",
+      "kind": "float",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.6,
+      "scale": "linear",
+      "unit": "",
+      "target": "gStrikeParams.tone4"
+    },
+    {
+      "cc": 18,
+      "name": "tone5",
+      "label": "Part 5 Tone",
+      "doc": "Engine-specific colour: sweep, brightness or partial mix",
+      "category": "Engines",
+      "kind": "float",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.4,
+      "scale": "linear",
+      "unit": "",
+      "target": "gStrikeParams.tone5"
+    },
+    {
+      "cc": 19,
+      "name": "tone6",
+      "label": "Part 6 Tone",
+      "doc": "Engine-specific colour: sweep, brightness or partial mix",
+      "category": "Engines",
+      "kind": "float",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.5,
+      "scale": "linear",
+      "unit": "",
+      "target": "gStrikeParams.tone6"
+    },
+    {
+      "cc": 70,
+      "name": "snap1",
+      "label": "Part 1 Snap",
+      "doc": "Engine-specific attack: click, snappy noise or noise blend",
+      "category": "Engines",
+      "kind": "float",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.5,
+      "scale": "linear",
+      "unit": "",
+      "target": "gStrikeParams.snap1"
+    },
+    {
+      "cc": 71,
+      "name": "snap2",
+      "label": "Part 2 Snap",
+      "doc": "Engine-specific attack: click, snappy noise or noise blend",
+      "category": "Engines",
+      "kind": "float",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.5,
+      "scale": "linear",
+      "unit": "",
+      "target": "gStrikeParams.snap2"
+    },
+    {
+      "cc": 72,
+      "name": "snap3",
+      "label": "Part 3 Snap",
+      "doc": "Engine-specific attack: click, snappy noise or noise blend",
+      "category": "Engines",
+      "kind": "float",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.3,
+      "scale": "linear",
+      "unit": "",
+      "target": "gStrikeParams.snap3"
+    },
+    {
+      "cc": 73,
+      "name": "snap4",
+      "label": "Part 4 Snap",
+      "doc": "Engine-specific attack: click, snappy noise or noise blend",
+      "category": "Engines",
+      "kind": "float",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.3,
+      "scale": "linear",
+      "unit": "",
+      "target": "gStrikeParams.snap4"
+    },
+    {
+      "cc": 74,
+      "name": "snap5",
+      "label": "Part 5 Snap",
+      "doc": "Engine-specific attack: click, snappy noise or noise blend",
+      "category": "Engines",
+      "kind": "float",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.3,
+      "scale": "linear",
+      "unit": "",
+      "target": "gStrikeParams.snap5"
+    },
+    {
+      "cc": 75,
+      "name": "snap6",
+      "label": "Part 6 Snap",
+      "doc": "Engine-specific attack: click, snappy noise or noise blend",
+      "category": "Engines",
+      "kind": "float",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.4,
+      "scale": "linear",
+      "unit": "",
+      "target": "gStrikeParams.snap6"
+    },
+    {
+      "cc": 85,
+      "name": "drive1",
+      "label": "Part 1 Drive",
+      "doc": "Saturation, 0 = clean",
+      "category": "Engines",
+      "kind": "float",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.0,
+      "scale": "linear",
+      "unit": "",
+      "target": "gStrikeParams.drive1"
+    },
+    {
+      "cc": 86,
+      "name": "drive2",
+      "label": "Part 2 Drive",
+      "doc": "Saturation, 0 = clean",
+      "category": "Engines",
+      "kind": "float",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.0,
+      "scale": "linear",
+      "unit": "",
+      "target": "gStrikeParams.drive2"
+    },
+    {
+      "cc": 87,
+      "name": "drive3",
+      "label": "Part 3 Drive",
+      "doc": "Saturation, 0 = clean",
+      "category": "Engines",
+      "kind": "float",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.0,
+      "scale": "linear",
+      "unit": "",
+      "target": "gStrikeParams.drive3"
+    },
+    {
+      "cc": 88,
+      "name": "drive4",
+      "label": "Part 4 Drive",
+      "doc": "Saturation, 0 = clean",
+      "category": "Engines",
+      "kind": "float",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.0,
+      "scale": "linear",
+      "unit": "",
+      "target": "gStrikeParams.drive4"
+    },
+    {
+      "cc": 89,
+      "name": "drive5",
+      "label": "Part 5 Drive",
+      "doc": "Saturation, 0 = clean",
+      "category": "Engines",
+      "kind": "float",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.0,
+      "scale": "linear",
+      "unit": "",
+      "target": "gStrikeParams.drive5"
+    },
+    {
+      "cc": 90,
+      "name": "drive6",
+      "label": "Part 6 Drive",
+      "doc": "Saturation, 0 = clean",
+      "category": "Engines",
+      "kind": "float",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.0,
+      "scale": "linear",
+      "unit": "",
+      "target": "gStrikeParams.drive6"
+    },
+    {
+      "cc": 20,
+      "name": "level1",
+      "label": "Part 1 Level",
+      "doc": "Output level of part 1",
+      "category": "Parts",
+      "kind": "float",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.8,
+      "scale": "linear",
+      "unit": "",
+      "target": "gStrikeParams.level1"
+    },
+    {
+      "cc": 21,
+      "name": "level2",
+      "label": "Part 2 Level",
+      "doc": "Output level of part 2",
+      "category": "Parts",
+      "kind": "float",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.8,
+      "scale": "linear",
+      "unit": "",
+      "target": "gStrikeParams.level2"
+    },
+    {
+      "cc": 22,
+      "name": "level3",
+      "label": "Part 3 Level",
+      "doc": "Output level of part 3",
+      "category": "Parts",
+      "kind": "float",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.8,
+      "scale": "linear",
+      "unit": "",
+      "target": "gStrikeParams.level3"
+    },
+    {
+      "cc": 23,
+      "name": "level4",
+      "label": "Part 4 Level",
+      "doc": "Output level of part 4",
+      "category": "Parts",
+      "kind": "float",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.8,
+      "scale": "linear",
+      "unit": "",
+      "target": "gStrikeParams.level4"
+    },
+    {
+      "cc": 24,
+      "name": "level5",
+      "label": "Part 5 Level",
+      "doc": "Output level of part 5",
+      "category": "Parts",
+      "kind": "float",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.8,
+      "scale": "linear",
+      "unit": "",
+      "target": "gStrikeParams.level5"
+    },
+    {
+      "cc": 25,
+      "name": "level6",
+      "label": "Part 6 Level",
+      "doc": "Output level of part 6",
+      "category": "Parts",
+      "kind": "float",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.8,
+      "scale": "linear",
+      "unit": "",
+      "target": "gStrikeParams.level6"
+    },
+    {
+      "cc": 26,
+      "name": "bus1",
+      "label": "Part 1 Bus",
+      "doc": "Where part 1 goes: one output, or a stereo pair panned by Pan",
+      "category": "Routing",
+      "kind": "enum",
+      "target": "gStrikeParams.bus1",
+      "default": 4,
+      "options": [
+        {
+          "label": "Out 1",
+          "ccMin": 0,
+          "ccMax": 20,
+          "value": 0
+        },
+        {
+          "label": "Out 2",
+          "ccMin": 21,
+          "ccMax": 42,
+          "value": 1
+        },
+        {
+          "label": "Out 3",
+          "ccMin": 43,
+          "ccMax": 63,
+          "value": 2
+        },
+        {
+          "label": "Out 4",
+          "ccMin": 64,
+          "ccMax": 84,
+          "value": 3
+        },
+        {
+          "label": "Out 1+2",
+          "ccMin": 85,
+          "ccMax": 106,
+          "value": 4
+        },
+        {
+          "label": "Out 3+4",
+          "ccMin": 107,
+          "ccMax": 127,
+          "value": 5
+        }
+      ]
+    },
+    {
+      "cc": 27,
+      "name": "bus2",
+      "label": "Part 2 Bus",
+      "doc": "Where part 2 goes: one output, or a stereo pair panned by Pan",
+      "category": "Routing",
+      "kind": "enum",
+      "target": "gStrikeParams.bus2",
+      "default": 4,
+      "options": [
+        {
+          "label": "Out 1",
+          "ccMin": 0,
+          "ccMax": 20,
+          "value": 0
+        },
+        {
+          "label": "Out 2",
+          "ccMin": 21,
+          "ccMax": 42,
+          "value": 1
+        },
+        {
+          "label": "Out 3",
+          "ccMin": 43,
+          "ccMax": 63,
+          "value": 2
+        },
+        {
+          "label": "Out 4",
+          "ccMin": 64,
+          "ccMax": 84,
+          "value": 3
+        },
+        {
+          "label": "Out 1+2",
+          "ccMin": 85,
+          "ccMax": 106,
+          "value": 4
+        },
+        {
+          "label": "Out 3+4",
+          "ccMin": 107,
+          "ccMax": 127,
+          "value": 5
+        }
+      ]
+    },
+    {
+      "cc": 28,
+      "name": "bus3",
+      "label": "Part 3 Bus",
+      "doc": "Where part 3 goes: one output, or a stereo pair panned by Pan",
+      "category": "Routing",
+      "kind": "enum",
+      "target": "gStrikeParams.bus3",
+      "default": 4,
+      "options": [
+        {
+          "label": "Out 1",
+          "ccMin": 0,
+          "ccMax": 20,
+          "value": 0
+        },
+        {
+          "label": "Out 2",
+          "ccMin": 21,
+          "ccMax": 42,
+          "value": 1
+        },
+        {
+          "label": "Out 3",
+          "ccMin": 43,
+          "ccMax": 63,
+          "value": 2
+        },
+        {
+          "label": "Out 4",
+          "ccMin": 64,
+          "ccMax": 84,
+          "value": 3
+        },
+        {
+          "label": "Out 1+2",
+          "ccMin": 85,
+          "ccMax": 106,
+          "value": 4
+        },
+        {
+          "label": "Out 3+4",
+          "ccMin": 107,
+          "ccMax": 127,
+          "value": 5
+        }
+      ]
+    },
+    {
+      "cc": 29,
+      "name": "bus4",
+      "label": "Part 4 Bus",
+      "doc": "Where part 4 goes: one output, or a stereo pair panned by Pan",
+      "category": "Routing",
+      "kind": "enum",
+      "target": "gStrikeParams.bus4",
+      "default": 4,
+      "options": [
+        {
+          "label": "Out 1",
+          "ccMin": 0,
+          "ccMax": 20,
+          "value": 0
+        },
+        {
+          "label": "Out 2",
+          "ccMin": 21,
+          "ccMax": 42,
+          "value": 1
+        },
+        {
+          "label": "Out 3",
+          "ccMin": 43,
+          "ccMax": 63,
+          "value": 2
+        },
+        {
+          "label": "Out 4",
+          "ccMin": 64,
+          "ccMax": 84,
+          "value": 3
+        },
+        {
+          "label": "Out 1+2",
+          "ccMin": 85,
+          "ccMax": 106,
+          "value": 4
+        },
+        {
+          "label": "Out 3+4",
+          "ccMin": 107,
+          "ccMax": 127,
+          "value": 5
+        }
+      ]
+    },
+    {
+      "cc": 30,
+      "name": "bus5",
+      "label": "Part 5 Bus",
+      "doc": "Where part 5 goes: one output, or a stereo pair panned by Pan",
+      "category": "Routing",
+      "kind": "enum",
+      "target": "gStrikeParams.bus5",
+      "default": 4,
+      "options": [
+        {
+          "label": "Out 1",
+          "ccMin": 0,
+          "ccMax": 20,
+          "value": 0
+        },
+        {
+          "label": "Out 2",
+          "ccMin": 21,
+          "ccMax": 42,
+          "value": 1
+        },
+        {
+          "label": "Out 3",
+          "ccMin": 43,
+          "ccMax": 63,
+          "value": 2
+        },
+        {
+          "label": "Out 4",
+          "ccMin": 64,
+          "ccMax": 84,
+          "value": 3
+        },
+        {
+          "label": "Out 1+2",
+          "ccMin": 85,
+          "ccMax": 106,
+          "value": 4
+        },
+        {
+          "label": "Out 3+4",
+          "ccMin": 107,
+          "ccMax": 127,
+          "value": 5
+        }
+      ]
+    },
+    {
+      "cc": 31,
+      "name": "bus6",
+      "label": "Part 6 Bus",
+      "doc": "Where part 6 goes: one output, or a stereo pair panned by Pan",
+      "category": "Routing",
+      "kind": "enum",
+      "target": "gStrikeParams.bus6",
+      "default": 4,
+      "options": [
+        {
+          "label": "Out 1",
+          "ccMin": 0,
+          "ccMax": 20,
+          "value": 0
+        },
+        {
+          "label": "Out 2",
+          "ccMin": 21,
+          "ccMax": 42,
+          "value": 1
+        },
+        {
+          "label": "Out 3",
+          "ccMin": 43,
+          "ccMax": 63,
+          "value": 2
+        },
+        {
+          "label": "Out 4",
+          "ccMin": 64,
+          "ccMax": 84,
+          "value": 3
+        },
+        {
+          "label": "Out 1+2",
+          "ccMin": 85,
+          "ccMax": 106,
+          "value": 4
+        },
+        {
+          "label": "Out 3+4",
+          "ccMin": 107,
+          "ccMax": 127,
+          "value": 5
+        }
+      ]
+    },
+    {
+      "cc": 40,
+      "name": "pan1",
+      "label": "Part 1 Pan",
+      "doc": "Part 1's position on a stereo bus (Out 1+2 or 3+4); ignored on a single output",
+      "category": "Routing",
+      "kind": "float",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.5,
+      "scale": "linear",
+      "unit": "",
+      "target": "gStrikeParams.pan1"
+    },
+    {
+      "cc": 41,
+      "name": "pan2",
+      "label": "Part 2 Pan",
+      "doc": "Part 2's position on a stereo bus (Out 1+2 or 3+4); ignored on a single output",
+      "category": "Routing",
+      "kind": "float",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.45,
+      "scale": "linear",
+      "unit": "",
+      "target": "gStrikeParams.pan2"
+    },
+    {
+      "cc": 42,
+      "name": "pan3",
+      "label": "Part 3 Pan",
+      "doc": "Part 3's position on a stereo bus (Out 1+2 or 3+4); ignored on a single output",
+      "category": "Routing",
+      "kind": "float",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.6,
+      "scale": "linear",
+      "unit": "",
+      "target": "gStrikeParams.pan3"
+    },
+    {
+      "cc": 43,
+      "name": "pan4",
+      "label": "Part 4 Pan",
+      "doc": "Part 4's position on a stereo bus (Out 1+2 or 3+4); ignored on a single output",
+      "category": "Routing",
+      "kind": "float",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.4,
+      "scale": "linear",
+      "unit": "",
+      "target": "gStrikeParams.pan4"
+    },
+    {
+      "cc": 44,
+      "name": "pan5",
+      "label": "Part 5 Pan",
+      "doc": "Part 5's position on a stereo bus (Out 1+2 or 3+4); ignored on a single output",
+      "category": "Routing",
+      "kind": "float",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.3,
+      "scale": "linear",
+      "unit": "",
+      "target": "gStrikeParams.pan5"
+    },
+    {
+      "cc": 45,
+      "name": "pan6",
+      "label": "Part 6 Pan",
+      "doc": "Part 6's position on a stereo bus (Out 1+2 or 3+4); ignored on a single output",
+      "category": "Routing",
+      "kind": "float",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.7,
+      "scale": "linear",
+      "unit": "",
+      "target": "gStrikeParams.pan6"
+    },
+    {
+      "cc": 112,
+      "name": "choke1",
+      "label": "Part 1 Choke",
+      "doc": "Choke group of part 1: a hit on any part in the group cuts the others in it",
+      "category": "Parts",
+      "kind": "enum",
+      "target": "gStrikeParams.choke1",
+      "default": 0,
+      "options": [
+        {
+          "label": "Off",
+          "ccMin": 0,
+          "ccMax": 31,
+          "value": 0
+        },
+        {
+          "label": "A",
+          "ccMin": 32,
+          "ccMax": 63,
+          "value": 1
+        },
+        {
+          "label": "B",
+          "ccMin": 64,
+          "ccMax": 95,
+          "value": 2
+        },
+        {
+          "label": "C",
+          "ccMin": 96,
+          "ccMax": 127,
+          "value": 3
+        }
+      ]
+    },
+    {
+      "cc": 113,
+      "name": "choke2",
+      "label": "Part 2 Choke",
+      "doc": "Choke group of part 2: a hit on any part in the group cuts the others in it",
+      "category": "Parts",
+      "kind": "enum",
+      "target": "gStrikeParams.choke2",
+      "default": 0,
+      "options": [
+        {
+          "label": "Off",
+          "ccMin": 0,
+          "ccMax": 31,
+          "value": 0
+        },
+        {
+          "label": "A",
+          "ccMin": 32,
+          "ccMax": 63,
+          "value": 1
+        },
+        {
+          "label": "B",
+          "ccMin": 64,
+          "ccMax": 95,
+          "value": 2
+        },
+        {
+          "label": "C",
+          "ccMin": 96,
+          "ccMax": 127,
+          "value": 3
+        }
+      ]
+    },
+    {
+      "cc": 114,
+      "name": "choke3",
+      "label": "Part 3 Choke",
+      "doc": "Choke group of part 3: a hit on any part in the group cuts the others in it",
+      "category": "Parts",
+      "kind": "enum",
+      "target": "gStrikeParams.choke3",
+      "default": 1,
+      "options": [
+        {
+          "label": "Off",
+          "ccMin": 0,
+          "ccMax": 31,
+          "value": 0
+        },
+        {
+          "label": "A",
+          "ccMin": 32,
+          "ccMax": 63,
+          "value": 1
+        },
+        {
+          "label": "B",
+          "ccMin": 64,
+          "ccMax": 95,
+          "value": 2
+        },
+        {
+          "label": "C",
+          "ccMin": 96,
+          "ccMax": 127,
+          "value": 3
+        }
+      ]
+    },
+    {
+      "cc": 115,
+      "name": "choke4",
+      "label": "Part 4 Choke",
+      "doc": "Choke group of part 4: a hit on any part in the group cuts the others in it",
+      "category": "Parts",
+      "kind": "enum",
+      "target": "gStrikeParams.choke4",
+      "default": 1,
+      "options": [
+        {
+          "label": "Off",
+          "ccMin": 0,
+          "ccMax": 31,
+          "value": 0
+        },
+        {
+          "label": "A",
+          "ccMin": 32,
+          "ccMax": 63,
+          "value": 1
+        },
+        {
+          "label": "B",
+          "ccMin": 64,
+          "ccMax": 95,
+          "value": 2
+        },
+        {
+          "label": "C",
+          "ccMin": 96,
+          "ccMax": 127,
+          "value": 3
+        }
+      ]
+    },
+    {
+      "cc": 116,
+      "name": "choke5",
+      "label": "Part 5 Choke",
+      "doc": "Choke group of part 5: a hit on any part in the group cuts the others in it",
+      "category": "Parts",
+      "kind": "enum",
+      "target": "gStrikeParams.choke5",
+      "default": 0,
+      "options": [
+        {
+          "label": "Off",
+          "ccMin": 0,
+          "ccMax": 31,
+          "value": 0
+        },
+        {
+          "label": "A",
+          "ccMin": 32,
+          "ccMax": 63,
+          "value": 1
+        },
+        {
+          "label": "B",
+          "ccMin": 64,
+          "ccMax": 95,
+          "value": 2
+        },
+        {
+          "label": "C",
+          "ccMin": 96,
+          "ccMax": 127,
+          "value": 3
+        }
+      ]
+    },
+    {
+      "cc": 117,
+      "name": "choke6",
+      "label": "Part 6 Choke",
+      "doc": "Choke group of part 6: a hit on any part in the group cuts the others in it",
+      "category": "Parts",
+      "kind": "enum",
+      "target": "gStrikeParams.choke6",
+      "default": 0,
+      "options": [
+        {
+          "label": "Off",
+          "ccMin": 0,
+          "ccMax": 31,
+          "value": 0
+        },
+        {
+          "label": "A",
+          "ccMin": 32,
+          "ccMax": 63,
+          "value": 1
+        },
+        {
+          "label": "B",
+          "ccMin": 64,
+          "ccMax": 95,
+          "value": 2
+        },
+        {
+          "label": "C",
+          "ccMin": 96,
+          "ccMax": 127,
+          "value": 3
+        }
+      ]
+    },
+    {
+      "cc": 80,
+      "name": "volume",
+      "label": "Master Volume",
+      "doc": "Level of all four outputs",
+      "category": "Output",
+      "kind": "float",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.7,
+      "scale": "linear",
+      "unit": "",
+      "target": "gStrikeParams.volume"
+    },
+    {
+      "cc": 119,
+      "name": "testtone",
+      "label": "Test Tone",
+      "doc": "A sine on every output, to check the audio path",
+      "category": "Test",
+      "kind": "enum",
+      "target": "gStrikeParams.testTone",
+      "default": 0,
+      "options": [
+        {
+          "label": "Off",
+          "ccMin": 0,
+          "ccMax": 63,
+          "value": 0
+        },
+        {
+          "label": "On",
+          "ccMin": 64,
+          "ccMax": 127,
+          "value": 1
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,98 @@
+# Pull every module's contract and firmware from its own repository.
+#
+#   contracts  params.json and MANUAL.md into modules/<id>/, as a pull request
+#   firmware   new release .uf2 images into this repository's releases
+#
+# The module repositories need no workflow, token or Makefile target of their
+# own for this. Daily, on demand, or right after a module release if that
+# repository's release job sends a `module-release` repository_dispatch here.
+#
+# ⚠️ Needs one secret, MODULES_TOKEN: a fine-grained token with read-only
+#    Contents access to the repositories modules.json lists. It is used only
+#    by this workflow, which never runs on pull requests, so a fork's PR never
+#    sees it.
+#
+# One-time setting for the pull requests:
+#   Settings → Actions → General → "Allow GitHub Actions to create and approve
+#   pull requests".
+name: Sync modules
+
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+  repository_dispatch:
+    types: [module-release]
+
+concurrency:
+  group: sync
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+
+      - run: npm ci
+
+      - name: Sync
+        env:
+          MODULES_TOKEN: ${{ secrets.MODULES_TOKEN }}
+        run: node tools/sync-modules.mjs --remote --summary "$RUNNER_TEMP/sync.md"
+
+      # The tables regenerate from the new contracts here, so a breaking
+      # change fails this job rather than landing as a pull request that
+      # cannot build. (A pull request opened with the workflow token does not
+      # start check.yml, which is why the checks are repeated here.)
+      - name: Regenerate and check
+        run: |
+          npm run check
+          npm run build
+
+      - name: Open pull request
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: sync/modules
+          delete-branch: true
+          commit-message: "modules: sync contracts from module repositories"
+          title: "modules: sync contracts from module repositories"
+          add-paths: |
+            modules/*/params.json
+            modules/*/MANUAL.md
+            vst-plugin/src/Parameters.generated.h
+          body-path: ${{ runner.temp }}/sync.md
+
+  firmware:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # create releases
+      actions: write # start deploy.yml
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Mirror
+        id: mirror
+        env:
+          MODULES_TOKEN: ${{ secrets.MODULES_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+        run: node tools/mirror-firmware.mjs
+
+      # A release made with the workflow token does not start other workflows,
+      # but workflow_dispatch is the one event that token may send.
+      - name: Redeploy so the updater lists it
+        if: steps.mirror.outputs.created != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy.yml --ref main

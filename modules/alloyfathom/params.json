@@ -1,0 +1,1218 @@
+{
+  "$comment": [
+    "Single source of truth for Alloy Fathom's externally-controllable parameters.",
+    "",
+    "Generated consumers (run `make params` after editing,",
+    "and commit the output so a normal build never needs Python):",
+    "  include/param_manifest.generated.h  — C++ descriptor table",
+    "  include/param_struct.generated.h    — FathomParamGoals, one instance's worth",
+    "  include/param_globals.generated.h   — the firmware's one instance",
+    "",
+    "  ../../web-configurator/src/lib/paramMapAlloyFathom.ts",
+    "",
+    "  MANUAL.md — the CC map, between its markers",
+    "",
+    "X and INDEX default to 0 — octaves on the Choir bank, the smoothest place",
+    "to start — and every other knob to noon. A centred attenuverter is off, so",
+    "the normalled LFOs stay out until asked for.",
+    "",
+    "CC numbers follow Alloy Coil where the meaning matches: 16 pitch, 7 volume.",
+    "",
+    "Not \"Modulation\" for the CV-amount knobs: the Controller treats that",
+    "category as the mod matrix's and keeps it off the panel (panelLayout.ts,",
+    "OVERLAY_CATEGORIES), so a knob the layout forgot would vanish instead of",
+    "landing in the catch-all."
+  ],
+  "ts_output": "../../web-configurator/src/lib/paramMapAlloyFathom.ts",
+  "md_output": "MANUAL.md",
+  "struct_output": {
+    "header": "param_struct.generated.h",
+    "name": "FathomParamGoals",
+    "type": "FathomParams",
+    "instance": "gFathomParams"
+  },
+  "globals_output": true,
+  "cpp_includes": ["params.h"],
+  "categories": ["Pitch", "Voices", "CV & LFO", "Output", "Expander", "Modulation"],
+  "params": [
+    {
+      "cc": 16,
+      "name": "pitch",
+      "label": "Pitch",
+      "doc": "Base pitch of the whole choir, in semitones from C3 (0 st, at noon)",
+      "category": "Pitch",
+      "kind": "float",
+      "min": 24.0,
+      "max": 72.0,
+      "default": 48.0,
+      "scale": "linear",
+      "unit": "note",
+      "display": {"min": -24, "max": 24, "unit": "st"},
+      "target": "gFathomParams.pitch",
+      "$comment_display": [
+        "Stored as a MIDI note (48 = C3), shown as a tuning offset: 0 st at C3,",
+        "the default and noon, ±24 st either side — as AlloyFlux's ROOT reads.",
+        "A bare note number in semitones (\"48 st\") named nothing; this does.",
+        "One CC step is 0.38 st, so CC 64 honestly reads +0.2 st."
+      ]
+    },
+    {
+      "cc": 25,
+      "name": "fine",
+      "label": "Fine Tune",
+      "doc": "Fine tune, ±50 cents (SHIFT + PITCH)",
+      "category": "Pitch",
+      "kind": "float",
+      "min": -50.0,
+      "max": 50.0,
+      "default": 0.0,
+      "scale": "linear",
+      "unit": "ct",
+      "target": "gFathomParams.fine"
+    },
+    {
+      "cc": 17,
+      "name": "x",
+      "label": "X (Chord)",
+      "doc": "The chord the voices sing — a continuous selector, octaves at the left end",
+      "category": "Voices",
+      "kind": "float",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.0,
+      "scale": "linear",
+      "unit": "",
+      "target": "gFathomParams.x"
+    },
+    {
+      "cc": 18,
+      "name": "y",
+      "label": "Y (Octave)",
+      "doc": "Each voice's octave register — the inversion of the chord X picks",
+      "category": "Voices",
+      "kind": "float",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.5,
+      "scale": "linear",
+      "unit": "",
+      "target": "gFathomParams.y"
+    },
+    {
+      "cc": 19,
+      "name": "z",
+      "label": "Z (Timbre)",
+      "doc": "Waveform morph within the wavetable INDEX selects",
+      "category": "Voices",
+      "kind": "float",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.5,
+      "scale": "linear",
+      "unit": "",
+      "target": "gFathomParams.z"
+    },
+    {
+      "cc": 20,
+      "name": "index",
+      "label": "Index",
+      "doc": "Wavetable for every voice, and the waveshape of LFO1 and LFO2",
+      "category": "Voices",
+      "kind": "float",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.0,
+      "scale": "linear",
+      "unit": "",
+      "target": "gFathomParams.index"
+    },
+    {
+      "cc": 21,
+      "name": "animate",
+      "label": "Animate",
+      "doc": "Detunes the choir, widens the stereo field and speeds up every LFO",
+      "category": "Voices",
+      "kind": "float",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.5,
+      "scale": "linear",
+      "unit": "",
+      "target": "gFathomParams.animate"
+    },
+    {
+      "cc": 22,
+      "name": "xatt",
+      "label": "X CV Amount",
+      "doc": "Attenuverter on the X CV input",
+      "category": "CV & LFO",
+      "kind": "float",
+      "min": -1.0,
+      "max": 1.0,
+      "default": 0.0,
+      "scale": "linear",
+      "unit": "",
+      "target": "gFathomParams.xAtt"
+    },
+    {
+      "cc": 23,
+      "name": "yatt",
+      "label": "Y CV Amount",
+      "doc": "Attenuverter on the Y CV input (LFO1 when unpatched)",
+      "category": "CV & LFO",
+      "kind": "float",
+      "min": -1.0,
+      "max": 1.0,
+      "default": 0.0,
+      "scale": "linear",
+      "unit": "",
+      "target": "gFathomParams.yAtt"
+    },
+    {
+      "cc": 24,
+      "name": "zatt",
+      "label": "Z CV Amount",
+      "doc": "Attenuverter on the Z CV input (LFO2 when unpatched)",
+      "category": "CV & LFO",
+      "kind": "float",
+      "min": -1.0,
+      "max": 1.0,
+      "default": 0.0,
+      "scale": "linear",
+      "unit": "",
+      "target": "gFathomParams.zAtt"
+    },
+    {
+      "cc": 26,
+      "name": "lforate",
+      "label": "LFO Rate",
+      "doc": "Speed of every LFO, as a multiplier (SHIFT + ANIMATE)",
+      "category": "CV & LFO",
+      "kind": "float",
+      "min": 0.125,
+      "max": 8.0,
+      "default": 1.0,
+      "scale": "log",
+      "unit": "x",
+      "target": "gFathomParams.lfoRate",
+      "random": [0.25, 4.0]
+    },
+    {
+      "cc": 7,
+      "name": "vol",
+      "label": "Volume",
+      "doc": "Output level (SHIFT + Y CV)",
+      "category": "Output",
+      "kind": "float",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 0.8,
+      "scale": "linear",
+      "unit": "",
+      "target": "gFathomParams.vol"
+    },
+    {
+      "$comment": [
+        "Macro (M52) — one knob over every unlocked cell in the grid, as on",
+        "AlloyFlux and Alloy Coil. Default 1.0 is neutral."
+      ],
+      "cc": 9,
+      "name": "modmacro",
+      "label": "Macro",
+      "doc": "Scales every modulation cell whose row is not locked",
+      "category": "Modulation",
+      "kind": "float",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 1.0,
+      "scale": "linear",
+      "target": "gFathomParams.modMacro"
+    },
+    {
+      "cc": 10,
+      "name": "modlock1",
+      "label": "Mod Row 1 Lock",
+      "doc": "Keeps row 1's depths clear of the macro knob",
+      "category": "Modulation",
+      "kind": "enum",
+      "target": "gFathomParams.modLock1",
+      "default": 0,
+      "options": [
+        {
+          "label": "Follow",
+          "ccMin": 0,
+          "ccMax": 63,
+          "value": 0
+        },
+        {
+          "label": "Locked",
+          "ccMin": 64,
+          "ccMax": 127,
+          "value": 1
+        }
+      ]
+    },
+    {
+      "cc": 11,
+      "name": "modlock2",
+      "label": "Mod Row 2 Lock",
+      "doc": "Keeps row 2's depths clear of the macro knob",
+      "category": "Modulation",
+      "kind": "enum",
+      "target": "gFathomParams.modLock2",
+      "default": 0,
+      "options": [
+        {
+          "label": "Follow",
+          "ccMin": 0,
+          "ccMax": 63,
+          "value": 0
+        },
+        {
+          "label": "Locked",
+          "ccMin": 64,
+          "ccMax": 127,
+          "value": 1
+        }
+      ]
+    },
+    {
+      "cc": 12,
+      "name": "modlock3",
+      "label": "Mod Row 3 Lock",
+      "doc": "Keeps row 3's depths clear of the macro knob",
+      "category": "Modulation",
+      "kind": "enum",
+      "target": "gFathomParams.modLock3",
+      "default": 0,
+      "options": [
+        {
+          "label": "Follow",
+          "ccMin": 0,
+          "ccMax": 63,
+          "value": 0
+        },
+        {
+          "label": "Locked",
+          "ccMin": 64,
+          "ccMax": 127,
+          "value": 1
+        }
+      ]
+    },
+    {
+      "cc": 13,
+      "name": "modlock4",
+      "label": "Mod Row 4 Lock",
+      "doc": "Keeps row 4's depths clear of the macro knob",
+      "category": "Modulation",
+      "kind": "enum",
+      "target": "gFathomParams.modLock4",
+      "default": 0,
+      "options": [
+        {
+          "label": "Follow",
+          "ccMin": 0,
+          "ccMax": 63,
+          "value": 0
+        },
+        {
+          "label": "Locked",
+          "ccMin": 64,
+          "ccMax": 127,
+          "value": 1
+        }
+      ]
+    },
+    {
+      "cc": 27,
+      "name": "modccsrc",
+      "label": "MIDI CC Source",
+      "doc": "Which incoming CC number the matrix's MIDI CC source follows",
+      "category": "Modulation",
+      "kind": "special",
+      "min": 0,
+      "max": 127,
+      "default": 1,
+      "step": 1,
+      "$comment": [
+        "CC 27, not AlloyFlux's and Alloy Coil's CC 21: on this module 21 is",
+        "ANIMATE. The Controller finds it by name, so the number is free to",
+        "differ. 1 is the mod wheel."
+      ]
+    },
+    {
+      "cc": 40,
+      "name": "modsrc1",
+      "label": "Mod Row 1 Source",
+      "doc": "What drives row 1 of the matrix",
+      "category": "Modulation",
+      "kind": "enum",
+      "target": "gFathomParams.modSrc1",
+      "default": 0,
+      "options": [
+        {
+          "label": "Off",
+          "ccMin": 0,
+          "ccMax": 17,
+          "value": 0
+        },
+        {
+          "label": "LFO 1",
+          "ccMin": 18,
+          "ccMax": 35,
+          "value": 1
+        },
+        {
+          "label": "LFO 2",
+          "ccMin": 36,
+          "ccMax": 53,
+          "value": 2
+        },
+        {
+          "label": "Velocity",
+          "ccMin": 54,
+          "ccMax": 72,
+          "value": 3
+        },
+        {
+          "label": "Pressure",
+          "ccMin": 73,
+          "ccMax": 90,
+          "value": 4
+        },
+        {
+          "label": "MIDI CC",
+          "ccMin": 91,
+          "ccMax": 108,
+          "value": 5
+        },
+        {
+          "label": "Offset",
+          "ccMin": 109,
+          "ccMax": 127,
+          "value": 6
+        }
+      ],
+      "$comment": [
+        "Modulation matrix — the same 4 x 4 grid as AlloyFlux and Alloy Coil,",
+        "on the same CCs (40-63), so a player who knows one knows all three.",
+        "",
+        "Sources are what this module has without an expander: its two LFOs",
+        "(bipolar in the matrix — they swing a macro both ways about its knob),",
+        "and the three things a keyboard sends — velocity, pressure and a CC,",
+        "the mod wheel by default. Offset is a constant 1, which with the macro",
+        "knob makes a one-knob control over up to four destinations.",
+        "",
+        "⚠ Appended values only: the index is stored in presets."
+      ],
+      "random": true,
+      "randomKeep": 0.5
+    },
+    {
+      "cc": 41,
+      "name": "modsrc2",
+      "label": "Mod Row 2 Source",
+      "doc": "What drives row 2 of the matrix",
+      "category": "Modulation",
+      "kind": "enum",
+      "target": "gFathomParams.modSrc2",
+      "default": 0,
+      "options": [
+        {
+          "label": "Off",
+          "ccMin": 0,
+          "ccMax": 17,
+          "value": 0
+        },
+        {
+          "label": "LFO 1",
+          "ccMin": 18,
+          "ccMax": 35,
+          "value": 1
+        },
+        {
+          "label": "LFO 2",
+          "ccMin": 36,
+          "ccMax": 53,
+          "value": 2
+        },
+        {
+          "label": "Velocity",
+          "ccMin": 54,
+          "ccMax": 72,
+          "value": 3
+        },
+        {
+          "label": "Pressure",
+          "ccMin": 73,
+          "ccMax": 90,
+          "value": 4
+        },
+        {
+          "label": "MIDI CC",
+          "ccMin": 91,
+          "ccMax": 108,
+          "value": 5
+        },
+        {
+          "label": "Offset",
+          "ccMin": 109,
+          "ccMax": 127,
+          "value": 6
+        }
+      ],
+      "random": true,
+      "randomKeep": 0.5
+    },
+    {
+      "cc": 42,
+      "name": "modsrc3",
+      "label": "Mod Row 3 Source",
+      "doc": "What drives row 3 of the matrix",
+      "category": "Modulation",
+      "kind": "enum",
+      "target": "gFathomParams.modSrc3",
+      "default": 0,
+      "options": [
+        {
+          "label": "Off",
+          "ccMin": 0,
+          "ccMax": 17,
+          "value": 0
+        },
+        {
+          "label": "LFO 1",
+          "ccMin": 18,
+          "ccMax": 35,
+          "value": 1
+        },
+        {
+          "label": "LFO 2",
+          "ccMin": 36,
+          "ccMax": 53,
+          "value": 2
+        },
+        {
+          "label": "Velocity",
+          "ccMin": 54,
+          "ccMax": 72,
+          "value": 3
+        },
+        {
+          "label": "Pressure",
+          "ccMin": 73,
+          "ccMax": 90,
+          "value": 4
+        },
+        {
+          "label": "MIDI CC",
+          "ccMin": 91,
+          "ccMax": 108,
+          "value": 5
+        },
+        {
+          "label": "Offset",
+          "ccMin": 109,
+          "ccMax": 127,
+          "value": 6
+        }
+      ],
+      "random": true,
+      "randomKeep": 0.5
+    },
+    {
+      "cc": 43,
+      "name": "modsrc4",
+      "label": "Mod Row 4 Source",
+      "doc": "What drives row 4 of the matrix",
+      "category": "Modulation",
+      "kind": "enum",
+      "target": "gFathomParams.modSrc4",
+      "default": 0,
+      "options": [
+        {
+          "label": "Off",
+          "ccMin": 0,
+          "ccMax": 17,
+          "value": 0
+        },
+        {
+          "label": "LFO 1",
+          "ccMin": 18,
+          "ccMax": 35,
+          "value": 1
+        },
+        {
+          "label": "LFO 2",
+          "ccMin": 36,
+          "ccMax": 53,
+          "value": 2
+        },
+        {
+          "label": "Velocity",
+          "ccMin": 54,
+          "ccMax": 72,
+          "value": 3
+        },
+        {
+          "label": "Pressure",
+          "ccMin": 73,
+          "ccMax": 90,
+          "value": 4
+        },
+        {
+          "label": "MIDI CC",
+          "ccMin": 91,
+          "ccMax": 108,
+          "value": 5
+        },
+        {
+          "label": "Offset",
+          "ccMin": 109,
+          "ccMax": 127,
+          "value": 6
+        }
+      ],
+      "random": true,
+      "randomKeep": 0.5
+    },
+    {
+      "cc": 44,
+      "name": "moddst1",
+      "label": "Mod Col 1 Destination",
+      "doc": "Parameter column 1 of the matrix moves",
+      "category": "Modulation",
+      "kind": "enum",
+      "target": "gFathomParams.modDst1",
+      "default": 0,
+      "options": [
+        {
+          "label": "None",
+          "ccMin": 0,
+          "ccMax": 15,
+          "value": 0
+        },
+        {
+          "label": "X",
+          "ccMin": 16,
+          "ccMax": 31,
+          "value": 1
+        },
+        {
+          "label": "Y",
+          "ccMin": 32,
+          "ccMax": 47,
+          "value": 2
+        },
+        {
+          "label": "Z",
+          "ccMin": 48,
+          "ccMax": 63,
+          "value": 3
+        },
+        {
+          "label": "Index",
+          "ccMin": 64,
+          "ccMax": 79,
+          "value": 4
+        },
+        {
+          "label": "Animate",
+          "ccMin": 80,
+          "ccMax": 95,
+          "value": 5
+        },
+        {
+          "label": "Pitch",
+          "ccMin": 96,
+          "ccMax": 111,
+          "value": 6
+        },
+        {
+          "label": "Volume",
+          "ccMin": 112,
+          "ccMax": 127,
+          "value": 7
+        }
+      ],
+      "$comment": [
+        "X, Y, Z, INDEX, ANIMATE and VOLUME move by their whole range at full",
+        "depth; PITCH by 24 semitones. Everything is added to the knob (and to",
+        "the X/Y/Z CVs) and clamped to the parameter's range.",
+        "",
+        "⚠ Appended values only: the index is stored in presets."
+      ],
+      "random": ["None", "Animate"],
+      "randomKeep": 0.5
+    },
+    {
+      "cc": 45,
+      "name": "moddst2",
+      "label": "Mod Col 2 Destination",
+      "doc": "Parameter column 2 of the matrix moves",
+      "category": "Modulation",
+      "kind": "enum",
+      "target": "gFathomParams.modDst2",
+      "default": 0,
+      "options": [
+        {
+          "label": "None",
+          "ccMin": 0,
+          "ccMax": 15,
+          "value": 0
+        },
+        {
+          "label": "X",
+          "ccMin": 16,
+          "ccMax": 31,
+          "value": 1
+        },
+        {
+          "label": "Y",
+          "ccMin": 32,
+          "ccMax": 47,
+          "value": 2
+        },
+        {
+          "label": "Z",
+          "ccMin": 48,
+          "ccMax": 63,
+          "value": 3
+        },
+        {
+          "label": "Index",
+          "ccMin": 64,
+          "ccMax": 79,
+          "value": 4
+        },
+        {
+          "label": "Animate",
+          "ccMin": 80,
+          "ccMax": 95,
+          "value": 5
+        },
+        {
+          "label": "Pitch",
+          "ccMin": 96,
+          "ccMax": 111,
+          "value": 6
+        },
+        {
+          "label": "Volume",
+          "ccMin": 112,
+          "ccMax": 127,
+          "value": 7
+        }
+      ],
+      "random": ["None", "Animate"],
+      "randomKeep": 0.5
+    },
+    {
+      "cc": 46,
+      "name": "moddst3",
+      "label": "Mod Col 3 Destination",
+      "doc": "Parameter column 3 of the matrix moves",
+      "category": "Modulation",
+      "kind": "enum",
+      "target": "gFathomParams.modDst3",
+      "default": 0,
+      "options": [
+        {
+          "label": "None",
+          "ccMin": 0,
+          "ccMax": 15,
+          "value": 0
+        },
+        {
+          "label": "X",
+          "ccMin": 16,
+          "ccMax": 31,
+          "value": 1
+        },
+        {
+          "label": "Y",
+          "ccMin": 32,
+          "ccMax": 47,
+          "value": 2
+        },
+        {
+          "label": "Z",
+          "ccMin": 48,
+          "ccMax": 63,
+          "value": 3
+        },
+        {
+          "label": "Index",
+          "ccMin": 64,
+          "ccMax": 79,
+          "value": 4
+        },
+        {
+          "label": "Animate",
+          "ccMin": 80,
+          "ccMax": 95,
+          "value": 5
+        },
+        {
+          "label": "Pitch",
+          "ccMin": 96,
+          "ccMax": 111,
+          "value": 6
+        },
+        {
+          "label": "Volume",
+          "ccMin": 112,
+          "ccMax": 127,
+          "value": 7
+        }
+      ],
+      "random": ["None", "Animate"],
+      "randomKeep": 0.5
+    },
+    {
+      "cc": 47,
+      "name": "moddst4",
+      "label": "Mod Col 4 Destination",
+      "doc": "Parameter column 4 of the matrix moves",
+      "category": "Modulation",
+      "kind": "enum",
+      "target": "gFathomParams.modDst4",
+      "default": 0,
+      "options": [
+        {
+          "label": "None",
+          "ccMin": 0,
+          "ccMax": 15,
+          "value": 0
+        },
+        {
+          "label": "X",
+          "ccMin": 16,
+          "ccMax": 31,
+          "value": 1
+        },
+        {
+          "label": "Y",
+          "ccMin": 32,
+          "ccMax": 47,
+          "value": 2
+        },
+        {
+          "label": "Z",
+          "ccMin": 48,
+          "ccMax": 63,
+          "value": 3
+        },
+        {
+          "label": "Index",
+          "ccMin": 64,
+          "ccMax": 79,
+          "value": 4
+        },
+        {
+          "label": "Animate",
+          "ccMin": 80,
+          "ccMax": 95,
+          "value": 5
+        },
+        {
+          "label": "Pitch",
+          "ccMin": 96,
+          "ccMax": 111,
+          "value": 6
+        },
+        {
+          "label": "Volume",
+          "ccMin": 112,
+          "ccMax": 127,
+          "value": 7
+        }
+      ],
+      "random": ["None", "Animate"],
+      "randomKeep": 0.5
+    },
+    {
+      "cc": 48,
+      "name": "moddepth11",
+      "label": "Mod Depth 1×1",
+      "doc": "Depth of row 1 into column 1; negative inverts",
+      "category": "Modulation",
+      "kind": "float",
+      "min": -1.0,
+      "max": 1.0,
+      "default": 0.0,
+      "scale": "linear",
+      "target": "gFathomParams.modDepth11",
+      "random": [-0.4, 0.4],
+      "randomKeep": 0.75
+    },
+    {
+      "cc": 49,
+      "name": "moddepth12",
+      "label": "Mod Depth 1×2",
+      "doc": "Depth of row 1 into column 2; negative inverts",
+      "category": "Modulation",
+      "kind": "float",
+      "min": -1.0,
+      "max": 1.0,
+      "default": 0.0,
+      "scale": "linear",
+      "target": "gFathomParams.modDepth12",
+      "random": [-0.4, 0.4],
+      "randomKeep": 0.75
+    },
+    {
+      "cc": 50,
+      "name": "moddepth13",
+      "label": "Mod Depth 1×3",
+      "doc": "Depth of row 1 into column 3; negative inverts",
+      "category": "Modulation",
+      "kind": "float",
+      "min": -1.0,
+      "max": 1.0,
+      "default": 0.0,
+      "scale": "linear",
+      "target": "gFathomParams.modDepth13",
+      "random": [-0.4, 0.4],
+      "randomKeep": 0.75
+    },
+    {
+      "cc": 51,
+      "name": "moddepth14",
+      "label": "Mod Depth 1×4",
+      "doc": "Depth of row 1 into column 4; negative inverts",
+      "category": "Modulation",
+      "kind": "float",
+      "min": -1.0,
+      "max": 1.0,
+      "default": 0.0,
+      "scale": "linear",
+      "target": "gFathomParams.modDepth14",
+      "random": [-0.4, 0.4],
+      "randomKeep": 0.75
+    },
+    {
+      "cc": 52,
+      "name": "moddepth21",
+      "label": "Mod Depth 2×1",
+      "doc": "Depth of row 2 into column 1; negative inverts",
+      "category": "Modulation",
+      "kind": "float",
+      "min": -1.0,
+      "max": 1.0,
+      "default": 0.0,
+      "scale": "linear",
+      "target": "gFathomParams.modDepth21",
+      "random": [-0.4, 0.4],
+      "randomKeep": 0.75
+    },
+    {
+      "cc": 53,
+      "name": "moddepth22",
+      "label": "Mod Depth 2×2",
+      "doc": "Depth of row 2 into column 2; negative inverts",
+      "category": "Modulation",
+      "kind": "float",
+      "min": -1.0,
+      "max": 1.0,
+      "default": 0.0,
+      "scale": "linear",
+      "target": "gFathomParams.modDepth22",
+      "random": [-0.4, 0.4],
+      "randomKeep": 0.75
+    },
+    {
+      "cc": 54,
+      "name": "moddepth23",
+      "label": "Mod Depth 2×3",
+      "doc": "Depth of row 2 into column 3; negative inverts",
+      "category": "Modulation",
+      "kind": "float",
+      "min": -1.0,
+      "max": 1.0,
+      "default": 0.0,
+      "scale": "linear",
+      "target": "gFathomParams.modDepth23",
+      "random": [-0.4, 0.4],
+      "randomKeep": 0.75
+    },
+    {
+      "cc": 55,
+      "name": "moddepth24",
+      "label": "Mod Depth 2×4",
+      "doc": "Depth of row 2 into column 4; negative inverts",
+      "category": "Modulation",
+      "kind": "float",
+      "min": -1.0,
+      "max": 1.0,
+      "default": 0.0,
+      "scale": "linear",
+      "target": "gFathomParams.modDepth24",
+      "random": [-0.4, 0.4],
+      "randomKeep": 0.75
+    },
+    {
+      "cc": 56,
+      "name": "moddepth31",
+      "label": "Mod Depth 3×1",
+      "doc": "Depth of row 3 into column 1; negative inverts",
+      "category": "Modulation",
+      "kind": "float",
+      "min": -1.0,
+      "max": 1.0,
+      "default": 0.0,
+      "scale": "linear",
+      "target": "gFathomParams.modDepth31",
+      "random": [-0.4, 0.4],
+      "randomKeep": 0.75
+    },
+    {
+      "cc": 57,
+      "name": "moddepth32",
+      "label": "Mod Depth 3×2",
+      "doc": "Depth of row 3 into column 2; negative inverts",
+      "category": "Modulation",
+      "kind": "float",
+      "min": -1.0,
+      "max": 1.0,
+      "default": 0.0,
+      "scale": "linear",
+      "target": "gFathomParams.modDepth32",
+      "random": [-0.4, 0.4],
+      "randomKeep": 0.75
+    },
+    {
+      "cc": 58,
+      "name": "moddepth33",
+      "label": "Mod Depth 3×3",
+      "doc": "Depth of row 3 into column 3; negative inverts",
+      "category": "Modulation",
+      "kind": "float",
+      "min": -1.0,
+      "max": 1.0,
+      "default": 0.0,
+      "scale": "linear",
+      "target": "gFathomParams.modDepth33",
+      "random": [-0.4, 0.4],
+      "randomKeep": 0.75
+    },
+    {
+      "cc": 59,
+      "name": "moddepth34",
+      "label": "Mod Depth 3×4",
+      "doc": "Depth of row 3 into column 4; negative inverts",
+      "category": "Modulation",
+      "kind": "float",
+      "min": -1.0,
+      "max": 1.0,
+      "default": 0.0,
+      "scale": "linear",
+      "target": "gFathomParams.modDepth34",
+      "random": [-0.4, 0.4],
+      "randomKeep": 0.75
+    },
+    {
+      "cc": 60,
+      "name": "moddepth41",
+      "label": "Mod Depth 4×1",
+      "doc": "Depth of row 4 into column 1; negative inverts",
+      "category": "Modulation",
+      "kind": "float",
+      "min": -1.0,
+      "max": 1.0,
+      "default": 0.0,
+      "scale": "linear",
+      "target": "gFathomParams.modDepth41",
+      "random": [-0.4, 0.4],
+      "randomKeep": 0.75
+    },
+    {
+      "cc": 61,
+      "name": "moddepth42",
+      "label": "Mod Depth 4×2",
+      "doc": "Depth of row 4 into column 2; negative inverts",
+      "category": "Modulation",
+      "kind": "float",
+      "min": -1.0,
+      "max": 1.0,
+      "default": 0.0,
+      "scale": "linear",
+      "target": "gFathomParams.modDepth42",
+      "random": [-0.4, 0.4],
+      "randomKeep": 0.75
+    },
+    {
+      "cc": 62,
+      "name": "moddepth43",
+      "label": "Mod Depth 4×3",
+      "doc": "Depth of row 4 into column 3; negative inverts",
+      "category": "Modulation",
+      "kind": "float",
+      "min": -1.0,
+      "max": 1.0,
+      "default": 0.0,
+      "scale": "linear",
+      "target": "gFathomParams.modDepth43",
+      "random": [-0.4, 0.4],
+      "randomKeep": 0.75
+    },
+    {
+      "cc": 63,
+      "name": "moddepth44",
+      "label": "Mod Depth 4×4",
+      "doc": "Depth of row 4 into column 4; negative inverts",
+      "category": "Modulation",
+      "kind": "float",
+      "min": -1.0,
+      "max": 1.0,
+      "default": 0.0,
+      "scale": "linear",
+      "target": "gFathomParams.modDepth44",
+      "random": [-0.4, 0.4],
+      "randomKeep": 0.75
+    },
+    {
+      "cc": 28,
+      "name": "cvout1src",
+      "label": "CV Out 1 Source",
+      "doc": "What the expander's CV OUT 1 carries, 0–5 V",
+      "category": "Expander",
+      "kind": "enum",
+      "target": "gFathomParams.cvOutSrc1",
+      "default": 1,
+      "options": [
+        {
+          "label": "Off",
+          "ccMin": 0,
+          "ccMax": 13,
+          "value": 0
+        },
+        {
+          "label": "LFO 1",
+          "ccMin": 14,
+          "ccMax": 27,
+          "value": 1
+        },
+        {
+          "label": "LFO 2",
+          "ccMin": 28,
+          "ccMax": 41,
+          "value": 2
+        },
+        {
+          "label": "Level",
+          "ccMin": 42,
+          "ccMax": 55,
+          "value": 3
+        },
+        {
+          "label": "Chord",
+          "ccMin": 56,
+          "ccMax": 70,
+          "value": 4
+        },
+        {
+          "label": "Tide",
+          "ccMin": 71,
+          "ccMax": 84,
+          "value": 5
+        },
+        {
+          "label": "Velocity",
+          "ccMin": 85,
+          "ccMax": 98,
+          "value": 6
+        },
+        {
+          "label": "Pressure",
+          "ccMin": 99,
+          "ccMax": 112,
+          "value": 7
+        },
+        {
+          "label": "MIDI CC",
+          "ccMin": 113,
+          "ccMax": 127,
+          "value": 8
+        }
+      ],
+      "$comment": [
+        "The expander's two CV outputs. They carried LFO1 and LFO2 and nothing",
+        "else; the defaults keep exactly that. CC 28/29, not AlloyFlux's and",
+        "Alloy Coil's 20/23, which are INDEX and Y CV amount here — the",
+        "Controller finds these by name and category.",
+        "",
+        "Level is the output envelope, Chord where X sits in the chord list,",
+        "Tide the stereo drift (0 V left, 2.5 V centre, 5 V right).",
+        "⚠ Appended values only: the index is stored in presets."
+      ]
+    },
+    {
+      "cc": 29,
+      "name": "cvout2src",
+      "label": "CV Out 2 Source",
+      "doc": "What the expander's CV OUT 2 carries, 0–5 V",
+      "category": "Expander",
+      "kind": "enum",
+      "target": "gFathomParams.cvOutSrc2",
+      "default": 2,
+      "options": [
+        {
+          "label": "Off",
+          "ccMin": 0,
+          "ccMax": 13,
+          "value": 0
+        },
+        {
+          "label": "LFO 1",
+          "ccMin": 14,
+          "ccMax": 27,
+          "value": 1
+        },
+        {
+          "label": "LFO 2",
+          "ccMin": 28,
+          "ccMax": 41,
+          "value": 2
+        },
+        {
+          "label": "Level",
+          "ccMin": 42,
+          "ccMax": 55,
+          "value": 3
+        },
+        {
+          "label": "Chord",
+          "ccMin": 56,
+          "ccMax": 70,
+          "value": 4
+        },
+        {
+          "label": "Tide",
+          "ccMin": 71,
+          "ccMax": 84,
+          "value": 5
+        },
+        {
+          "label": "Velocity",
+          "ccMin": 85,
+          "ccMax": 98,
+          "value": 6
+        },
+        {
+          "label": "Pressure",
+          "ccMin": 99,
+          "ccMax": 112,
+          "value": 7
+        },
+        {
+          "label": "MIDI CC",
+          "ccMin": 113,
+          "ccMax": 127,
+          "value": 8
+        }
+      ]
+    }
+  ]
+}

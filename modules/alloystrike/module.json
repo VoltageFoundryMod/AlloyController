@@ -1,0 +1,8 @@
+{
+  "id": "alloystrike",
+  "name": "Alloy Strike",
+  "sysex": "AS",
+  "paramNs": "strike",
+  "firmware": "AlloyStrike",
+  "vst": true
+}

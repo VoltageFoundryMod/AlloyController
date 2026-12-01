@@ -5,10 +5,56 @@ Connects over **USB MIDI**, **serial** or **Bluetooth LE** to read and write all
 
 **Live at <https://alloy.vfmod.com/>** — published from `main` automatically.
 
-Ships three ways from one build: a browser page that installs as a **PWA** and
-works offline, and native **iOS** and **Android** apps that reach the module
-over Bluetooth. See **[BUILDING.md](BUILDING.md)** for how to build and publish
-each.
+Ships four ways from one build: a browser page that installs as a **PWA** and
+works offline, native **iOS** and **Android** apps that reach the module over
+Bluetooth, and a **VST3 plugin / standalone app** for DAWs
+([vst-plugin/](vst-plugin/README.md)). See **[BUILDING.md](BUILDING.md)** for
+how to build and publish each.
+
+One build serves every module. The page detects which module answers on the
+port from its SysEx signature and loads that module's panel.
+
+## Modules
+
+Each module's firmware lives in its own repository. This one holds what the
+Controller needs to drive it, one folder per module:
+
+```txt
+modules.json              which repository each module comes from, and its order
+modules/<id>/
+  params.json             the parameter contract   ┐ synced from the module's
+  MANUAL.md               the user manual          ┘ repository, never edited here
+  module.json             name, SysEx signature, VST namespace, firmware name
+  layout.ts               where each parameter sits on the panel
+```
+
+`params.json` is the single description of a module's parameters (CC, range,
+curve, default, labels). The module's own repository generates its C++ tables
+from it; this one generates the web panel's map and the VST plugin's parameter
+list (`tools/gen-params.mjs`, run before every build).
+
+**Syncing.** `npm run sync` (or `make sync`) copies each module's `params.json`
+and `MANUAL.md` into `modules/<id>/`: from a sibling checkout (`../Alloy`,
+`../AlloyStrike`) when one exists, otherwise from GitHub with your `gh` login.
+In CI, [`sync.yml`](.github/workflows/sync.yml) does the same daily and opens a
+pull request with whatever changed, after checking the new contracts build. The
+module repositories do nothing: no workflow, no token, no step to remember.
+
+**Firmware.** The same workflow copies each module repository's release
+firmware (`.uf2`) into this repository's releases, tagged `<source>-<tag>`
+(`alloy-v0.2.0`, `strike-v0.1.0`). The deployed site mirrors those for the
+Controller's firmware updater.
+
+**Adding a module.** Add its repository (or the module, to an existing source)
+to `modules.json`, at the end; write `modules/<id>/module.json` and
+`modules/<id>/layout.ts`; run `npm run sync`. A parameter the layout does not
+place still appears, in a catch-all section, so a first layout can be empty.
+
+⚠️ **Released interfaces.** A module's `paramNs` and its parameters' `name`s
+are hashed into VST3 parameter ids, and module order is the plugin's parameter
+order. Renaming either, or inserting a module before another, detaches users'
+saved automation. `vst-plugin/src/Parameters.generated.h` is committed so that
+such a change shows up in review; CI fails if it is stale.
 
 ## Features
 
@@ -20,9 +66,11 @@ each.
 - **Utility rail** — Presets, Keyboard and Settings dock to the right; any number open at once, and the panel re-zooms to the space left rather than being covered
 - **Modulation overlay** — the 4 × 4 modulation matrix over the panel rather than beside it: four source rows against four destination columns, a draggable depth at every intersection (double-click clears), a macro dial in the grid's corner that scales every unlocked row, and a per-row padlock that opts out of it. Alongside it the internal LFO — rate, shape, gate mode and polarity, with a live trace of the shape the module is running — the MIDI CC the grid's **MIDI CC** source follows (velocity and aftertouch are sources too), and the expander's two CV-out sources. Opens from **Modulation** in the toolbar on any module whose `params.json` declares a matrix
 - **Quantizer indicator** — a one-octave strip showing which semitones the selected scale lets through (read-only; see below)
-- Real-time parameter control via MIDI CC (CC map mirrors `src/param_map.cpp`)
-- Full patch dump / restore over SysEx (AlloyFlux protocol: `7D 41 46 ...`)
-- Preset save/load/reset (10 slots, stored in module flash)
+- Real-time parameter control via MIDI CC (CC map generated from each module's `params.json`)
+- Full patch dump / restore over SysEx (`7D <module signature> ...`)
+- Preset save/load/reset (12 slots, stored in module flash)
+- Firmware updater: flashes a module over WebUSB from the published releases
+- Module manuals, offline, from the toolbar
 - Log-scale filter cutoff slider; per-parameter unit display
 - FX chain signal-flow visualiser
 - Interactive MIDI keyboard (QWERTY mapping + velocity presets)
@@ -44,8 +92,8 @@ No backend, no server-side code — the built output is a fully static site.
 
 ## Requirements
 
-- **Node.js** 18 or later
-- **npm** 9 or later
+- **Node.js** 22 (Vite 8 needs 20.19+ / 22.12+)
+- **npm** 10 or later
 - A Chromium-based browser (Chrome, Edge, Opera) for Web MIDI, Web Serial and Web Bluetooth  
   — Firefox supports none of the three
 - **iOS**: the app, not the browser. WebKit ships none of those APIs, every iOS
@@ -59,8 +107,12 @@ with Xcode. Full toolchain setup is in **[BUILDING.md](BUILDING.md)**.
 
 ```bash
 npm install        # install dependencies
+npm run sync       # optional: refresh modules/ from the module repositories
 npm run dev        # start Vite dev server with HMR at http://localhost:5173
 ```
+
+`make help` lists the same steps as Makefile targets, plus the native apps and
+the VST plugin.
 
 ## Build
 
@@ -74,13 +126,13 @@ The `dist/` folder is a self-contained static site — serve it from any web ser
 The same `dist/` is what Capacitor wraps for the iOS and Android apps:
 
 ```bash
-npm run sync           # copy the current dist/ into both native projects
+npm run cap:sync       # copy the current dist/ into both native projects
 npm run open:android   # open in Android Studio
 npm run open:ios       # open in Xcode (macOS only)
 ```
 
-⚠️ `sync` copies, it does not build — run `npm run build` first, or use the
-`make app-*` targets from the repository root, which depend on it. Full
+⚠️ `cap:sync` copies, it does not build — run `npm run build` first, or use the
+`make app-*` targets, which depend on it. Full
 instructions: **[BUILDING.md](BUILDING.md)**.
 
 ## Type-check
@@ -92,6 +144,15 @@ npm run check      # svelte-check + tsc — reports TS/Svelte errors without bui
 ## Project layout
 
 ```txt
+modules/                  per-module contract, identity and layout (above)
+tools/
+  gen-params.mjs          params.json → web maps + VST parameter table
+  sync-modules.mjs        module repositories → modules/
+  mirror-firmware.mjs     module releases → this repository's releases
+scripts/
+  build-manuals.mjs       modules/*/MANUAL.md → public/manual/
+  fetch-firmware.mjs      this repository's releases → the site, for the updater
+vst-plugin/               JUCE VST3 + Standalone shell that embeds dist/
 src/
   app.css                 — global reset + the panel palette, as CSS custom
                             properties; components reference these, never hex
@@ -116,9 +177,11 @@ src/
     PresetManager.svelte  — preset save/load/reset/import/export
   lib/
     scales.ts             — scale masks, mirrored from scale_quantizer.h
-    panelLayout.ts        — panel layout: stage width, section spans, per-control
-                            size / glyphs, all keyed by param name
-    paramMap.ts           — CC parameter descriptors + ccToFloat/floatToCC helpers
+    panelLayout.ts        — panel layout rules and types; each module's layout is
+                            modules/<id>/layout.ts
+    paramMap.ts           — the active module's CC map + ccToFloat/floatToCC
+    activeModule.ts       — which module is connected, from its SysEx signature
+    generated/            — written by tools/gen-params.mjs (git-ignored)
     midi.ts               — Web MIDI store + connect/disconnect/send helpers
     midiDecode.ts         — raw MIDI bytes → readable text for the monitor
     serial.ts             — Web Serial store + connect/disconnect/send/onLine helpers
@@ -129,3 +192,9 @@ src/
 ## Recommended IDE
 
 [VS Code](https://code.visualstudio.com/) with the [Svelte extension](https://marketplace.visualstudio.com/items?itemName=svelte.svelte-vscode).
+
+## License
+
+GPL-3.0-or-later; see [LICENSE](LICENSE). The VST3/Standalone builds link
+[JUCE](https://juce.com) under its AGPLv3 option, so those binaries are
+AGPLv3. Details in [LICENSING.md](LICENSING.md).

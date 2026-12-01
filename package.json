@@ -1,20 +1,24 @@
 {
-  "name": "alloy-flux-web-configurator",
+  "name": "alloy-controller",
   "private": true,
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "predev": "node scripts/build-manuals.mjs",
+    "gen": "node tools/gen-params.mjs && node scripts/build-manuals.mjs",
+    "predev": "npm run gen",
     "dev": "vite",
-    "prebuild": "node scripts/build-manuals.mjs",
+    "prebuild": "npm run gen",
     "build": "vite build",
     "preview": "vite preview",
+    "precheck": "npm run gen",
     "check": "svelte-check --tsconfig ./tsconfig.app.json && tsc -p tsconfig.node.json",
+    "check:vst-params": "node tools/gen-params.mjs --check",
+    "sync": "node tools/sync-modules.mjs",
     "icons": "node scripts/gen-icons.mjs",
-    "sync": "cap sync",
+    "manuals": "node scripts/build-manuals.mjs",
+    "cap:sync": "cap sync",
     "open:ios": "cap open ios",
-    "open:android": "cap open android",
-    "manuals": "node scripts/build-manuals.mjs"
+    "open:android": "cap open android"
   },
   "devDependencies": {
     "@capacitor/assets": "^3.0.5",
@@ -37,5 +41,6 @@
     "@capacitor/android": "^8.5.2",
     "@capacitor/core": "^8.5.2",
     "@capacitor/ios": "^8.5.2"
-  }
+  },
+  "license": "GPL-3.0-or-later"
 }

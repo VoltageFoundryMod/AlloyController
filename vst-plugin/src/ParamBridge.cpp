@@ -2,6 +2,7 @@
 
 #include <cmath>
 #include <limits>
+#include <vector>
 
 namespace
 {
@@ -143,12 +144,13 @@ juce::AudioProcessorValueTreeState::ParameterLayout makeParameterLayout()
     // parameter's display name instead of becoming a third level: hosts vary
     // wildly in how deep a group tree they will render, and two levels is the
     // depth all of them handle.
-    auto flux = std::make_unique<juce::AudioProcessorParameterGroup>(
-        "flux", "AlloyFlux", "|");
-    auto coil = std::make_unique<juce::AudioProcessorParameterGroup>(
-        "coil", "Alloy Coil", "|");
-    auto fathom = std::make_unique<juce::AudioProcessorParameterGroup>(
-        "fathom", "Alloy Fathom", "|");
+    //
+    // The groups come from kParamModules, which the generator writes from
+    // modules.json, so a new module needs no edit here.
+    std::vector<std::unique_ptr<juce::AudioProcessorParameterGroup>> groups;
+    for(int m = 0; m < (int)kParamModuleCount; ++m)
+        groups.push_back(std::make_unique<juce::AudioProcessorParameterGroup>(
+            kParamModules[m].key, kParamModules[m].name, "|"));
 
     for(int i = 0; i < (int)kParamSpecCount; ++i)
     {
@@ -194,17 +196,18 @@ juce::AudioProcessorValueTreeState::ParameterLayout makeParameterLayout()
         }
 
         const juce::String mod(s.module);
-        if(mod == "coil")
-            coil->addChild(std::move(param));
-        else if(mod == "fathom")
-            fathom->addChild(std::move(param));
-        else
-            flux->addChild(std::move(param));
+        for(int m = 0; m < (int)kParamModuleCount; ++m)
+            if(mod == kParamModules[m].key)
+            {
+                groups[(size_t)m]->addChild(std::move(param));
+                break;
+            }
+        // The generator emits a group for every module it emits rows for.
+        jassert(param == nullptr);
     }
 
-    layout.add(std::move(flux));
-    layout.add(std::move(coil));
-    layout.add(std::move(fathom));
+    for(auto& g : groups)
+        layout.add(std::move(g));
     return layout;
 }
 

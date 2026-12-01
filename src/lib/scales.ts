@@ -1,7 +1,8 @@
 /**
  * Scale masks for the quantizer indicator.
  *
- * **Mirrored from `modules/alloyflux/include/scale_quantizer.h`.** That header
+ * **Mirrored from `modules/alloyflux/include/scale_quantizer.h` in the Alloy
+ * platform repository.** That header
  * is the authority — the firmware quantises against `kScaleMasks` there — and
  * these must stay in step with it. They are duplicated rather than generated
  * because the masks live in a hand-written C++ header, not in `params.json`:

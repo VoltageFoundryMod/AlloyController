@@ -104,13 +104,13 @@ endif()
 # Vite emits hashed filenames, so in practice every rebuild changes names and
 # the Makefile re-configures; this note is for when that stops being true.
 # ─────────────────────────────────────────────────────────────────────────────
-set(WEB_DIST "${CMAKE_CURRENT_SOURCE_DIR}/../web-configurator/dist")
+set(WEB_DIST "${CMAKE_CURRENT_SOURCE_DIR}/../dist")
 
 file(GLOB_RECURSE WEB_ASSETS "${WEB_DIST}/*")
 
 if(NOT WEB_ASSETS)
     message(FATAL_ERROR
-        "web-configurator/dist is empty or missing.\n"
+        "dist/ is empty or missing.\n"
         "The plugin embeds the web build rather than producing its own:\n"
         "    make web\n"
         "then re-run `make vst`.")
@@ -162,8 +162,8 @@ juce_add_plugin(AlloyController
     # the desktop app, the installed PWA and the phone apps carry one identity
     # generated from one source (`make web-icons`) and cannot drift apart.
     # `public/` and not `dist/`: these are the committed originals.
-    ICON_BIG                "${CMAKE_CURRENT_SOURCE_DIR}/../web-configurator/public/pwa-512x512.png"
-    ICON_SMALL              "${CMAKE_CURRENT_SOURCE_DIR}/../web-configurator/public/pwa-64x64.png"
+    ICON_BIG                "${CMAKE_CURRENT_SOURCE_DIR}/../public/pwa-512x512.png"
+    ICON_SMALL              "${CMAKE_CURRENT_SOURCE_DIR}/../public/pwa-64x64.png"
     IS_SYNTH                FALSE
     NEEDS_MIDI_INPUT        TRUE
     NEEDS_MIDI_OUTPUT       FALSE

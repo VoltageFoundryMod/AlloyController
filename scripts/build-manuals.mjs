@@ -8,7 +8,8 @@
  * so the manuals ship inside dist/ — which is what makes them available
  * offline: the PWA precaches them (its glob takes every .html), and the phone
  * apps and the VST3 plugin embed dist/ whole. The output is generated and
- * git-ignored; modules/<id>/MANUAL.md stays the only copy anyone edits, and
+ * git-ignored. modules/<id>/MANUAL.md is synced from the module's own repo (the
+ * only copy anyone edits is there), and
  * the same file is what the vfmod.com product pages are published from.
  *
  * Anchors follow GitHub's heading ids exactly, so a manual's own links
@@ -29,7 +30,7 @@ import { fileURLToPath } from "node:url";
 import { Marked, TextRenderer } from "marked";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const modulesDir = join(here, "..", "..", "modules");
+const modulesDir = join(here, "..", "modules");
 const outDir = join(here, "..", "public", "manual");
 
 /** GitHub's heading slug: lowercase, punctuation dropped, spaces to hyphens. */

@@ -1,0 +1,39 @@
+{
+  "$comment": [
+    "Where each module's contract comes from. tools/sync-modules.mjs copies",
+    "params.json (and MANUAL.md, when the module has one) from each source into",
+    "modules/<id>/, and tools/mirror-firmware.mjs copies the source's release",
+    "firmware into this repository's releases as <id>-<tag>.",
+    "",
+    "  ref      a branch or tag to sync from, or \"release\" for the source's",
+    "           latest published release",
+    "  sibling  a local checkout to read instead, for `npm run sync` on a",
+    "           development machine; skipped when it does not exist",
+    "  modules  module id -> that module's directory inside the source",
+    "",
+    "⚠️ Module order is an interface: it is the VST plugin's parameter order.",
+    "Append new modules at the end."
+  ],
+  "sources": [
+    {
+      "id": "alloy",
+      "repo": "VoltageFoundryMod/AlloyPlatform",
+      "ref": "main",
+      "sibling": "../Alloy",
+      "modules": {
+        "alloyflux": "modules/alloyflux",
+        "alloycoil": "modules/alloycoil",
+        "alloyfathom": "modules/alloyfathom"
+      }
+    },
+    {
+      "id": "strike",
+      "repo": "VoltageFoundryMod/AlloyStrike",
+      "ref": "main",
+      "sibling": "../AlloyStrike",
+      "modules": {
+        "alloystrike": "firmware/module"
+      }
+    }
+  ]
+}
