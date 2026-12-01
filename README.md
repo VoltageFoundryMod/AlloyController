@@ -16,7 +16,8 @@ port from its SysEx signature and loads that module's panel.
 
 ## Modules
 
-Each module's firmware lives in its own repository. This one holds what the
+Each module's firmware lives in a module repository (today all four are in
+[AlloyPlatform](https://github.com/VoltageFoundryMod/AlloyPlatform)). This one holds what the
 Controller needs to drive it, one folder per module:
 
 ```txt
@@ -34,15 +35,15 @@ from it; this one generates the web panel's map and the VST plugin's parameter
 list (`tools/gen-params.mjs`, run before every build).
 
 **Syncing.** `npm run sync` (or `make sync`) copies each module's `params.json`
-and `MANUAL.md` into `modules/<id>/`: from a sibling checkout (`../Alloy`,
-`../AlloyStrike`) when one exists, otherwise from GitHub with your `gh` login.
+and `MANUAL.md` into `modules/<id>/`: from a sibling checkout
+(`../AlloyPlatform`) when one exists, otherwise from GitHub with your `gh` login.
 In CI, [`sync.yml`](.github/workflows/sync.yml) does the same daily and opens a
 pull request with whatever changed, after checking the new contracts build. The
 module repositories do nothing: no workflow, no token, no step to remember.
 
 **Firmware.** The same workflow copies each module repository's release
 firmware (`.uf2`) into this repository's releases, tagged `<source>-<tag>`
-(`alloy-v0.2.0`, `strike-v0.1.0`). The deployed site mirrors those for the
+(`alloy-v0.2.0`). The deployed site mirrors those for the
 Controller's firmware updater.
 
 **Adding a module.** Add its repository (or the module, to an existing source)

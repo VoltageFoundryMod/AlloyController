@@ -7,7 +7,7 @@
  *
  * For each source in modules.json, the newest N releases (default 6) that
  * carry a .uf2 for one of its modules become a release here tagged
- * `<source id>-<tag>`: alloy-v0.2.0, strike-v0.1.0. One that already exists is
+ * `<source id>-<tag>`: alloy-v0.2.0. One that already exists is
  * left alone, so a run is cheap and idempotent, and a mirrored release is never
  * rewritten behind a user who already downloaded it.
  *

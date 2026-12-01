@@ -19,20 +19,12 @@
       "id": "alloy",
       "repo": "VoltageFoundryMod/AlloyPlatform",
       "ref": "main",
-      "sibling": "../Alloy",
+      "sibling": "../AlloyPlatform",
       "modules": {
         "alloyflux": "modules/alloyflux",
         "alloycoil": "modules/alloycoil",
-        "alloyfathom": "modules/alloyfathom"
-      }
-    },
-    {
-      "id": "strike",
-      "repo": "VoltageFoundryMod/AlloyStrike",
-      "ref": "main",
-      "sibling": "../AlloyStrike",
-      "modules": {
-        "alloystrike": "firmware/module"
+        "alloyfathom": "modules/alloyfathom",
+        "alloystrike": "modules/alloystrike"
       }
     }
   ]
