@@ -57,9 +57,7 @@
       .join(" ");
   });
 
-  const recentUnderflow = $derived(
-    $telemetry.events.some((e) => e.kind === "underflow" && now - e.t < 5000),
-  );
+  const recentUnderflow = $derived(now - $telemetry.underflowAt < 5000);
   const lastEvents = $derived($telemetry.events.slice(-SHOW_EVENTS).reverse());
 
   let copied = $state<"" | "ok" | "fail">("");
@@ -105,8 +103,8 @@
   {:else if !s || !fresh}
     <p class="note">
       {#if now - openedAt > SILENT_MS || s}
-        No status from this module. Its firmware does not report one yet: Alloy
-        Strike does, and the other modules will follow.
+        No status from this module. Its firmware predates the monitor: update it
+        (Settings → Firmware) to see live status here.
       {:else}
         Waiting for the module…
       {/if}

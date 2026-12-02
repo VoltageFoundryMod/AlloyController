@@ -14,9 +14,15 @@
  *     underflows and over-budget blocks added that second, per-part peaks);
  *   · `events`: what changed — dropouts, restarts and their cause, audio
  *     stopping, BLE state, connects — the last MAX_EVENTS.
- * `seconds` and `events` persist in localStorage, so a reload, or the page
- * crashing, does not lose them. buildReport() turns it all into text for an
- * issue or a chat.
+ * `seconds` and `events` are kept per module (one localStorage key each), so
+ * flashing another module onto the board starts its own history instead of
+ * mixing the two; switching back finds the old one. They persist, so a
+ * reload, or the page crashing, does not lose them. buildReport() turns the
+ * current module's record into text for an issue or a chat.
+ *
+ * Events that would fire on every STATUS while a problem lasts (blocks over
+ * budget, underflows) are merged into one entry per COALESCE_MS, with the
+ * count and the worst peak, so a struggling module cannot flood the log.
  */
 import { get, writable } from "svelte/store";
 import { midi } from "./midi";
@@ -35,7 +41,9 @@ const RECENT_MS = 120_000;
 const MAX_SECONDS = 3600;
 const MAX_EVENTS = 500;
 const SAVE_MS = 10_000;
-const STORAGE_KEY = "alloy.telemetry.v1";
+const STORAGE_PREFIX = "alloy.telemetry.v2."; // + module id
+const LEGACY_KEY = "alloy.telemetry.v1"; // one store for every module: dropped
+const COALESCE_MS = 10_000;
 const RECORD_KEY = "alloy.telemetry.record";
 
 export const BLE_STATES = ["no radio", "idle", "advertising", "connected"];
@@ -90,6 +98,8 @@ export interface TelemetryState {
   events: TelemetryEvent[];
   /** Date.now() of each part's last hit, for the panel's flash. */
   hitAt: number[];
+  /** Date.now() of the last underflow, at once (its event may be merged). */
+  underflowAt: number;
 }
 
 function loadRecording(): boolean {
@@ -100,9 +110,10 @@ function loadRecording(): boolean {
   }
 }
 
-function loadSaved(): { seconds: SecondRow[]; events: TelemetryEvent[] } {
+function loadSaved(id: string): { seconds: SecondRow[]; events: TelemetryEvent[] } {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    localStorage.removeItem(LEGACY_KEY);
+    const raw = id ? localStorage.getItem(STORAGE_PREFIX + id) : null;
     if (raw) {
       const v = JSON.parse(raw);
       const cutoff = Date.now() / 1000 - MAX_SECONDS;
@@ -118,15 +129,15 @@ function loadSaved(): { seconds: SecondRow[]; events: TelemetryEvent[] } {
 }
 
 function createTelemetry() {
-  const saved = loadSaved();
   const store = writable<TelemetryState>({
     recording: loadRecording(),
     receiving: false,
     latest: null,
     recent: [],
-    seconds: saved.seconds,
-    events: saved.events,
+    seconds: [],
+    events: [],
     hitAt: [],
+    underflowAt: 0,
   });
 
   let started = false;
@@ -139,6 +150,26 @@ function createTelemetry() {
   // against that, so a second's first sample counts too).
   let bucket: { t: number; rows: Sample[]; base?: MonitorStatus } | null = null;
   let dirty = false;
+  // Merged events: count and worst peak since `since`, flushed every
+  // COALESCE_MS or when the link or the module changes.
+  const pending: Record<string, { n: number; peak: number; since: number }> = {};
+
+  function accumulate(kind: string, n: number, peakUs: number) {
+    const p = (pending[kind] ??= { n: 0, peak: 0, since: Date.now() });
+    p.n += n;
+    p.peak = Math.max(p.peak, peakUs);
+  }
+
+  function flushPending(force = false) {
+    const now = Date.now();
+    for (const [kind, p] of Object.entries(pending)) {
+      if (!force && now - p.since < COALESCE_MS) continue;
+      const secs = Math.max(1, Math.round((now - p.since) / 1000));
+      const what = kind === "underflow" ? "underflows" : "blocks";
+      event(kind, `+${p.n} ${what} in ${secs} s; worst peak ${p.peak} us`);
+      delete pending[kind];
+    }
+  }
 
   function event(kind: string, detail = "") {
     store.update((st) => ({
@@ -225,20 +256,21 @@ function createTelemetry() {
     } else {
       if (s.uptimeS + 2 < prev.s.uptimeS)
         event("restart", `module restarted; cause: ${RESET_CAUSES[s.lastReset]}`);
-      if (s.underflows > prev.s.underflows)
-        event(
-          "underflow",
-          `+${s.underflows - prev.s.underflows} (total ${s.underflows}); peak ${s.peakUs} us`,
-        );
+      if (s.underflows > prev.s.underflows) {
+        accumulate("underflow", s.underflows - prev.s.underflows, s.peakUs);
+        store.update((x) => ({ ...x, underflowAt: now }));
+      }
       if (s.slowBlocks > prev.s.slowBlocks)
-        event("over budget", `+${s.slowBlocks - prev.s.slowBlocks} blocks; peak ${s.peakUs} us`);
+        accumulate("over budget", s.slowBlocks - prev.s.slowBlocks, s.peakUs);
       if (s.audioOk !== prev.s.audioOk)
         event("audio", s.audioOk ? "running again" : "stopped");
       if (s.ble !== prev.s.ble)
         event("bluetooth", `${BLE_STATES[prev.s.ble]} -> ${BLE_STATES[s.ble]}`);
     }
 
-    const hitAt = [...st.hitAt];
+    flushPending();
+
+    const hitAt = [...get(store).hitAt];
     sample.parts.forEach((p, i) => {
       if (prev && prev.parts[i] && p.hits !== prev.parts[i].hits) hitAt[i] = now;
     });
@@ -263,12 +295,12 @@ function createTelemetry() {
   }
 
   function save() {
-    if (!dirty) return;
+    if (!dirty || !moduleId) return;
     dirty = false;
     const st = get(store);
     try {
       localStorage.setItem(
-        STORAGE_KEY,
+        STORAGE_PREFIX + moduleId,
         JSON.stringify({ seconds: st.seconds, events: st.events }),
       );
     } catch {
@@ -289,6 +321,7 @@ function createTelemetry() {
     midi.subscribe((m) => {
       if (m.connected === connected) return;
       connected = m.connected;
+      flushPending(true);
       event("link", connected ? `connected (${m.transport})` : "disconnected");
       prev = null;
       if (connected) renew();
@@ -296,8 +329,24 @@ function createTelemetry() {
 
     activeModule.subscribe((m) => {
       if (m.id === moduleId) return;
+      // Close out the old module's record, then switch to the new one's.
+      flushPending(true);
+      closeBucket();
+      dirty = true;
+      save();
       moduleId = m.id;
+      const saved = loadSaved(m.id);
+      bucket = null;
       prev = null;
+      store.update((st) => ({
+        ...st,
+        latest: null,
+        recent: [],
+        hitAt: [],
+        underflowAt: 0,
+        seconds: saved.seconds,
+        events: saved.events,
+      }));
       if (connected) renew();
     });
 
@@ -339,6 +388,7 @@ function createTelemetry() {
   function clear() {
     bucket = null;
     prev = null;
+    for (const k of Object.keys(pending)) delete pending[k];
     store.update((st) => ({ ...st, recent: [], seconds: [], events: [], latest: null }));
     dirty = true;
     save();
@@ -353,7 +403,7 @@ function createTelemetry() {
     const L: string[] = [];
     L.push("# Alloy Controller debug report");
     L.push(`Generated:  ${iso(Date.now())} (UTC)`);
-    L.push(`Module:     ${mod.name} (${mod.id})${m.moduleAnswered ? "" : " — not answering"}`);
+    L.push(`Module:     ${mod.name} (${mod.id})${m.moduleAnswered ? "" : " — not answering"}; history below is this module's only`);
     L.push(
       `Firmware:   ${m.firmware ? `${formatFirmwareVersion(m.firmware)}${m.firmware.wireless ? ", Pico 2 W" : ", Pico 2"}` : "unknown"}`,
     );
