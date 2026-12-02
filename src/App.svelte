@@ -29,9 +29,14 @@
   import PresetManager from "./components/PresetManager.svelte";
   import StatusPanel from "./components/StatusPanel.svelte";
   import { telemetry } from "./lib/telemetry";
+  import StrikeTriggers from "./components/StrikeTriggers.svelte";
+  import { strikeSettings } from "./lib/strikeSettings";
   // Recording runs whenever a module is connected, with the Status panel open
   // or not: the history is for the dropout someone noticed ten minutes ago.
   telemetry.start();
+  // Alloy Strike's note map and trigger settings: asks the module for them
+  // when one connects, and follows every change and preset recall.
+  strikeSettings.start();
   import FirmwareUpdater from "./components/FirmwareUpdater.svelte";
   import ManualOverlay from "./components/ManualOverlay.svelte";
   import MidiMonitor from "./components/MidiMonitor.svelte";
@@ -92,6 +97,7 @@
     keyboard: false,
     settings: false,
     status: false,
+    triggers: false,
     matrix: false,
   });
 
@@ -110,6 +116,7 @@
     "presets",
     "settings",
     "status",
+    "triggers",
   ] as const satisfies readonly Utility[];
 
   const isRailPanel = (u: Utility): u is (typeof RAIL_PANELS)[number] =>
@@ -142,7 +149,7 @@
   // bottom dock instead, where it has the width it wants; `utility.keyboard`
   // still toggles it, so the toolbar button works either way.
   const railOpen = $derived(
-    utility.presets || utility.settings || utility.status,
+    utility.presets || utility.settings || utility.status || utility.triggers,
   );
 
   // ── Keep screen awake (M80) ────────────────────────────────────────────────
@@ -1105,6 +1112,15 @@
         onclick={() => toggleUtility("keyboard")}
         >{isDrumModule ? "Pads" : "Keyboard"}</button
       >
+      {#if isDrumModule}
+        <button
+          class="bar-btn"
+          class:on={utility.triggers}
+          aria-pressed={utility.triggers}
+          title="Each part's MIDI note, velocity and trigger source"
+          onclick={() => toggleUtility("triggers")}>Triggers</button
+        >
+      {/if}
       <button
         class="bar-btn"
         class:on={utility.presets}
@@ -1176,6 +1192,7 @@
           utility.presets = false;
           utility.settings = false;
           utility.status = false;
+          utility.triggers = false;
         }}
       ></div>
       <aside class="dock-rail">
@@ -1271,6 +1288,31 @@
                   not in presets.
                 </small>
               {/if}
+              {#if $strikeSettings}
+                <h4 class="settings-group">Wireless</h4>
+                <label class="setting-toggle">
+                  <input
+                    type="checkbox"
+                    checked={!$strikeSettings.bluetoothOff}
+                    disabled={!$midi.deviceConnected}
+                    onchange={(e) =>
+                      strikeSettings.patch({
+                        bluetoothOff: !(e.currentTarget as HTMLInputElement)
+                          .checked,
+                      })}
+                  />
+                  <span>
+                    Bluetooth MIDI
+                    <small>
+                      Off keeps the radio unstarted, which frees a little audio
+                      time and silences it in a crowded rack; USB and TRS MIDI
+                      are unaffected. Takes effect after the module restarts.
+                      Saved on the module, not in presets. A board without a
+                      radio has none to switch.
+                    </small>
+                  </span>
+                </label>
+              {/if}
               {#if wakeLockSupported}
                 <h4 class="settings-group">Display</h4>
                 <label class="setting-toggle">
@@ -1287,6 +1329,11 @@
               <h4 class="settings-group">Firmware</h4>
               <FirmwareUpdater />
             </div>
+          </DockPanel>
+        {/if}
+        {#if utility.triggers}
+          <DockPanel title="Triggers" onclose={() => (utility.triggers = false)}>
+            <StrikeTriggers />
           </DockPanel>
         {/if}
         {#if utility.status}

@@ -22,6 +22,9 @@ import {
  *     0x03  APPLY_PATCH   — host → device: apply these CC pairs
  *     0x0B  MONITOR       — host → device: subscribe to STATUS
  *     0x0C  STATUS        — device → host: live health (parseStatus below)
+ *     0x0D  REQUEST_SETTINGS — host → device: ask for the module's settings
+ *     0x0E  SETTINGS      — both ways: the module's own settings body (Alloy
+ *                           Strike's is in lib/strikeSettings.ts)
  *
  * Serial dump format:
  *   send "dump\r\n", device responds:
@@ -61,6 +64,8 @@ export const SysexCmd = {
   SET_CLOCK_JACKS: 0x0a, // host → device: expander clock (arg0 = in PPQN 1/2/4/24, arg1 = out division)
   MONITOR: 0x0b, // host → device: subscribe to STATUS (arg0 = 1 on / 0 off, arg1 = rate Hz 1-20)
   STATUS: 0x0c, // device → host: health numbers + the module's own section
+  REQUEST_SETTINGS: 0x0d, // host → device: send the module's settings
+  SETTINGS: 0x0e, // both ways: the module's settings body (first byte = its format)
 } as const;
 
 /**
