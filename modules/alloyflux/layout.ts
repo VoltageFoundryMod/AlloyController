@@ -5,7 +5,7 @@
 import type { PanelLayout } from "../../src/lib/panelLayout";
 
 /**
- * AlloyFlux — three bands of twelve columns.
+ * Alloy Flux — three bands of twelve columns.
  *
  * Order follows the signal, left to right and top to bottom: what the voice
  * is, then the oscillators, how they move, the envelope shaping them, the

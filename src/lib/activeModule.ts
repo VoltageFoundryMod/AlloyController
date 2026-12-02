@@ -10,7 +10,7 @@
  *
  * With nothing connected the page shows the last module it saw, remembered in
  * localStorage across sessions, and a browser that has never connected to
- * anything opens on AlloyFlux.
+ * anything opens on Alloy Flux.
  *
  * There is deliberately no build-time module: a build flag picking only the
  * name a never-connected page shows would look like it selected a target and

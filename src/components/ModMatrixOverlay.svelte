@@ -50,7 +50,7 @@
    * the shape the earlier list-of-routings rendering could not show.
    *
    * Nothing here is module-specific: rows, columns and their option lists are
-   * all read out of PARAM_MAP by name, so AlloyFlux's nine sources and Alloy
+   * all read out of PARAM_MAP by name, so Alloy Flux's nine sources and Alloy
    * Coil's ten arrive without a branch.
    */
   import type { CCParam } from "../lib/paramMap";

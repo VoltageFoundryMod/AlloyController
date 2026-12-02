@@ -46,7 +46,7 @@ float valueToPos(const ParamSpec& s, float value);
 /**
  * Control position → the CC byte that carries it.
  *
- * `ccLo`/`ccHi` are a *sub-range*: AlloyFlux's transpose lives in CC 0–48, so
+ * `ccLo`/`ccHi` are a *sub-range*: Alloy Flux's transpose lives in CC 0–48, so
  * full travel is 48 steps and not 127. Everything else spans the full byte.
  */
 int posToCC(const ParamSpec& s, float pos);

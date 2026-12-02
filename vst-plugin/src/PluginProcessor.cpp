@@ -118,7 +118,7 @@ int AlloyControllerProcessor::paramForCC(int ccNumber) const
     {
         const auto& s = alloy::kParamSpecs[i];
         // ⚠️ Scoped to the bound module. The two modules reuse CC numbers for
-        // different controls — CC 74 is AlloyFlux's Cutoff and Alloy Coil's
+        // different controls — CC 74 is Alloy Flux's Cutoff and Alloy Coil's
         // Feedback LPF — so an unscoped lookup would move the wrong parameter
         // in the half that is inert.
         if(s.cc == ccNumber && module == juce::String(s.module))

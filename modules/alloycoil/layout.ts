@@ -9,7 +9,7 @@ import type { PanelLayout } from "../../src/lib/panelLayout";
  *
  * The feedback loop is the instrument here: gain and body are what you play,
  * and the two filters are how you keep the loop from running away. They are
- * sized accordingly. Thirteen parameters against AlloyFlux's forty, so the
+ * sized accordingly. Thirteen parameters against Alloy Flux's forty, so the
  * sections are wider per control rather than more numerous.
  *
  * Every section stretches. Left to hug their contents, the ones carrying a
@@ -68,7 +68,7 @@ export const layout: PanelLayout = {
       stretch: true,
       controls: [
         { name: "echosend", size: "lg", label: "Send" },
-        // Same pair as AlloyFlux's delay TIME — one echo vocabulary, two
+        // Same pair as Alloy Flux's delay TIME — one echo vocabulary, two
         // modules.
         { name: "echotime", label: "Time", icons: ["echo-near", "echo-far"] },
         { name: "echofb", label: "Feedback" },

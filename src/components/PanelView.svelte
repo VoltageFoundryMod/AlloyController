@@ -47,9 +47,9 @@
    * ⚠ This was a fixed 820 px breakpoint and that was wrong twice over.
    *
    * It was a guess rather than a measurement: the frame only scrolls once the
-   * fit falls under MIN_SCALE, which for AlloyFlux's 1900-unit stage is
+   * fit falls under MIN_SCALE, which for Alloy Flux's 1900-unit stage is
    * 1178 px and for Alloy Coil's 1050-unit one is 651 px. One number cannot be
-   * right for both, and 820 was right for neither — it left AlloyFlux
+   * right for both, and 820 was right for neither — it left Alloy Flux
    * scrolling horizontally between 820 and 1178, which is exactly where a
    * **phone in landscape** sits at ~844 px. The complaint that started this
    * was a landscape phone showing the desktop panel.
@@ -211,7 +211,7 @@
 
   // The inline diagrams need a handful of specific parameters. Resolving them
   // by name rather than by CC number is what keeps them module-safe: CC 92 is
-  // AlloyFlux's COLOR and Alloy Coil's revdecay.
+  // Alloy Flux's COLOR and Alloy Coil's revdecay.
   const ccOf = $derived(new Map(map.map((p) => [p.name, p.cc] as const)));
 
   /** Current float value of a named slider param, or `fallback`. */

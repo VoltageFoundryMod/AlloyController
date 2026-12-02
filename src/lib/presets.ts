@@ -1,7 +1,7 @@
 /**
  * Preset store — manages 13 preset slots locally in the browser
  * and syncs to the device via serial `config save/load` commands
- * or, if only MIDI is connected, via AlloyFlux SysEx preset commands.
+ * or, if only MIDI is connected, via Alloy Flux SysEx preset commands.
  *
  * Slot 0 = live auto-save state (device-side).
  * Slots 1-12 = user presets saved on the device; browser holds a name cache.
@@ -27,7 +27,7 @@ export interface PresetSlot {
 
 // Slot names are per module: the slots live in each module's own flash, so
 // "Preset 3" on an Alloy Coil has nothing to do with "Preset 3" on an
-// AlloyFlux.  A single shared key would show one module's names against the
+// Alloy Flux.  A single shared key would show one module's names against the
 // other's patches.
 const storageKey = (moduleId: string) => `${moduleId}-preset-names`;
 

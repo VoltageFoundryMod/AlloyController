@@ -202,7 +202,7 @@ parameter list is fixed at instantiation — hosts tolerate a title change, but
 adding or removing parameters at runtime is not something to rely on, so "one
 plugin that follows the answering module" cannot mean a list that changes when
 it does. Nor can the modules share parameters by CC number: the same CC is a
-different control in AlloyFlux than in Alloy Coil. So the plugin declares all of
+different control in Alloy Flux than in Alloy Coil. So the plugin declares all of
 them up front, namespaced by module — `flux.<name>`, `coil.<name>` and
 `fathom.<name>`, 80 + 56 + 12 = 148 as of M95 — and the inactive modules' rows
 are inert. The cost is a longer parameter list in the host's browser; the gain
@@ -374,7 +374,7 @@ and is not.
 
 ## Several instances in one session
 
-A session with an AlloyFlux and an Alloy Coil in the rack wants two instances of
+A session with an Alloy Flux and an Alloy Coil in the rack wants two instances of
 the plugin, each bound to one module, each on its own MIDI channel and its own
 track. This is the normal case, not an edge case, and it has to work.
 
@@ -444,7 +444,7 @@ That leaves the other direction, and it is the direction that matters more.
 
 ⚠️ **Every state-changing command is addressed by type alone.** A broadcast is
 refused for anything but `REQUEST_DUMP`, so commands must carry a real signature
-— and the signature says `'A','F'`, not _which_ AlloyFlux. On a shared port with
+— and the signature says `'A','F'`, not _which_ Alloy Flux. On a shared port with
 two same-type modules, `APPLY_PATCH`, `PRESET_SAVE`, `PRESET_LOAD`,
 `PRESET_RESET` and `SET_MIDI_CHANNEL` all reach both. Recalling a preset in one
 instance recalls it on the other module too; setting one instance's channel sets

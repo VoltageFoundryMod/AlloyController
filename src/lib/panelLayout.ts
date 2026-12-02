@@ -118,7 +118,7 @@ export interface PanelLayout {
   /**
    * Design width of the stage in px, which PanelView scales to the window.
    *
-   * Per module, because it sets the density: AlloyFlux's forty parameters need
+   * Per module, because it sets the density: Alloy Flux's forty parameters need
    * room, Alloy Coil's twelve do not, and giving the small module the wide
    * stage just spread five sections thin. A narrower stage for a smaller
    * module simply zooms up further.

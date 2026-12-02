@@ -11,7 +11,7 @@ import {
  * SysEx format  (body between F0 and F7, all bytes 7-bit safe):
  *   7D 41 46 <cmd> [cc0 val0 cc1 val1 ...]
  *   7D      = non-commercial manufacturer ID
- *   41 46   = the module's device signature ('A','F' AlloyFlux; 'A','C' Alloy Coil;
+ *   41 46   = the module's device signature ('A','F' Alloy Flux; 'A','C' Alloy Coil;
  *             'A','H' Alloy Fathom)
  *   7F 7F   = wildcard: every module answers, REQUEST_DUMP only.  Used to
  *             discover which module is on the port — the PATCH_DUMP that comes
