@@ -57,9 +57,7 @@
       .join(" ");
   });
 
-  const recentUnderflow = $derived(
-    $telemetry.events.some((e) => e.kind === "underflow" && now - e.t < 5000),
-  );
+  const recentUnderflow = $derived(now - $telemetry.underflowAt < 5000);
   const lastEvents = $derived($telemetry.events.slice(-SHOW_EVENTS).reverse());
 
   let copied = $state<"" | "ok" | "fail">("");
@@ -105,8 +103,8 @@
   {:else if !s || !fresh}
     <p class="note">
       {#if now - openedAt > SILENT_MS || s}
-        No status from this module. Its firmware does not report one yet: Alloy
-        Strike does, and the other modules will follow.
+        No status from this module. Its firmware predates the monitor: update it
+        (Settings → Firmware) to see live status here.
       {:else}
         Waiting for the module…
       {/if}
@@ -138,6 +136,15 @@
         <span>{s.blockUs} / {s.peakUs} µs of {s.budgetUs}</span>
         <span>last {LIVE_MS / 1000} s</span>
       </div>
+      {#if latest?.driver}
+        <div
+          class="row small dim"
+          title="Longest render (the engine) and longest hand-off to the I2S library (the driver) since the last update: which of the two a slow block was"
+        >
+          <span>render ≤ {latest.driver.renderUs} µs</span>
+          <span>I2S write ≤ {latest.driver.writeUs} µs</span>
+        </div>
+      {/if}
     </div>
 
     <dl class="facts">
@@ -151,6 +158,10 @@
       <dd>{BLE_STATES[s.ble]}</dd>
       <dt>Last reset</dt>
       <dd class:warn={s.lastReset !== 0}>{RESET_CAUSES[s.lastReset]}</dd>
+      {#each latest?.info ?? [] as it (it.label)}
+        <dt>{it.label}</dt>
+        <dd class:warn={it.warn}>{it.value}</dd>
+      {/each}
     </dl>
 
     {#if latest && latest.parts.length}
