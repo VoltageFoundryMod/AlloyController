@@ -1,5 +1,5 @@
 /**
- * Web Serial connection layer — talks to the AlloyFlux serial console.
+ * Web Serial connection layer — talks to the Alloy Flux serial console.
  *
  * Used for:
  *  - `config save [slot]` / `config load [slot]` / `config reset`

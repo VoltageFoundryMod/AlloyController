@@ -33,7 +33,7 @@ const TABLES: Readonly<Record<string, ModuleParams>> = Object.fromEntries(
   REGISTRY.map((m) => [m.info.id, { PARAM_MAP: m.params }]),
 );
 
-/** Tables for a module id. Falls back to AlloyFlux rather than throwing. */
+/** Tables for a module id. Falls back to Alloy Flux rather than throwing. */
 export function paramsFor(moduleId: string): ModuleParams {
   return TABLES[moduleId] ?? TABLES.alloyflux ?? Object.values(TABLES)[0];
 }

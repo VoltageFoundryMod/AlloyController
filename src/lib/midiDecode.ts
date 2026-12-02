@@ -3,7 +3,7 @@
  *
  * Turns raw bytes into something readable at a glance — "CC 74  Filter Cutoff
  * = 64" rather than "B0 4A 40".  Parameter names come from PARAM_MAP, so the
- * monitor stays in step with the CC map automatically; AlloyFlux SysEx is
+ * monitor stays in step with the CC map automatically; Alloy Flux SysEx is
  * decoded against the same command table the transport uses.
  */
 

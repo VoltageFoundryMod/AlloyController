@@ -1,6 +1,6 @@
 {
   "id": "alloyflux",
-  "name": "AlloyFlux",
+  "name": "Alloy Flux",
   "sysex": "AF",
   "paramNs": "flux",
   "firmware": "AlloyFlux",

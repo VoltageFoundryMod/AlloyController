@@ -1115,7 +1115,7 @@ struct ParamModule
 };
 
 static const ParamModule kParamModules[] = {
-    { "flux"  , "AlloyFlux" },
+    { "flux"  , "Alloy Flux" },
     { "coil"  , "Alloy Coil" },
     { "fathom", "Alloy Fathom" },
     { "strike", "Alloy Strike" },

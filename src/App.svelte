@@ -607,7 +607,7 @@
       // deliberate act: "Sync to web" from a module's context menu, or a preset
       // recall on the module itself. Refusing it would marry the page to
       // whichever module happened to answer first — with a rack holding both an
-      // AlloyFlux and an Alloy Coil, a coin toss the user could not overrule,
+      // Alloy Flux and an Alloy Coil, a coin toss the user could not overrule,
       // and the other module's CC feedback decoded against the wrong map.
       if (!done && ownerId && patch.module.id !== ownerId) return;
       ownerId = patch.module.id;
@@ -823,7 +823,7 @@
   );
 
   // ── Per-slider overrides ─────────────────────────────────────────────────
-  // Both of the above encode AlloyFlux's voice-mode semantics, which mean
+  // Both of the above encode Alloy Flux's voice-mode semantics, which mean
   // nothing on another module. Keyed by param *name*, which params.json calls
   // out as the stable API, and gated on the module too: keyed by CC number,
   // Alloy Coil's revdecay (also CC 92) would show COLOR's "FM depth" hint.

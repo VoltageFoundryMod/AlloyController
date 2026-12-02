@@ -36,7 +36,7 @@ export const layout: PanelLayout = {
       span: 3,
       stretch: true,
       controls: [
-        // ANIMATE does what MOTION does on AlloyFlux — movement, deeper as it
+        // ANIMATE does what MOTION does on Alloy Flux — movement, deeper as it
         // turns — so it borrows MOTION's glyphs, as LFO RATE borrows DRIFT
         // RATE's. One vocabulary across the platform.
         {

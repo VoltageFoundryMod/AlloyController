@@ -151,7 +151,7 @@ int main()
             }
 
             // ⚠️ Deliberately NOT a check that the bands cover all 128 values.
-            // AlloyFlux's `scale` is a 15-entry quantizer table of one-wide
+            // Alloy Flux's `scale` is a 15-entry quantizer table of one-wide
             // bands, so CC 15-127 belong to no option at all — and that is
             // correct: those bytes are meaningless for that parameter, and
             // `optionForCC` returning -1 is what makes the processor ignore

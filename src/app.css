@@ -1,4 +1,4 @@
-/* AlloyFlux Web Configurator — global reset & theme
+/* Alloy Flux Web Configurator — global reset & theme
  *
  * The palette is lifted from the physical panel artwork (panel-src/*.svg and
  * docs/design/Panel-ConceptArt.png) rather than invented here, so the app and
@@ -32,7 +32,7 @@
   --pointer: #eef2f6;
 
   /* LED ladder, in panel order (drift -> peak), plus a sixth so the longest
-     ladder — AlloyFlux's six voice modes — and the FX chain's six blocks each
+     ladder — Alloy Flux's six voice modes — and the FX chain's six blocks each
      get their own colour instead of wrapping back onto the first. */
   --led-1: #b46ad0;
   --led-2: #5c8ff0;
