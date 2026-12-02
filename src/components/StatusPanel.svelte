@@ -136,6 +136,15 @@
         <span>{s.blockUs} / {s.peakUs} µs of {s.budgetUs}</span>
         <span>last {LIVE_MS / 1000} s</span>
       </div>
+      {#if latest?.driver}
+        <div
+          class="row small dim"
+          title="Longest render (the engine) and longest hand-off to the I2S library (the driver) since the last update: which of the two a slow block was"
+        >
+          <span>render ≤ {latest.driver.renderUs} µs</span>
+          <span>I2S write ≤ {latest.driver.writeUs} µs</span>
+        </div>
+      {/if}
     </div>
 
     <dl class="facts">
@@ -149,6 +158,10 @@
       <dd>{BLE_STATES[s.ble]}</dd>
       <dt>Last reset</dt>
       <dd class:warn={s.lastReset !== 0}>{RESET_CAUSES[s.lastReset]}</dd>
+      {#each latest?.info ?? [] as it (it.label)}
+        <dt>{it.label}</dt>
+        <dd class:warn={it.warn}>{it.value}</dd>
+      {/each}
     </dl>
 
     {#if latest && latest.parts.length}

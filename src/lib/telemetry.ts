@@ -27,6 +27,7 @@
 import { get, writable } from "svelte/store";
 import { midi } from "./midi";
 import { activeModule, currentModule } from "./activeModule";
+import { paramsFor } from "./paramMap";
 import {
   formatFirmwareVersion,
   parseStatus,
@@ -60,10 +61,35 @@ export interface PartSample {
   sounding: boolean;
 }
 
+/** The driver's split of a block (voice modules' sections): the longest
+ *  render and the longest I2S write since the previous STATUS. */
+export interface DriverSplit {
+  renderUs: number;
+  writeUs: number;
+}
+
+/** A module-specific fact, for the panel and the report. */
+export interface InfoItem {
+  label: string;
+  value: string;
+  warn?: boolean;
+}
+
+/** A module-specific number, kept per second (summed or maxed) and written
+ *  to the report's CSV as its own column. */
+export interface Metric {
+  key: string;
+  value: number;
+  agg: "max" | "sum";
+}
+
 export interface Sample {
   t: number; // Date.now()
   s: MonitorStatus;
   parts: PartSample[];
+  driver: DriverSplit | null;
+  info: InfoItem[];
+  metrics: Metric[];
 }
 
 /** One second, summarised. Deltas are what that second added. */
@@ -80,6 +106,9 @@ export interface SecondRow {
   ble: number;
   audioOk: boolean;
   parts: number[]; // per-part peak us
+  renderMax?: number; // voice modules: longest render, us
+  writeMax?: number; //  ... and longest I2S write
+  metrics?: Record<string, number>; // per second, by Metric.agg
 }
 
 export interface TelemetryEvent {
@@ -194,6 +223,47 @@ function createTelemetry() {
 
   // Strike's section, format 1: [1, n], then n x (peak us 14-bit, hits),
   // then a sounding mask.
+  /** Voice modules' sections, format 1 (AlloyPlatform io/AudioMonitor.h):
+   *  [1, render peak 14-bit, write peak 14-bit], then the module's own. */
+  function readVoiceSection(extra: Uint8Array): {
+    driver: DriverSplit | null;
+    info: InfoItem[];
+    metrics: Metric[];
+  } {
+    const metrics: Metric[] = [];
+    if (extra.length < 5 || extra[0] !== 1) return { driver: null, info: [], metrics };
+    const driver = {
+      renderUs: ((extra[1] & 0x7f) << 7) | (extra[2] & 0x7f),
+      writeUs: ((extra[3] & 0x7f) << 7) | (extra[4] & 0x7f),
+    };
+    const info: InfoItem[] = [];
+    if (moduleId === "alloyflux" && extra.length >= 7) {
+      // [5] VoiceMode, in the order of the `mode` parameter's options
+      const mode = paramsFor("alloyflux").PARAM_MAP.find((x) => x.name === "mode");
+      info.push({ label: "Voice mode", value: mode?.options?.[extra[5]]?.label ?? `${extra[5]}` });
+      info.push({ label: "Voices holding a note", value: `${extra[6]}` });
+      metrics.push({ key: "notes_held", value: extra[6], agg: "max" });
+    } else if (moduleId === "alloycoil" && extra.length >= 9) {
+      // [5..6] setter pushes since the last STATUS, [7..8] longest smoother
+      // step, us: a slow block with pushes and a long step is the knobs.
+      // [9..10] longest single engine frame, us: a slow block with one long
+      // frame is a stall, not DSP.
+      const n14 = (i: number) => ((extra[i] & 0x7f) << 7) | (extra[i + 1] & 0x7f);
+      const pushes = n14(5);
+      const stepUs = n14(7);
+      info.push({ label: "Knob setter pushes", value: pushes ? `${pushes}` : "none (settled)", warn: pushes > 0 });
+      info.push({ label: "Longest smoother step", value: `${stepUs} µs`, warn: stepUs > 100 });
+      metrics.push({ key: "setter_pushes", value: pushes, agg: "sum" });
+      metrics.push({ key: "smoother_step_max_us", value: stepUs, agg: "max" });
+      if (extra.length >= 11) {
+        const frameUs = n14(9);
+        info.push({ label: "Longest engine frame", value: `${frameUs} µs`, warn: frameUs > 60 });
+        metrics.push({ key: "engine_frame_max_us", value: frameUs, agg: "max" });
+      }
+    }
+    return { driver, info, metrics };
+  }
+
   function readParts(extra: Uint8Array): PartSample[] {
     if (moduleId !== "alloystrike" || extra.length < 2 || extra[0] !== 1) return [];
     const n = extra[1];
@@ -228,6 +298,19 @@ function createTelemetry() {
       slow: 0,
       ble: last.ble,
       audioOk: rows.every((r) => r.s.audioOk),
+      ...(rows.some((r) => r.driver)
+        ? {
+            renderMax: Math.max(...rows.map((r) => r.driver?.renderUs ?? 0)),
+            writeMax: Math.max(...rows.map((r) => r.driver?.writeUs ?? 0)),
+          }
+        : {}),
+      metrics: (() => {
+        const m: Record<string, number> = {};
+        for (const r of rows)
+          for (const x of r.metrics)
+            m[x.key] = x.agg === "sum" ? (m[x.key] ?? 0) + x.value : Math.max(m[x.key] ?? 0, x.value);
+        return Object.keys(m).length ? m : undefined;
+      })(),
       parts: Array.from({ length: nParts }, (_, i) =>
         Math.max(...rows.map((r) => r.parts[i]?.peakUs ?? 0)),
       ),
@@ -245,7 +328,8 @@ function createTelemetry() {
     const st = get(store);
     if (!st.recording && !panelOpen) return;
     const now = Date.now();
-    const sample: Sample = { t: now, s, parts: readParts(s.extra) };
+    const voice = readVoiceSection(moduleId === "alloystrike" ? new Uint8Array() : s.extra);
+    const sample: Sample = { t: now, s, parts: readParts(s.extra), ...voice };
 
     // What changed since the previous STATUS.
     if (!prev) {
@@ -394,6 +478,13 @@ function createTelemetry() {
     save();
   }
 
+  /** Metric columns present in any row, in first-seen order. */
+  function metricKeys(rows: SecondRow[]): string[] {
+    const keys: string[] = [];
+    for (const r of rows) for (const k of Object.keys(r.metrics ?? {})) if (!keys.includes(k)) keys.push(k);
+    return keys;
+  }
+
   /** The whole record as text: header, summary, events, per-second CSV. */
   function buildReport(): string {
     const st = get(store);
@@ -419,6 +510,9 @@ function createTelemetry() {
       L.push(`Underflows ${s.underflows}, blocks over budget ${s.slowBlocks}, Bluetooth ${BLE_STATES[s.ble]}`);
       if (st.latest!.parts.length)
         L.push(`Parts peak us: ${st.latest!.parts.map((p, i) => `${i + 1}:${p.peakUs}`).join(" ")}`);
+      if (st.latest!.driver)
+        L.push(`Driver: longest render ${st.latest!.driver.renderUs} us, longest I2S write ${st.latest!.driver.writeUs} us`);
+      for (const it of st.latest!.info) L.push(`${it.label}: ${it.value}`);
     } else L.push("No status received.");
     L.push("");
 
@@ -434,6 +528,14 @@ function createTelemetry() {
       const nParts = rows[rows.length - 1].parts.length;
       if (nParts)
         L.push(`Worst per part, us: ${Array.from({ length: nParts }, (_, i) => `${i + 1}:${Math.max(...rows.map((r) => r.parts[i] ?? 0))}`).join(" ")}`);
+      if (rows.some((r) => r.renderMax !== undefined))
+        L.push(`Worst render ${Math.max(...rows.map((r) => r.renderMax ?? 0))} us, worst I2S write ${Math.max(...rows.map((r) => r.writeMax ?? 0))} us`);
+      for (const k of metricKeys(rows))
+        L.push(
+          k.endsWith("_us") || k.includes("max")
+            ? `Worst ${k}: ${Math.max(...rows.map((r) => r.metrics?.[k] ?? 0))}`
+            : `Total ${k}: ${rows.reduce((a, r) => a + (r.metrics?.[k] ?? 0), 0)}`,
+        );
     } else L.push("Nothing recorded.");
     L.push("");
 
@@ -443,14 +545,20 @@ function createTelemetry() {
 
     L.push("## Per-second history (CSV)");
     const nParts = rows.length ? rows[rows.length - 1].parts.length : 0;
+    const split = rows.some((r) => r.renderMax !== undefined);
+    const mkeys = metricKeys(rows);
     L.push(
       ["time_utc", "n", "block_avg_us", "block_max_us", "peak_max_us", "budget_us", "latency_us", "underflows_added", "over_budget_added", "ble", "audio_ok"]
+        .concat(split ? ["render_max_us", "write_max_us"] : [])
+        .concat(mkeys)
         .concat(Array.from({ length: nParts }, (_, i) => `part${i + 1}_peak_us`))
         .join(","),
     );
     for (const r of rows)
       L.push(
-        [iso(r.t * 1000), r.n, r.blockAvg, r.blockMax, r.peakMax, r.budget, r.latency, r.underflows, r.slow, BLE_STATES[r.ble], r.audioOk ? 1 : 0]
+        ([iso(r.t * 1000), r.n, r.blockAvg, r.blockMax, r.peakMax, r.budget, r.latency, r.underflows, r.slow, BLE_STATES[r.ble], r.audioOk ? 1 : 0] as (string | number)[])
+          .concat(split ? [r.renderMax ?? "", r.writeMax ?? ""] : [])
+          .concat(mkeys.map((k) => r.metrics?.[k] ?? ""))
           .concat(r.parts)
           .join(","),
       );
