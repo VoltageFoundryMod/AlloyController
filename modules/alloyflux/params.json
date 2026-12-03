@@ -1,6 +1,6 @@
 {
   "$comment": [
-    "Single source of truth for AlloyFlux's externally-controllable parameters.",
+    "Single source of truth for Alloy Flux's externally-controllable parameters.",
     "",
     "Generated consumers (run `make params` after editing, and commit the output",
     "so a normal build never needs Python):",
@@ -967,7 +967,7 @@
       "$comment": [
         "The LFO the matrix can name as a source (M45).",
         "",
-        "⚠ It had no rate of its own before this. AlloyFlux derived it from",
+        "⚠ It had no rate of its own before this. Alloy Flux derived it from",
         "DRIFTSPEED and Alloy Coil from REV DECAY — defensible while it was a",
         "jack utility, and untenable once it became a matrix source, because",
         "setting the modulation rate meant moving the drift or the reverb tail.",

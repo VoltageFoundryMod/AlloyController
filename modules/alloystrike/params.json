@@ -10,7 +10,7 @@
     "",
     "Phase 0 skeleton: enough rows to exercise the CC path, the patch dump and presets.",
     "The full set (per-part engine, macros, bus, pan, ENV OUT, globals) lands with the",
-    "voices in phase 2; docs/firmware.md section 4 has the estimate.",
+    "voices in phase 2; docs/alloystrike/firmware.md section 4 has the estimate.",
     "",
     "The Alloy Controller (VoltageFoundryMod/AlloyController) syncs this file into",
     "its modules/alloystrike/ and generates its own web and VST tables from it. Each",

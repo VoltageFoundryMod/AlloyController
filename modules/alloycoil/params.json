@@ -28,7 +28,7 @@
     "as many independent copies as it has instances — see the note on",
     "fillCoilParams() in include/io/IOBridge.h.",
     "",
-    "CC numbers are chosen to line up with AlloyFlux where the meaning matches",
+    "CC numbers are chosen to line up with Alloy Flux where the meaning matches",
     "(7 volume, 91 reverb mix, 93 echo send, 95 echo mix-ish, 74/75 filters) so",
     "a generic MIDI controller feels familiar across both modules."
   ],
@@ -68,7 +68,7 @@
       "$comment_display": [
         "Stored as a MIDI note, shown as a tuning offset with 0 st at E2 (note",
         "40) — the default, so a fresh patch reads 0. The range is not symmetric",
-        "about it (−24…+32), so 0 sits just left of noon. AlloyFlux's ROOT is",
+        "about it (−24…+32), so 0 sits just left of noon. Alloy Flux's ROOT is",
         "the model: a pitch knob reads as how far it is from its reference."
       ]
     },
@@ -127,7 +127,7 @@
         "FB GAIN until BODY and FB GAIN traded places; see Pot::EXCITE in",
         "io/PanelMap.h for what that swap cost and why it was taken anyway.",
         "",
-        "CC 19 continues the module-specific 16/17/18 block. The AlloyFlux-",
+        "CC 19 continues the module-specific 16/17/18 block. The Alloy Flux-",
         "parallel choice would have been 92, which is COLOR there and is",
         "literally the FM IN attenuverter — but Alloy Coil already spent 92 on",
         "reverb decay, and CC numbers are one namespace across both modules.",
@@ -430,8 +430,8 @@
         "which is the playable version and is what the panel does.",
         "",
         "CC 26, not 20. It was 20 — continuing the module-specific 16/17/18/19",
-        "block — on the stated grounds that 20 was free in AlloyFlux too. That",
-        "stopped being true when AlloyFlux's expander block (M84) took 20-25,",
+        "block — on the stated grounds that 20 was free in Alloy Flux too. That",
+        "stopped being true when Alloy Flux's expander block (M84) took 20-25,",
         "and the collision went unnoticed because nothing checks: each module",
         "is its own firmware, so a CC only ever reaches the one it was sent to,",
         "and the shared namespace is a convenience for generic controllers",
@@ -518,9 +518,9 @@
       "default": 3,
       "$comment": [
         "CC 20 and 23 are the same two parameters, on the same CCs, as",
-        "AlloyFlux's — one expander, one set of controls, whichever module it",
+        "Alloy Flux's — one expander, one set of controls, whichever module it",
         "is bolted to. The *options* differ because the instruments do:",
-        "AlloyFlux offers envelopes and gates, and Alloy Coil has neither.",
+        "Alloy Flux offers envelopes and gates, and Alloy Coil has neither.",
         "",
         "This selects the voltage on the JACK and nothing else. Internal",
         "routing moved to the Modulation matrix (CC 40-51), which can pick the",
@@ -580,7 +580,7 @@
       "$comment": [
         "The LFO the matrix can name as a source (M45).",
         "",
-        "⚠ It had no rate of its own before this. AlloyFlux derived it from",
+        "⚠ It had no rate of its own before this. Alloy Flux derived it from",
         "DRIFTSPEED and Alloy Coil from REV DECAY — defensible while it was a",
         "jack utility, and untenable once it became a matrix source, because",
         "setting the modulation rate meant moving the drift or the reverb tail.",

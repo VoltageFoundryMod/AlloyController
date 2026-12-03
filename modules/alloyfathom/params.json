@@ -50,7 +50,7 @@
       "target": "gFathomParams.pitch",
       "$comment_display": [
         "Stored as a MIDI note (48 = C3), shown as a tuning offset: 0 st at C3,",
-        "the default and noon, ±24 st either side — as AlloyFlux's ROOT reads.",
+        "the default and noon, ±24 st either side — as Alloy Flux's ROOT reads.",
         "A bare note number in semitones (\"48 st\") named nothing; this does.",
         "One CC step is 0.38 st, so CC 64 honestly reads +0.2 st."
       ]
@@ -213,7 +213,7 @@
     {
       "$comment": [
         "Macro (M52) — one knob over every unlocked cell in the grid, as on",
-        "AlloyFlux and Alloy Coil. Default 1.0 is neutral."
+        "Alloy Flux and Alloy Coil. Default 1.0 is neutral."
       ],
       "cc": 9,
       "name": "modmacro",
@@ -335,7 +335,7 @@
       "default": 1,
       "step": 1,
       "$comment": [
-        "CC 27, not AlloyFlux's and Alloy Coil's CC 21: on this module 21 is",
+        "CC 27, not Alloy Flux's and Alloy Coil's CC 21: on this module 21 is",
         "ANIMATE. The Controller finds it by name, so the number is free to",
         "differ. 1 is the mod wheel."
       ]
@@ -394,7 +394,7 @@
         }
       ],
       "$comment": [
-        "Modulation matrix — the same 4 x 4 grid as AlloyFlux and Alloy Coil,",
+        "Modulation matrix — the same 4 x 4 grid as Alloy Flux and Alloy Coil,",
         "on the same CCs (40-63), so a player who knows one knows all three.",
         "",
         "Sources are what this module has without an expander: its two LFOs",
@@ -1138,7 +1138,7 @@
       ],
       "$comment": [
         "The expander's two CV outputs. They carried LFO1 and LFO2 and nothing",
-        "else; the defaults keep exactly that. CC 28/29, not AlloyFlux's and",
+        "else; the defaults keep exactly that. CC 28/29, not Alloy Flux's and",
         "Alloy Coil's 20/23, which are INDEX and Y CV amount here — the",
         "Controller finds these by name and category.",
         "",
