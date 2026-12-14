@@ -34,7 +34,7 @@ export interface PanelControl {
    * How to draw it. Omitted, a slider becomes a knob and a select picks its
    * own shape from its option count (see PanelSelect).
    */
-  control?: "knob" | "segmented" | "ladder" | "dropdown";
+  control?: "knob" | "segmented" | "ladder" | "dropdown" | "catalog";
   /**
    * Visual weight. This is the main tool for making a section say what it is
    * about: `lg` for the one or two controls you actually perform with, `md`
@@ -111,10 +111,25 @@ export interface PanelSectionDef {
    * `controls` claims it, in which case it is drawn inside that column.
    */
   visual?: "fxchain" | "envelope" | "scale" | "filter";
+  /**
+   * The page this section is on, one of PanelLayout.pages. Ignored when the
+   * layout has no pages. A section without one is shown on the first.
+   */
+  page?: string;
   controls: PanelEntry[];
 }
 
 export interface PanelLayout {
+  /**
+   * Pages, in tab order, for a module with too much for one screen. PanelView
+   * shows a tab strip and only the active page's sections, so each page is
+   * shorter and the stage zooms to a larger scale. Omitted: one page, no tabs
+   * (Alloy Flux and Coil, whose panels fit as they are).
+   *
+   * Pages are for the panel's own controls. The preset browser and settings
+   * live in the rail, which is already a page of its own.
+   */
+  pages?: string[];
   /**
    * Design width of the stage in px, which PanelView scales to the window.
    *
@@ -224,6 +239,8 @@ export interface ResolvedSection {
   /** Stretch to the tallest section in the band. */
   stretch: boolean;
   visual?: "fxchain" | "envelope" | "scale" | "filter";
+  /** The page it is on; undefined when the layout has no pages. */
+  page?: string;
   /**
    * A stack has claimed the diagram, so the section must not also draw it
    * across its top — otherwise it appears twice.
@@ -244,6 +261,11 @@ export interface ResolvedSection {
 /** Design width of a module's stage, in px. */
 export function stageWidthFor(moduleId: string): number {
   return LAYOUTS[moduleId]?.stageWidth ?? DEFAULT_STAGE_WIDTH;
+}
+
+/** A module's pages in tab order; empty when its panel is one screen. */
+export function pagesFor(moduleId: string): readonly string[] {
+  return LAYOUTS[moduleId]?.pages ?? [];
 }
 
 export function layoutFor(moduleId: string, map: CCParam[]): ResolvedSection[] {
@@ -321,6 +343,11 @@ export function layoutFor(moduleId: string, map: CCParam[]): ResolvedSection[] {
               ),
               stretch: s.stretch ?? false,
               visual: s.visual,
+              page: layout?.pages?.length
+                ? layout.pages.includes(s.page ?? "")
+                  ? s.page
+                  : layout.pages[0]
+                : undefined,
               visualInStack: entries.some(
                 (e) => e.kind === "stack" && e.visual !== undefined,
               ),
@@ -357,6 +384,11 @@ export function layoutFor(moduleId: string, map: CCParam[]): ResolvedSection[] {
       // Nothing auto-placed carries glyphs — those are authored per control.
       iconRow: false,
       stretch: false,
+      // An unplaced parameter goes on the last page: the first is the one the
+      // module opens on, and a stray control should not push it around.
+      page: layout?.pages?.length
+        ? layout.pages[layout.pages.length - 1]
+        : undefined,
       // Nor does anything auto-placed stack or carry a diagram.
       visualInStack: false,
       items: items.map((r) => ({

@@ -57,7 +57,7 @@ export interface StrikeSettings {
 }
 
 /** The module's own defaults — what a reset leaves. */
-export const DEFAULT_NOTES = [36, 38, 42, 46, 45, 50] as const;
+export const DEFAULT_NOTES = [36, 38, 42, 46, 47, 50] as const;
 
 const clamp = (v: number, lo: number, hi: number) =>
   Math.min(hi, Math.max(lo, Math.round(Number.isFinite(v) ? v : lo)));

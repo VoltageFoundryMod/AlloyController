@@ -31,6 +31,9 @@
   import { telemetry } from "./lib/telemetry";
   import StrikeTriggers from "./components/StrikeTriggers.svelte";
   import { strikeSettings } from "./lib/strikeSettings";
+  import EngineCatalog from "./components/EngineCatalog.svelte";
+  import { engineCatalogPart, closeEngineCatalog } from "./lib/engineCatalog";
+  import { paramId } from "./lib/activeModule";
   // Recording runs whenever a module is connected, with the Status panel open
   // or not: the history is for the dropout someone noticed ten minutes ago.
   telemetry.start();
@@ -862,6 +865,33 @@
     return out;
   });
 
+  // Alloy Strike: the sound each part runs, as the sublabel under its number on
+  // the mixer, so nobody has to remember which part is the snare.
+  let sliderSubs = $derived.by<Record<string, string | undefined>>(() => {
+    if (!isDrumModule) return {};
+    const out: Record<string, string | undefined> = {};
+    for (let n = 1; n <= 6; n++) {
+      const p = PARAM_MAP.find((x) => x.name === `engine${n}`);
+      if (!p?.options) continue;
+      const v = selectValues[p.cc] ?? p.default ?? 0;
+      out[`level${n}`] = p.options.find((o) => v >= o.ccMin && v <= o.ccMax)?.label;
+    }
+    return out;
+  });
+
+  // The engine catalogue picked a sound: send it like the select would have,
+  // and move the select on screen without it sending a second time.
+  function pickEngine(part: number, index: number) {
+    const p = PARAM_MAP.find((x) => x.name === `engine${part}`);
+    const opt = p?.options?.[index];
+    if (!p || !opt) return;
+    const id = paramId(p.name);
+    midi.gesture(id, true);
+    midi.sendCC(p.cc, opt.ccMin);
+    midi.gesture(id, false);
+    selectRefs[p.cc]?.applyCC(opt.ccMin);
+  }
+
   // ── Controls the current mode ignores ─────────────────────────────────────
   // The envelope type picks which set of timing controls is live, and the
   // other set does nothing at all — mirrors CurveEngine.h:
@@ -1174,6 +1204,7 @@
           {sliderHints}
           {sliderDisplays}
           {sliderLabels}
+          {sliderSubs}
           {disabledParams}
         />
       {/key}
@@ -1352,6 +1383,15 @@
 
        Keyed on the module for the reason the panel is: the slots, sources and
        destinations are all read from PARAM_MAP at construction. -->
+  {#if $engineCatalogPart !== null && isDrumModule}
+    <EngineCatalog
+      part={$engineCatalogPart}
+      map={PARAM_MAP}
+      {selectValues}
+      onpick={pickEngine}
+      onclose={closeEngineCatalog}
+    />
+  {/if}
   {#if utility.matrix}
     {#key $activeModule.id}
       <ModMatrixOverlay

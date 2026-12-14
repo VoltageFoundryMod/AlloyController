@@ -3,25 +3,25 @@
    * Drum pads — the bottom drawer's playing surface for Alloy Strike, in place
    * of the keyboard: one pad per part, sending that part's note.
    *
-   * The notes are the firmware's default map (kPartNote in the AlloyStrike
-   * repo, firmware/module/src/module_hooks.cpp): GM kick, snare, closed hat,
-   * open hat and two percussion notes. When the note map becomes a per-part
-   * parameter, read it from the patch instead of this table.
+   * The notes are the module's note map (strikeSettings, edited in the Triggers
+   * panel); until it has reported one, the firmware's defaults.
    *
    * Keys 1-6 play the pads (the keyboard uses the digit row for velocity, but
    * the two never share the drawer). Drums are one-shots, so a pad sends its
    * Note Off straight away; the firmware ignores it anyway.
    */
   import { midi } from "../lib/midi";
+  import { DEFAULT_NOTES, strikeSettings } from "../lib/strikeSettings";
 
-  const PARTS: readonly { note: number; name: string }[] = [
-    { note: 36, name: "Kick" },
-    { note: 38, name: "Snare" },
-    { note: 42, name: "Hat" },
-    { note: 46, name: "Open hat" },
-    { note: 45, name: "Tom" },
-    { note: 49, name: "Rim" },
-  ];
+  // Names only; the notes are the module's own map when it has reported one
+  // (strikeSettings, from the Triggers panel), its defaults until then.
+  const NAMES = ["Kick", "Snare", "Hat", "Open hat", "Tom", "Rim"] as const;
+  const PARTS = $derived(
+    NAMES.map((name, i) => ({
+      name,
+      note: $strikeSettings?.note[i] ?? DEFAULT_NOTES[i],
+    })),
+  );
 
   const NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
   // C3 = 60, the convention most DAWs use, so 36 reads "C1" as it does there.
