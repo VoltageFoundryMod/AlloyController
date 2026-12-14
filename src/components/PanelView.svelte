@@ -80,7 +80,7 @@
    */
   import type { CCParam } from "../lib/paramMap";
   import type { PanelControl, ResolvedSection } from "../lib/panelLayout";
-  import { layoutFor, stageWidthFor } from "../lib/panelLayout";
+  import { layoutFor, pagesFor, stageWidthFor } from "../lib/panelLayout";
   import Knob from "./panel/Knob.svelte";
   import PanelSelect from "./panel/PanelSelect.svelte";
   import PanelSection from "./panel/PanelSection.svelte";
@@ -99,6 +99,7 @@
     sliderHints = {},
     sliderDisplays = {},
     sliderLabels = {},
+    sliderSubs = {},
     disabledParams = new Set<string>(),
     stacked = false,
   }: {
@@ -119,6 +120,11 @@
      * own: Alloy Strike's macro knobs, named by the engine each part runs.
      */
     sliderLabels?: Record<string, string | undefined>;
+    /**
+     * Sublabels that follow the patch, over the layout's own: Alloy Strike's
+     * mixer strips name the sound each part is running under the part number.
+     */
+    sliderSubs?: Record<string, string | undefined>;
     /** Param names the current mode ignores — drawn greyed and inert. */
     disabledParams?: Set<string>;
     /**
@@ -134,7 +140,39 @@
     stacked?: boolean;
   } = $props();
 
-  const sections = $derived(layoutFor(moduleId, map));
+  const allSections = $derived(layoutFor(moduleId, map));
+
+  // Pages (PanelLayout.pages): a tab strip, and only the active page's
+  // sections on the stage. The choice is remembered per module, so a reload
+  // or a reconnect comes back to the page you were on.
+  const pages = $derived(pagesFor(moduleId));
+  const PAGE_KEY = "alloy.panelPage.";
+  let pageIdx = $state(0);
+  $effect(() => {
+    // Re-read when the module changes (App keys this component on it, so
+    // that is on mount in practice).
+    let saved = "";
+    try {
+      saved = localStorage.getItem(PAGE_KEY + moduleId) ?? "";
+    } catch {
+      /* storage unavailable: start on the first page */
+    }
+    pageIdx = Math.max(0, pages.indexOf(saved));
+  });
+  const activePage = $derived(pages[pageIdx] ?? pages[0]);
+  const sections = $derived(
+    pages.length
+      ? allSections.filter((s) => s.page === activePage)
+      : allSections,
+  );
+  function choosePage(i: number) {
+    pageIdx = i;
+    try {
+      localStorage.setItem(PAGE_KEY + moduleId, pages[i]);
+    } catch {
+      /* not worth failing a tab click over */
+    }
+  }
   // Design width is per module — see PanelLayout.stageWidth.
   const stageW = $derived(stageWidthFor(moduleId));
 
@@ -317,7 +355,7 @@
     <Knob
       {param}
       label={sliderLabels[param.name] ?? spec.label}
-      sub={spec.sub}
+      sub={sliderSubs[param.name] ?? spec.sub}
       size={spec.size}
       icons={spec.icons}
       disabled={disabledParams.has(param.name)}
@@ -330,6 +368,19 @@
 {/snippet}
 
 <div class="panel">
+  {#if pages.length > 1}
+    <div class="pages" role="tablist" aria-label="Panel pages">
+      {#each pages as name, i (name)}
+        <button
+          role="tab"
+          class="page-tab"
+          class:on={i === pageIdx}
+          aria-selected={i === pageIdx}
+          onclick={() => choosePage(i)}>{name}</button
+        >
+      {/each}
+    </div>
+  {/if}
   <div class="frame" class:stacked bind:this={frameEl}>
     <!-- Carries the *scaled* size as real layout, which the transformed stage
          inside it cannot: a transform never changes an element's layout box,
@@ -417,6 +468,37 @@
         transparent 0 13px,
         rgba(192, 137, 74, 0.028) 13px 14px
       );
+  }
+
+  /* The page tabs sit above the frame, outside the zoomed stage, so they stay
+     one size whatever the page is scaled to. The frame below takes what is
+     left, which is what the fit measures. */
+  .pages {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 14px;
+    flex: none;
+  }
+  .page-tab {
+    font: inherit;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 6px 16px;
+    color: var(--text-dim);
+    background: var(--bg-raised);
+    border: 1px solid var(--hairline-strong);
+    border-radius: var(--radius);
+    cursor: pointer;
+  }
+  .page-tab:hover {
+    color: var(--text);
+  }
+  .page-tab.on {
+    color: var(--copper-bright);
+    border-color: var(--copper-deep);
+    background: var(--copper-dim);
   }
 
   .frame {

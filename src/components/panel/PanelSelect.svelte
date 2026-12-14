@@ -16,6 +16,8 @@
   import { midi } from "../../lib/midi";
   import { paramId } from "../../lib/activeModule";
   import Glyph, { type GlyphName } from "./Glyph.svelte";
+  import { openEngineCatalog } from "../../lib/engineCatalog";
+  import { STRIKE_ENGINE_INFO } from "../../../modules/alloystrike/engines";
 
   let {
     param,
@@ -35,7 +37,7 @@
      */
     initial?: number;
     /** Overrides the shape picked from the option count. */
-    variant?: "segmented" | "ladder" | "dropdown";
+    variant?: "segmented" | "ladder" | "dropdown" | "catalog";
     label?: string;
     /**
      * One glyph per option, drawn above its label on a segmented switch — for
@@ -64,6 +66,13 @@
   // as a design. Static, like everything else read at construction.
   // svelte-ignore state_referenced_locally
   const glyphs = icons?.length === opts.length ? icons : undefined;
+
+  // "catalog": the value is chosen in the engine catalogue, which is an
+  // overlay owned by App (it cannot live inside the zoomed stage), so this is
+  // a button naming the current option. The part is the digit at the end of
+  // the parameter's name (engine3 -> part 3).
+  // svelte-ignore state_referenced_locally
+  const catalogPart = Number(/(\d+)$/.exec(param.name)?.[1] ?? 0);
 
   const defaultIdx = opts.findIndex(
     (o) => defCC >= o.ccMin && defCC <= o.ccMax,
@@ -146,6 +155,30 @@
         </button>
       {/each}
     </div>
+  {:else if shape === "catalog"}
+    <button
+      type="button"
+      class="catalog-btn"
+      aria-haspopup="dialog"
+      aria-label={`${legend}: ${opts[selectedIdx]?.label ?? ""}. Browse sounds`}
+      onclick={() => openEngineCatalog(catalogPart)}
+    >
+      <span class="catalog-text">
+        <span class="catalog-cat"
+          >{STRIKE_ENGINE_INFO[selectedIdx]?.category ?? "Sound"}</span
+        >
+        <span class="catalog-name">{opts[selectedIdx]?.label}</span>
+      </span>
+      <span class="catalog-go" aria-hidden="true">
+        <svg viewBox="0 0 16 16" width="15" height="15" fill="none">
+          <rect x="2" y="2" width="5" height="5" rx="1" stroke="currentColor" />
+          <rect x="9" y="2" width="5" height="5" rx="1" stroke="currentColor" />
+          <rect x="2" y="9" width="5" height="5" rx="1" stroke="currentColor" />
+          <rect x="9" y="9" width="5" height="5" rx="1" stroke="currentColor" />
+        </svg>
+        <span>Browse</span>
+      </span>
+    </button>
   {:else}
     <select
       class="dropdown"
@@ -277,6 +310,74 @@
   }
   .rung.active .rung-label {
     color: var(--text);
+  }
+
+  /* ── Catalogue button ──────────────────────────────────────────────────── */
+  .catalog-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    font: inherit;
+    padding: 7px 9px 6px;
+    border-radius: 6px;
+    border: 1px solid var(--copper-deep);
+    background: linear-gradient(
+      180deg,
+      var(--copper-dim),
+      rgba(192, 137, 74, 0.06)
+    );
+    color: var(--text);
+    cursor: pointer;
+    min-width: 118px;
+    max-width: 100%;
+    text-align: left;
+    transition:
+      border-color 90ms,
+      box-shadow 90ms;
+  }
+  .catalog-btn:hover {
+    border-color: var(--copper);
+    box-shadow: 0 0 10px var(--copper-dim);
+  }
+  .catalog-btn:focus-visible {
+    outline: none;
+    border-color: var(--copper-bright);
+    box-shadow: 0 0 0 2px var(--copper-glow);
+  }
+  .catalog-text {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+  }
+  .catalog-cat {
+    font-size: 0.56rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--copper);
+  }
+  .catalog-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.84rem;
+    font-weight: 600;
+  }
+  /* The invitation: a grid glyph and the word, so the button reads as a door to
+     a list of sounds rather than as a label. */
+  .catalog-go {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding-top: 5px;
+    border-top: 1px solid var(--hairline);
+    font-size: 0.58rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--copper-bright);
   }
 
   /* ── Dropdown ──────────────────────────────────────────────────────────── */

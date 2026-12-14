@@ -29,9 +29,17 @@
   import PresetManager from "./components/PresetManager.svelte";
   import StatusPanel from "./components/StatusPanel.svelte";
   import { telemetry } from "./lib/telemetry";
+  import StrikeTriggers from "./components/StrikeTriggers.svelte";
+  import { strikeSettings } from "./lib/strikeSettings";
+  import EngineCatalog from "./components/EngineCatalog.svelte";
+  import { engineCatalogPart, closeEngineCatalog } from "./lib/engineCatalog";
+  import { paramId } from "./lib/activeModule";
   // Recording runs whenever a module is connected, with the Status panel open
   // or not: the history is for the dropout someone noticed ten minutes ago.
   telemetry.start();
+  // Alloy Strike's note map and trigger settings: asks the module for them
+  // when one connects, and follows every change and preset recall.
+  strikeSettings.start();
   import FirmwareUpdater from "./components/FirmwareUpdater.svelte";
   import ManualOverlay from "./components/ManualOverlay.svelte";
   import MidiMonitor from "./components/MidiMonitor.svelte";
@@ -92,6 +100,7 @@
     keyboard: false,
     settings: false,
     status: false,
+    triggers: false,
     matrix: false,
   });
 
@@ -110,6 +119,7 @@
     "presets",
     "settings",
     "status",
+    "triggers",
   ] as const satisfies readonly Utility[];
 
   const isRailPanel = (u: Utility): u is (typeof RAIL_PANELS)[number] =>
@@ -142,7 +152,7 @@
   // bottom dock instead, where it has the width it wants; `utility.keyboard`
   // still toggles it, so the toolbar button works either way.
   const railOpen = $derived(
-    utility.presets || utility.settings || utility.status,
+    utility.presets || utility.settings || utility.status || utility.triggers,
   );
 
   // ── Keep screen awake (M80) ────────────────────────────────────────────────
@@ -855,6 +865,33 @@
     return out;
   });
 
+  // Alloy Strike: the sound each part runs, as the sublabel under its number on
+  // the mixer, so nobody has to remember which part is the snare.
+  let sliderSubs = $derived.by<Record<string, string | undefined>>(() => {
+    if (!isDrumModule) return {};
+    const out: Record<string, string | undefined> = {};
+    for (let n = 1; n <= 6; n++) {
+      const p = PARAM_MAP.find((x) => x.name === `engine${n}`);
+      if (!p?.options) continue;
+      const v = selectValues[p.cc] ?? p.default ?? 0;
+      out[`level${n}`] = p.options.find((o) => v >= o.ccMin && v <= o.ccMax)?.label;
+    }
+    return out;
+  });
+
+  // The engine catalogue picked a sound: send it like the select would have,
+  // and move the select on screen without it sending a second time.
+  function pickEngine(part: number, index: number) {
+    const p = PARAM_MAP.find((x) => x.name === `engine${part}`);
+    const opt = p?.options?.[index];
+    if (!p || !opt) return;
+    const id = paramId(p.name);
+    midi.gesture(id, true);
+    midi.sendCC(p.cc, opt.ccMin);
+    midi.gesture(id, false);
+    selectRefs[p.cc]?.applyCC(opt.ccMin);
+  }
+
   // ── Controls the current mode ignores ─────────────────────────────────────
   // The envelope type picks which set of timing controls is live, and the
   // other set does nothing at all — mirrors CurveEngine.h:
@@ -1105,6 +1142,15 @@
         onclick={() => toggleUtility("keyboard")}
         >{isDrumModule ? "Pads" : "Keyboard"}</button
       >
+      {#if isDrumModule}
+        <button
+          class="bar-btn"
+          class:on={utility.triggers}
+          aria-pressed={utility.triggers}
+          title="Each part's MIDI note, velocity and trigger source"
+          onclick={() => toggleUtility("triggers")}>Triggers</button
+        >
+      {/if}
       <button
         class="bar-btn"
         class:on={utility.presets}
@@ -1158,6 +1204,7 @@
           {sliderHints}
           {sliderDisplays}
           {sliderLabels}
+          {sliderSubs}
           {disabledParams}
         />
       {/key}
@@ -1176,6 +1223,7 @@
           utility.presets = false;
           utility.settings = false;
           utility.status = false;
+          utility.triggers = false;
         }}
       ></div>
       <aside class="dock-rail">
@@ -1271,6 +1319,31 @@
                   not in presets.
                 </small>
               {/if}
+              {#if $strikeSettings}
+                <h4 class="settings-group">Wireless</h4>
+                <label class="setting-toggle">
+                  <input
+                    type="checkbox"
+                    checked={!$strikeSettings.bluetoothOff}
+                    disabled={!$midi.deviceConnected}
+                    onchange={(e) =>
+                      strikeSettings.patch({
+                        bluetoothOff: !(e.currentTarget as HTMLInputElement)
+                          .checked,
+                      })}
+                  />
+                  <span>
+                    Bluetooth MIDI
+                    <small>
+                      Off keeps the radio unstarted, which frees a little audio
+                      time and silences it in a crowded rack; USB and TRS MIDI
+                      are unaffected. Takes effect after the module restarts.
+                      Saved on the module, not in presets. A board without a
+                      radio has none to switch.
+                    </small>
+                  </span>
+                </label>
+              {/if}
               {#if wakeLockSupported}
                 <h4 class="settings-group">Display</h4>
                 <label class="setting-toggle">
@@ -1289,6 +1362,11 @@
             </div>
           </DockPanel>
         {/if}
+        {#if utility.triggers}
+          <DockPanel title="Triggers" onclose={() => (utility.triggers = false)}>
+            <StrikeTriggers />
+          </DockPanel>
+        {/if}
         {#if utility.status}
           <DockPanel title="Status" onclose={() => (utility.status = false)}>
             <StatusPanel />
@@ -1305,6 +1383,15 @@
 
        Keyed on the module for the reason the panel is: the slots, sources and
        destinations are all read from PARAM_MAP at construction. -->
+  {#if $engineCatalogPart !== null && isDrumModule}
+    <EngineCatalog
+      part={$engineCatalogPart}
+      map={PARAM_MAP}
+      {selectValues}
+      onpick={pickEngine}
+      onclose={closeEngineCatalog}
+    />
+  {/if}
   {#if utility.matrix}
     {#key $activeModule.id}
       <ModMatrixOverlay

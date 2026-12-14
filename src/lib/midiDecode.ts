@@ -57,6 +57,10 @@ const SYSEX_CMD_NAMES: Record<number, string> = {
   [SysexCmd.SET_MIDI_CHANNEL]: "SET_MIDI_CHANNEL",
   [SysexCmd.SET_POT_TAKEOVER]: "SET_POT_TAKEOVER",
   [SysexCmd.SET_CLOCK_JACKS]: "SET_CLOCK_JACKS",
+  [SysexCmd.MONITOR]: "MONITOR",
+  [SysexCmd.STATUS]: "STATUS",
+  [SysexCmd.REQUEST_SETTINGS]: "REQUEST_SETTINGS",
+  [SysexCmd.SETTINGS]: "SETTINGS",
 };
 
 // CCs that are not plain parameters — these never appear in PARAM_MAP.

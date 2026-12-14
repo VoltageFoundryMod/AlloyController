@@ -20,7 +20,7 @@ import type { PanelLayout, PanelStack } from "../../src/lib/panelLayout";
  */
 const soundStrip = (n: number): PanelStack => ({
   stack: [
-    { name: `engine${n}`, control: "dropdown", label: `Part ${n}` },
+    { name: `engine${n}`, control: "catalog", label: `Part ${n}` },
     { name: `tune${n}`, size: "md", label: "Tune" },
     { name: `decay${n}`, size: "md", label: "Decay" },
     { name: `tone${n}`, size: "sm", label: "Tone" },
@@ -40,28 +40,36 @@ const mixStrip = (n: number): PanelStack => ({
 
 export const layout: PanelLayout = {
   stageWidth: 1050,
+  // Two pages instead of one wall of knobs: each is half the height, so the
+  // stage zooms about twice as large and the knobs are easier to hit. Kits
+  // and settings are the rail's Presets, Triggers and Settings.
+  pages: ["Parts", "Mix"],
   sections: [
     // ── Band 1 ──────────────────────────────────────────────────────── 12
     {
       title: "Sounds",
+      page: "Parts",
       span: 12,
       controls: [1, 2, 3, 4, 5, 6].map(soundStrip),
     },
     // ── Band 2 ──────────────────────────────────────────────────────── 12
     {
       title: "Mix",
+      page: "Mix",
       span: 12,
       controls: [1, 2, 3, 4, 5, 6].map(mixStrip),
     },
     // ── Band 3 ──────────────────────────────────────────────────── 6 + 6
     {
       title: "Output",
+      page: "Mix",
       span: 6,
       stretch: true,
       controls: [{ name: "volume", size: "lg", label: "Level" }],
     },
     {
       title: "Test",
+      page: "Mix",
       span: 6,
       stretch: true,
       controls: [{ name: "testtone", label: "Test Tone", sub: "1 kHz" }],
