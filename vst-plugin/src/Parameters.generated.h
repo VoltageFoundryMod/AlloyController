@@ -1102,6 +1102,10 @@ static const ParamSpec kParamSpecs[] = {
     { "strike.choke6"       , "strike", "choke6"          , "Part 6 Choke"              , "Parts"       , 117, ParamKind::Choice,   0, 127,  0.000000f, 0.0f, 0.0f, false, 1.0f, false, nullptr, 0, kOpts_strike_choke6, sizeof(kOpts_strike_choke6) / sizeof(kOpts_strike_choke6[0]),  0 },
     { "strike.volume"       , "strike", "volume"          , "Master Volume"             , "Output"      ,  80, ParamKind::Float,    0, 127,  0.700000f,         0.0f,         1.0f, false,     1.0f, false, nullptr , 2, nullptr, 0, 0 },
     { "strike.testtone"     , "strike", "testtone"        , "Test Tone"                 , "Test"        , 119, ParamKind::Choice,   0, 127,  0.000000f, 0.0f, 0.0f, false, 1.0f, false, nullptr, 0, kOpts_strike_testtone, sizeof(kOpts_strike_testtone) / sizeof(kOpts_strike_testtone[0]),  0 },
+    { "strike.trim1"        , "strike", "trim1"           , "Out 1 Trim"                , "Output"      ,  81, ParamKind::Float,    0, 127,  1.000000f,         0.0f,         1.0f, false,     1.0f, false, nullptr , 2, nullptr, 0, 0 },
+    { "strike.trim2"        , "strike", "trim2"           , "Out 2 Trim"                , "Output"      ,  82, ParamKind::Float,    0, 127,  1.000000f,         0.0f,         1.0f, false,     1.0f, false, nullptr , 2, nullptr, 0, 0 },
+    { "strike.trim3"        , "strike", "trim3"           , "Out 3 Trim"                , "Output"      ,  83, ParamKind::Float,    0, 127,  1.000000f,         0.0f,         1.0f, false,     1.0f, false, nullptr , 2, nullptr, 0, 0 },
+    { "strike.trim4"        , "strike", "trim4"           , "Out 4 Trim"                , "Output"      ,  84, ParamKind::Float,    0, 127,  1.000000f,         0.0f,         1.0f, false,     1.0f, false, nullptr , 2, nullptr, 0, 0 },
 };
 
 static const uint16_t kParamSpecCount
