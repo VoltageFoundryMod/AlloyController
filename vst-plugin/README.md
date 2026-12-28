@@ -1,8 +1,8 @@
 # Alloy Controller — VST3 plugin
 
-The Alloy Controller as a DAW control surface: the same panel the web app
-shows, with host automation and patch recall with the session, driving a
-hardware module over MIDI.
+This is the Alloy Controller as a DAW control surface. It shows the same
+panel the web app shows, with host automation and patch recall with the
+session, and drives a hardware module over MIDI.
 
 **It renders no audio and contains no `SynthEngine`.** The engine stays in the
 firmware and in VCV. This is a control surface, and porting the DSP to VST3 is
@@ -37,8 +37,8 @@ The short version: CMake 3.22+ and a C++20 compiler, which on Windows means
 and is not vendored.
 
 If you would rather not install a compiler, the Release workflow builds the
-plugin for all three platforms — on every `v*` tag, or by hand from the Actions
-tab — and uploads it as an artifact.
+plugin for all three platforms and uploads it as an artifact. It runs on every
+`v*` tag, or by hand from the Actions tab.
 
 ## How the GUI gets here
 
@@ -47,8 +47,8 @@ src/ + modules/   →   make web   →   dist/   →   embedded
 ```
 
 `make vst` embeds the exact bundle `make web` produced. It does not rebuild it,
-and it does not have its own copy of the UI — the same discipline the firmware
-and the web build follow with `params.json`. A panel change lands in the
+and it does not have its own copy of the UI. The firmware and the web build
+follow the same discipline with `params.json`. A panel change lands in the
 browser, the phone apps and the plugin at once.
 
 ⚠️ **If the panel looks stale in the plugin, you forgot `make web`.**
@@ -59,12 +59,12 @@ decided by what the transport reports it supports.
 
 ## Why an instrument, and why it opens its own MIDI port
 
-Registered as `kInstrument` with a silent stereo output, because that is what
-lands it on a MIDI track in every host and lets it receive host note events to
-forward to the module.
+Registered as `kInstrument` with a silent stereo output. That is what lands it
+on a MIDI track in every host and lets it receive host note events to forward
+to the module.
 
-The plugin opens the module's MIDI port itself; the DAW is not in the MIDI path.
+The plugin opens the module's MIDI port itself. The DAW is not in the MIDI path.
 VST3's CC output is a legacy facility several hosts never implemented, and SysEx
-output does not reliably survive the wrapper — and our entire patch protocol is
+output does not reliably survive the wrapper. Our entire patch protocol is
 SysEx. Both reasons are laid out in the design doc, along with what that costs
 on legacy Windows, where a MIDI port has a single owner.

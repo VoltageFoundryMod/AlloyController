@@ -1,6 +1,6 @@
 # Building the Alloy Controller
 
-One build, three shells. `make web` produces the only bundle there is; the PWA
+One build, three shells. `make web` produces the only bundle there is. The PWA
 serves it from a web server, and Capacitor wraps that same `dist/` for iOS and
 Android. There is no second codebase — the only thing that differs at runtime is
 which Bluetooth implementation [`src/lib/bleLink.ts`](src/lib/bleLink.ts) picks.
@@ -26,11 +26,12 @@ make web-check      # svelte-check + tsc
 ```
 
 `dist/` is a self-contained static site. Serve it from any web server over
-**HTTPS** — Web Bluetooth, Web MIDI and Web Serial are secure-context APIs, and
-on a plain-HTTP origin the browser does not define them at all, so every
-feature-detect reports "not supported" on a browser that supports them fine.
-`localhost` counts as secure; a LAN IP does not, which is what `make web-host`
-exists for (it serves over a self-signed certificate — accept the warning once).
+**HTTPS**. Web Bluetooth, Web MIDI and Web Serial are secure-context APIs, and
+on a plain-HTTP origin the browser does not define them at all. Every
+feature-detect then reports "not supported" on a browser that supports them
+fine. `localhost` counts as secure, but a LAN IP does not. `make web-host`
+exists for that case. It serves over a self-signed certificate, so accept the
+warning once.
 
 Offline works automatically: the service worker precaches the whole build on
 first visit. The **Install** button appears when the browser offers it, and
@@ -48,7 +49,7 @@ never gets served from a stale cache. To test offline behaviour, build and use
 
 Nothing below is installed by this repo. Run it once.
 
-**1. JDK 17 or newer.** AGP 8.13 refuses anything older; a JDK 8 on `PATH` is
+**1. JDK 17 or newer.** AGP 8.13 refuses anything older. A JDK 8 on `PATH` is
 the most common cause of an unexplained Gradle failure here.
 
 ```powershell
@@ -118,14 +119,14 @@ The APK lands at
 `android/app/build/outputs/apk/debug/app-debug.apk`.
 
 Plug the phone in with **USB debugging** enabled (Settings → Developer options).
-`adb devices` should list it as `device`; `unauthorized` means the confirmation
-prompt on the phone has not been accepted yet.
+`adb devices` should list it as `device`. `unauthorized` means you have not yet
+accepted the confirmation prompt on the phone.
 
 `make app-install` uses `adb install -r`, which replaces in place and keeps app
 data, so saved presets survive a reinstall.
 
 > ⚠️ **Test on a real phone. The Android emulator has no Bluetooth radio.** It
-> emulates no BLE stack whatsoever, so the device chooser opens on an empty list
+> emulates no BLE stack whatsoever. The device chooser opens on an empty list,
 > and every connection attempt fails in a way that tells you nothing about the
 > app. An emulator is useful here only for checking layout.
 
@@ -144,8 +145,8 @@ Studio manages its own JDK and SDK, so steps 1–4 above become unnecessary.
 ## iOS
 
 **Requires macOS.** Xcode does not exist on other platforms. The Xcode *project*
-generates fine anywhere — Capacitor 8 uses Swift Package Manager, so there is no
-CocoaPods step to fail on Windows — but building or running it needs a Mac.
+generates fine anywhere, but you need a Mac to build or run it. Capacitor 8 uses
+Swift Package Manager, so there is no CocoaPods step to fail on Windows.
 
 ```bash
 make app-ios        # syncs dist/ and opens Xcode
@@ -159,21 +160,21 @@ Team. Then pick a connected device (not a simulator) and press Run.
 > connection.
 
 Distribution needs the **Apple Developer Program** (US$99/yr) for TestFlight or
-the App Store. Free sideloading through Xcode works for your own testing, but
-the provisioning profile expires after **7 days** and the app then stops
-launching until you rebuild it.
+the App Store. Free sideloading through Xcode works for your own testing. The
+provisioning profile expires after **7 days**, and the app then stops launching
+until you rebuild it.
 
-Once the app is approved, set `IOS_APP_STORE_URL` in
+Once Apple approves the app, set `IOS_APP_STORE_URL` in
 [`src/lib/platform.ts`](src/lib/platform.ts). The banner that iOS Safari users
-see currently explains the situation without a link; filling this in turns it
-into a button.
+see currently explains the situation without a link. When you fill this in,
+the banner becomes a button.
 
 ### Why iOS needs an app at all
 
 WebKit ships no Web Bluetooth, no Web MIDI and no Web Serial. Every browser on
-iOS is WebKit underneath — Chrome and Firefox there are skins over the same
-engine — and an **installed PWA on iOS is still WebKit**. So no browser-based
-route reaches a module from an iPhone, and a PWA would be an icon that opens a
+iOS is WebKit underneath. Chrome and Firefox there are skins over the same
+engine, and an **installed PWA on iOS is still WebKit**. So no browser-based
+route reaches a module from an iPhone. A PWA would be an icon that opens a
 page that cannot see the hardware. The native shell reaches the radio through
 CoreBluetooth instead, running the identical page above it.
 
@@ -196,7 +197,7 @@ is configured in Settings → Pages and is what makes `BASE_URL: /` correct belo
 
 ⚠️ **The base path is the whole reason this is not a four-line workflow, and it
 depends on how the site is reached.** A custom domain serves from the root
-(`BASE_URL: /`); a plain project site serves from `/<repo>/` and would need
+(`BASE_URL: /`). A plain project site serves from `/<repo>/` and would need
 `BASE_URL: /AlloyFlux/`. `vite.config.ts` feeds that value to Vite's `base`, the
 manifest's `start_url` and `scope`, and the service worker's scope. Two failure
 modes if it disagrees with reality, both silent:
@@ -207,16 +208,16 @@ modes if it disagrees with reality, both silent:
   out of scope by its own declaration. Chrome then refuses to install it and the
   **Install** button simply never appears, with no error logged anywhere.
 
-`BASE_URL` defaults to `/`, and **nothing but the Pages job should ever set it to
-anything else** — Capacitor serves the same `dist/` from the root of
+`BASE_URL` defaults to `/`, and **nothing but the Pages job should ever set it
+to anything else**. Capacitor serves the same `dist/` from the root of
 `capacitor://localhost`, so a sub-path build produces an app whose every asset
 404s.
 
-⚠️ If the custom domain ever stops resolving, check Settings → Pages first: with
-an Actions-based deploy the domain lives in that setting, not in a `CNAME` file
+⚠️ If the custom domain ever stops resolving, check Settings → Pages first. With
+an Actions-based deploy, the domain lives in that setting, not in a `CNAME` file
 in the repository.
 
-Icons are deliberately not regenerated in CI; see below for why.
+CI deliberately does not regenerate icons. See below for why.
 
 ## Icons
 
@@ -225,8 +226,9 @@ make web-icons
 ```
 
 Regenerates every icon — PWA, iOS launcher, Android launcher, splash screens —
-from `public/AlloyFlux_Logo.svg`. Outputs are committed; run this only when the
-logo changes, then commit what it writes into `public/`, `ios/` and `android/`.
+from `public/AlloyFlux_Logo.svg`. The repository keeps the outputs. Run this
+only when the logo changes, then commit what it writes into `public/`, `ios/`
+and `android/`.
 
 ### ⚠️ Only three icons are round, and the rest are square on purpose
 
@@ -236,14 +238,15 @@ logo changes, then commit what it writes into `public/`, `ios/` and `android/`.
 | `maskable-icon-512x512.png`    | square | The launcher masks it (see below)           |
 | `apple-touch-icon-180x180.png` | square | iOS masks it and drops alpha onto black     |
 | `favicon.ico`                  | square | At 16px a disc wastes a fifth of the pixels |
-| `ios/` + `android/` launchers  | square | Masked by the OS; iOS also forbids alpha    |
+| `ios/` + `android/` launchers  | square | Masked by the OS. iOS also forbids alpha    |
 
 **Do not round the maskable icon.** `purpose: maskable` is a contract: we supply
 a full-bleed square and the launcher crops it to whatever shape that device uses
-— circle, squircle, rounded square, teardrop. Pre-rounding means a squircle
-launcher exposes the transparent corners as bright wedges around the disc, and
-the mask bites a second time into an already-inscribed circle. It looks right
-only on launchers that happen to use a circle, and we do not pick those.
+— circle, squircle, rounded square, teardrop. If we round the icon first, a
+squircle launcher exposes the transparent corners as bright wedges around the
+disc. The mask also bites a second time into an already-inscribed circle. It
+looks right only on launchers that happen to use a circle, and we do not pick
+those.
 
 **Do not round or alpha the iOS app icon.** App Store Connect rejects an app
 icon containing an alpha channel outright — it fails at upload, not at review.
@@ -254,21 +257,25 @@ generated: hand-editing an icon there works until the next `make web-icons`
 overwrites it.
 
 ⚠️ **The mark is pale mint line-art and needs the dark panel ground under it.**
-Everything the pipeline produces is composited onto `#131518` — on white the
-logo is very nearly invisible. Two places fight this and are handled in
-[`scripts/gen-icons.mjs`](scripts/gen-icons.mjs): the PWA generator renders the
-`purpose: any` icons and the favicon on transparency no matter what the config
-says (only its maskable and apple paths honour a background), so they are
-flattened afterwards; and `index.html` deliberately offers no SVG favicon,
-because browsers prefer it over the `.ico` and the raw SVG has no ground.
+The pipeline composites everything it produces onto `#131518`, because on white
+the logo is very nearly invisible. Two places fight this, and
+[`scripts/gen-icons.mjs`](scripts/gen-icons.mjs) handles them:
 
-If you swap the logo, also check the raster density: `gen-icons.mjs` probes for
-it rather than hardcoding one, because an SVG sized in millimetres and one sized
-in pixels rasterise to wildly different resolutions at the same DPI.
+- The PWA generator renders the `purpose: any` icons and the favicon on
+  transparency no matter what the config says (only its maskable and apple
+  paths honour a background). The script flattens them afterwards.
+- `index.html` deliberately offers no SVG favicon, because browsers prefer it
+  over the `.ico` and the raw SVG has no ground.
 
-It is deliberately **not** part of `make web`: it needs `sharp`, a native module
-that has to compile, and a fresh clone's first build should not fail on a
-toolchain problem unrelated to the Controller.
+
+
+If you swap the logo, also check the raster density. `gen-icons.mjs` probes for
+it rather than hardcoding one. An SVG sized in millimetres and one sized in
+pixels rasterise to wildly different resolutions at the same DPI.
+
+It is deliberately **not** part of `make web`. It needs `sharp`, a native module
+that has to compile. A fresh clone's first build should not fail on a toolchain
+problem unrelated to the Controller.
 
 ---
 
@@ -276,25 +283,25 @@ toolchain problem unrelated to the Controller.
 
 The Google tag in [`index.html`](index.html) loads on the **hosted site only**.
 
-⚠️ This matters because Capacitor wraps the same `dist/`: a plain `<script>` tag
-there would ship analytics inside both store binaries, and Apple's App Privacy
+⚠️ This matters because Capacitor wraps the same `dist/`. A plain `<script>` tag
+there would ship analytics inside both store binaries. Apple's App Privacy
 labels and Play's Data Safety form would then both have to declare the
-collection — undeclared collection is a rejection, not a warning.
+collection. Undeclared collection is a rejection, not a warning.
 
 The gate is on the **origin**, not on `window.Capacitor`. The bridge does set
-that global, but whether it has run before an inline `<head>` script is an
-injection-ordering detail that differs per platform, and guessing wrong fails in
-the direction that ships the tag. The origins are fixed instead: iOS serves
-`capacitor://localhost`, Android serves `https://localhost`. Local and LAN
-addresses are excluded too, so neither `make web-dev` nor the `make web-host`
+that global. But whether it has run before an inline `<head>` script is an
+injection-ordering detail that differs per platform. A wrong guess fails in the
+direction that ships the tag. The origins are fixed instead: iOS serves
+`capacitor://localhost`, Android serves `https://localhost`. The gate excludes
+local and LAN addresses too, so neither `make web-dev` nor the `make web-host`
 phone-testing loop puts sessions in the property.
 
 ## Things that will bite you
 
 **`appId` is permanent.** `com.voltagefoundry.alloycontroller`, in
 [`capacitor.config.ts`](capacitor.config.ts). Apple and Google both key an app's
-identity to it, and neither lets you change it after the first submission
-without shipping what users see as an entirely different app.
+identity to it. Neither lets you change it after the first submission without
+shipping what users see as an entirely different app.
 
 **`ios/` and `android/` are committed, and must not be regenerated.** They carry
 the Info.plist Bluetooth usage string, the AndroidManifest permission set, the

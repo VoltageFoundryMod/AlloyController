@@ -1,15 +1,18 @@
 # Alloy Controller
 
 An editor for the **Alloy Platform** Eurorack modules by Voltage Foundry Modular.  
-Connects over **USB MIDI**, **serial** or **Bluetooth LE** to read and write all parameters in real time, manage presets, and monitor the serial console — no drivers required.
+It connects over **USB MIDI**, **serial** or **Bluetooth LE**, with no drivers required. You can read and write all parameters in real time, manage presets, and monitor the serial console.
 
 **Live at <https://alloy.vfmod.com/>** — published from `main` automatically.
 
-Ships four ways from one build: a browser page that installs as a **PWA** and
-works offline, native **iOS** and **Android** apps that reach the module over
-Bluetooth, and a **VST3 plugin / standalone app** for DAWs
-([vst-plugin/](vst-plugin/README.md)). See **[BUILDING.md](BUILDING.md)** for
-how to build and publish each.
+One build ships four ways:
+
+- a browser page that installs as a **PWA** and works offline
+- native **iOS** and **Android** apps that reach the module over Bluetooth
+- a **VST3 plugin / standalone app** for DAWs
+  ([vst-plugin/](vst-plugin/README.md))
+
+See **[BUILDING.md](BUILDING.md)** for how to build and publish each.
 
 One build serves every module. The page detects which module answers on the
 port from its SysEx signature and loads that module's panel.
@@ -31,8 +34,8 @@ modules/<id>/
 
 `params.json` is the single description of a module's parameters (CC, range,
 curve, default, labels). The module's own repository generates its C++ tables
-from it; this one generates the web panel's map and the VST plugin's parameter
-list (`tools/gen-params.mjs`, run before every build).
+from it. This repository generates the web panel's map and the VST plugin's
+parameter list (`tools/gen-params.mjs`, run before every build).
 
 **Syncing.** `npm run sync` (or `make sync`) copies each module's `params.json`
 and `MANUAL.md` into `modules/<id>/`: from a sibling checkout
@@ -46,33 +49,49 @@ firmware (`.uf2`) into this repository's releases, tagged `<source>-<tag>`
 (`alloy-v0.2.0`). The deployed site mirrors those for the
 Controller's firmware updater.
 
-**Adding a module.** Add its repository (or the module, to an existing source)
-to `modules.json`, at the end; write `modules/<id>/module.json` and
-`modules/<id>/layout.ts`; run `npm run sync`. A parameter the layout does not
-place still appears, in a catch-all section, so a first layout can be empty.
+**Adding a module.** To add one:
 
-⚠️ **Released interfaces.** A module's `paramNs` and its parameters' `name`s
-are hashed into VST3 parameter ids, and module order is the plugin's parameter
-order. Renaming either, or inserting a module before another, detaches users'
-saved automation. `vst-plugin/src/Parameters.generated.h` is committed so that
-such a change shows up in review; CI fails if it is stale.
+1. Add its repository (or the module, to an existing source) to
+   `modules.json`, at the end.
+2. Write `modules/<id>/module.json` and `modules/<id>/layout.ts`.
+3. Run `npm run sync`.
+
+A parameter the layout does not place still appears, in a catch-all section,
+so a first layout can be empty.
+
+⚠️ **Released interfaces.** The plugin hashes a module's `paramNs` and its
+parameters' `name`s into VST3 parameter ids. Module order is the plugin's
+parameter order. Renaming either, or inserting a module before another,
+detaches users' saved automation. `vst-plugin/src/Parameters.generated.h` is
+committed so that such a change shows up in review. CI fails if it is stale.
 
 ## Features
 
-- **Single-screen panel** — the whole module at once: rotary knobs, segmented switches and LED ladders drawn in the hardware panel's own visual language, rather than a page of sliders you scroll. Drag a knob to set it, hold <kbd>Shift</kbd> for fine adjustment, double-click to return it to its default; wheel and arrow keys work too.
-  - **Zooms to fit** — the panel is composed at a fixed design size and scaled to the window, so it keeps its proportions instead of reflowing into a different layout at every width
-  - Controls the current mode ignores are **greyed and inert** (in AR the four ADSR knobs; in ADSR, Time Scale)
+- **Single-screen panel** — the whole module at once, rather than a page of sliders you scroll. It has rotary knobs, segmented switches and LED ladders drawn in the hardware panel's own visual language. Drag a knob to set it, hold <kbd>Shift</kbd> for fine adjustment, and double-click to return it to its default. Wheel and arrow keys work too.
+  - **Zooms to fit** — the panel has a fixed design size and scales to the window. It keeps its proportions instead of reflowing into a different layout at every width
+  - Controls the current mode ignores are **greyed and inert** (in AR the four ADSR knobs, and in ADSR Time Scale)
   - Waveform glyphs under a morphing control light the shape nearest the knob's position
-  - Readouts show only the precision a 7-bit CC actually carries, so a value that is one CC step from zero reads as zero rather than as a module that is slightly out of tune
-- **Utility rail** — Presets, Keyboard and Settings dock to the right; any number open at once, and the panel re-zooms to the space left rather than being covered
-- **Modulation overlay** — the 4 × 4 modulation matrix over the panel rather than beside it: four source rows against four destination columns, a draggable depth at every intersection (double-click clears), a macro dial in the grid's corner that scales every unlocked row, and a per-row padlock that opts out of it. Alongside it the internal LFO — rate, shape, gate mode and polarity, with a live trace of the shape the module is running — the MIDI CC the grid's **MIDI CC** source follows (velocity and aftertouch are sources too), and the expander's two CV-out sources. Opens from **Modulation** in the toolbar on any module whose `params.json` declares a matrix
-- **Quantizer indicator** — a one-octave strip showing which semitones the selected scale lets through (read-only; see below)
+  - Readouts show only the precision a 7-bit CC actually carries. A value that is one CC step from zero reads as zero rather than as a module that is slightly out of tune
+- **Utility rail** — Presets, Keyboard and Settings dock to the right. Any number can be open at once, and the panel re-zooms to the space left, so the rail does not cover it
+- **Modulation overlay** — the 4 × 4 modulation matrix over the panel rather than beside it. It has:
+  - four source rows against four destination columns
+  - a draggable depth at every intersection (double-click clears)
+  - a macro dial in the grid's corner that scales every unlocked row
+  - a per-row padlock that opts out of it
+
+  Alongside it are:
+  - the internal LFO: rate, shape, gate mode and polarity, with a live trace of the shape the module is running
+  - the MIDI CC the grid's **MIDI CC** source follows (velocity and aftertouch are sources too)
+  - the expander's two CV-out sources
+
+  Opens from **Modulation** in the toolbar on any module whose `params.json` declares a matrix
+- **Quantizer indicator** — a one-octave strip showing which semitones the selected scale lets through (read-only, see below)
 - Real-time parameter control via MIDI CC (CC map generated from each module's `params.json`)
 - Full patch dump / restore over SysEx (`7D <module signature> ...`)
 - Preset save/load/reset (12 slots, stored in module flash)
 - Firmware updater: flashes a module over WebUSB from the published releases
 - Module manuals, offline, from the toolbar
-- Log-scale filter cutoff slider; per-parameter unit display
+- Log-scale filter cutoff slider, and per-parameter unit display
 - FX chain signal-flow visualiser
 - Interactive MIDI keyboard (QWERTY mapping + velocity presets)
 - Web Serial console drawer — send commands, view output, command history (↑/↓)
@@ -98,8 +117,9 @@ No backend, no server-side code — the built output is a fully static site.
 - A Chromium-based browser (Chrome, Edge, Opera) for Web MIDI, Web Serial and Web Bluetooth  
   — Firefox supports none of the three
 - **iOS**: the app, not the browser. WebKit ships none of those APIs, every iOS
-  browser is WebKit underneath, and an installed PWA there is still WebKit — so
-  no browser on an iPhone can reach a module. See [BUILDING.md](BUILDING.md).
+  browser is WebKit underneath, and an installed PWA there is still WebKit. No
+  browser on an iPhone can therefore reach a module. See
+  [BUILDING.md](BUILDING.md).
 
 Building the native apps additionally needs a JDK and the Android SDK, or a Mac
 with Xcode. Full toolchain setup is in **[BUILDING.md](BUILDING.md)**.
@@ -122,7 +142,7 @@ npm run build      # production build → dist/
 npm run preview    # serve the dist/ folder locally to verify before deploy
 ```
 
-The `dist/` folder is a self-contained static site — serve it from any web server (note: Web Serial, Web MIDI and Web Bluetooth all require a secure context, so `file://` won't work and neither will a plain-HTTP LAN address; use `npm run preview`, or `make web-host` for HTTPS on the LAN).
+The `dist/` folder is a self-contained static site, so you can serve it from any web server. Web Serial, Web MIDI and Web Bluetooth all require a secure context, so `file://` won't work and neither will a plain-HTTP LAN address. Use `npm run preview`, or `make web-host` for HTTPS on the LAN.
 
 The same `dist/` is what Capacitor wraps for the iOS and Android apps:
 
@@ -196,6 +216,6 @@ src/
 
 ## License
 
-GPL-3.0-or-later; see [LICENSE](LICENSE). The VST3/Standalone builds link
+GPL-3.0-or-later. See [LICENSE](LICENSE). The VST3/Standalone builds link
 [JUCE](https://juce.com) under its AGPLv3 option, so those binaries are
 AGPLv3. Details in [LICENSING.md](LICENSING.md).
