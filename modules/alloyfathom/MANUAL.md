@@ -24,12 +24,12 @@ choir rings as one tone rather than a cluster. Some of the chords are not ones
 equal temperament can play at all, and they can sound strange in the best way.
 
 Alloy Fathom is digital and does not hide it. The waveforms are not
-anti-aliased and the CV inputs are not smoothed: push the pitch to the top and
-the sound turns to glittering aliasing, and a CV moves the choir the instant it
+anti-aliased and the CV inputs are not smoothed. Push the pitch to the top and
+the sound turns to glittering aliasing. A CV moves the choir the instant it
 changes.
 
-It is part of the Alloy family: it shares its hardware with Alloy Flux and Alloy
-Coil, works with the same Alloy Controller editor and expander, and is also
+It is part of the Alloy family. It shares its hardware with Alloy Flux and Alloy
+Coil, and works with the same Alloy Controller editor and expander. It is also
 available as a VCV Rack module.
 
 ### Inspiration
@@ -53,7 +53,7 @@ the wavetables, the tide, the panel and the code — is Alloy Fathom's own.
 | Buttons  | 2 — NEAREST, SHIFT                                                                  |
 | LEDs     | 7 × RGB                                                                             |
 | Audio    | Stereo, 16-bit, 48 kHz                                                              |
-| MIDI     | USB, TRS in (Type A and B), Bluetooth on wireless models; TRS out on the expander   |
+| MIDI     | USB, TRS in (Type A and B), Bluetooth on wireless models. TRS out on the expander   |
 | Expander | Optional 4 HP — 2 CV out (LFO1, LFO2 by default), ANIMATE and LFO RATE in, MIDI out |
 
 ---
@@ -69,8 +69,8 @@ the wavetables, the tide, the panel and the code — is Alloy Fathom's own.
    them.
 5. Turn **Y** to spread the voices across octaves, and **Z** to change their
    timbre.
-6. Turn **ANIMATE** up for movement and stereo width; down for a still, centred
-   tone.
+6. Turn **ANIMATE** up for movement and stereo width. Turn it down for a still,
+   centred tone.
 
 To play it from a keyboard, send MIDI notes over USB or TRS: a note moves the
 whole choir, relative to C3. Releasing a key does not stop the drone.
@@ -107,20 +107,25 @@ jack moves.
 | ⇧ **VOLUME**   | 0–1          | Output level.                                                                                                         |
 | **Z CV**       | −1…+1        | The same for Z. With nothing patched, Z's jack carries **LFO2**.                                                      |
 
-The three CV-amount knobs are **off at noon** — there is a small dead zone
+The three CV-amount knobs are **off at noon**. There is a small dead zone
 there, so you do not have to hunt for the exact centre. Turn one clockwise and
-its jack pushes the macro up; anticlockwise inverts it.
+its jack pushes the macro up. Anticlockwise inverts it.
 
 ### Buttons
 
-**NEAREST** — tap it and X, Y and Z stop gliding between their tables and
-snap to the nearest one; tap again to let them glide. Turn it on while X sweeps
+**NEAREST** — tap it, and X, Y and Z stop gliding between their tables and snap
+to the nearest one. Tap again to let them glide. Turn it on while X sweeps
 under CV and the chords step instead of morph. While it is on, the NEAREST
 button stays lit and the centre LED turns white.
 
 **NEAREST, held 1 second** — opens the [presets](#presets-from-the-panel):
-turn Y CV to choose a slot, tap NEAREST to load it, hold NEAREST to save to
-it (or for five seconds to delete it), tap SHIFT to leave. Holding NEAREST this long does not toggle it.
+
+- Turn Y CV to choose a slot.
+- Tap NEAREST to load it.
+- Hold NEAREST to save to it (or for five seconds to delete it).
+- Tap SHIFT to leave.
+
+Holding NEAREST this long does not toggle it.
 
 **SHIFT** — hold it and turn a knob to reach the ⇧ functions above.
 
@@ -129,7 +134,7 @@ the knobs cannot show. Tap twice and hold the third tap for two seconds to
 reset it all to the factory settings instead.
 
 **SHIFT + NEAREST, tap** — **pitch lock**. The PITCH knob stops changing the
-pitch, so a knob bumped in performance does nothing; the padlock beside PITCH on
+pitch, so a knob bumped in performance does nothing. The padlock beside PITCH on
 the panel marks it. The centre LED dims while the pitch is locked. Tap again to
 unlock — the knob then has to pass the locked pitch before it takes over, so the
 drone does not jump. MIDI notes, V/OCT and MIDI CC still move the pitch while it
@@ -159,7 +164,7 @@ the same gesture on every Alloy module: SHIFT plus the other button, held.
 | **side pair**   | The tide: how much of the choir sits on each side of the stereo field (cyan)                                      |
 | **lower left**  | LFO1 (amber)                                                                                                      |
 | **lower right** | LFO2 (violet)                                                                                                     |
-| **centre**      | The chord: its colour walks the colour wheel as X turns. White while NEAREST is on; dim while the pitch is locked |
+| **centre**      | The chord. Its colour walks the colour wheel as X turns. White while NEAREST is on. Dim while the pitch is locked |
 
 The NEAREST and SHIFT buttons glow with LFO1 and LFO2, and light fully while
 held. NEAREST also stays fully lit while it is on.
@@ -201,7 +206,7 @@ fast on the denser chords — which can be exactly what you want.
 ## X — Chords
 
 X moves through ten chords. Each is a set of just-intonation ratios dealt out
-across the 21 voices; between two chords every voice glides from one to the
+across the 21 voices. Between two chords every voice glides from one to the
 next, so the in-between positions are chords of their own. Turn **NEAREST** on
 to land exactly on one.
 
@@ -234,12 +239,12 @@ Y decides each voice's octave — in effect, the chord's inversion and spread.
 |             | Interleaved | voices hop between registers                |
 | fully right | Inverted    | Open, upside down — the low notes on top    |
 
-The overall level stays the same whichever voicing you choose; Y changes the
+The overall level stays the same whichever voicing you choose. Y changes the
 shape of the choir, not its volume.
 
 ## Z and INDEX — Timbre
 
-**INDEX** chooses one of eight wavetables; **Z** moves through the waveforms in
+**INDEX** chooses one of eight wavetables. **Z** moves through the waveforms in
 it. INDEX morphs smoothly from one wavetable to the next, easing onto each. All
 21 voices play the same waveform, so Z and INDEX colour the whole choir at once.
 
@@ -267,8 +272,8 @@ into INDEX and the LFO reshapes itself as it runs.
 
 Each of the 21 voices has its own LFO, at rates spaced so that no two ever fall
 into step. Each LFO moves its voice's pitch a little, its place in the stereo
-field, and its level — so the voices swell as they drift and travel across the
-field. **ANIMATE** sets all of it at once:
+field, and its level. The voices therefore swell as they drift and travel
+across the field. **ANIMATE** sets all of it at once:
 
 - **fully down** — no detune, no movement, everything centred: a still, pure,
   perfectly tuned chord.
@@ -277,12 +282,12 @@ field. **ANIMATE** sets all of it at once:
   every LFO about three times as fast as at noon.
 
 **LFO RATE** (SHIFT + ANIMATE) scales the speed of every LFO on top of that, from
-an eighth to eight times — very slow, deep changes at one end, a shimmer at the
-other.
+an eighth to eight times. One end gives very slow, deep changes, and the other a
+shimmer.
 
 **LFO1 and LFO2** are the two global LFOs. Their shape comes from the current
-INDEX wavetable; their speed from ANIMATE and LFO RATE. They are normalled to the
-Y and Z jacks and come out of the expander.
+INDEX wavetable. Their speed comes from ANIMATE and LFO RATE. They are normalled
+to the Y and Z jacks and come out of the expander.
 
 ---
 
@@ -302,9 +307,9 @@ Place the optional **Alloy Expander** beside the module:
 
 Without an expander, ANIMATE and LFO RATE are still reachable by MIDI CC.
 
-**What the CV outputs carry** is selectable for each jack, in the Alloy
-Controller (under **Modulation**), in VCV Rack's right-click menu, or by MIDI
-(CC 28 and 29):
+You can select **what the CV outputs carry** for each jack. Use the Alloy
+Controller (under **Modulation**), VCV Rack's right-click menu, or MIDI (CC
+28 and 29):
 
 | Source   | Output, 0–5 V                                                   |
 | -------- | --------------------------------------------------------------- |
@@ -320,14 +325,13 @@ Controller (under **Modulation**), in VCV Rack's right-click menu, or by MIDI
 
 The choice is stored in presets.
 
-Alloy Fathom has no tempo of its own and syncs nothing to a clock, but the
-expander's clock jacks still work beside it: **CLOCK OUT** sends the clock
-arriving at **CLOCK IN** or over MIDI — at 120 BPM when neither is — divided as
-you choose, so it can clock the rest of the rack. Set the pulses per beat and the
-division in the Alloy Controller (Settings → Expander clock) or the Serial
-Console (`clock in 4`, `clock out 1/16`); the defaults are one pulse per beat in
-and out. Each clock jack has an LED just above it, flashing with CLOCK IN and lighting
-with CLOCK OUT.
+Alloy Fathom has no tempo of its own and syncs nothing to a clock, but the expander's
+clock jacks still work beside it. **CLOCK OUT** sends the clock arriving at **CLOCK
+IN** or over MIDI, or 120 BPM when neither is. You choose the division, so it can
+clock the rest of the rack. Set the pulses per beat and the division in the Alloy
+Controller (Settings → Expander clock) or the Serial Console (`clock in 4`,
+`clock out 1/16`). The defaults are one pulse per beat in and out. Each clock jack
+has an LED just above it, flashing with CLOCK IN and lighting with CLOCK OUT.
 
 ---
 
@@ -350,7 +354,7 @@ the keyboard sits.
 
 ### MIDI CC Map
 
-Every parameter, with its CC. **Value range** is the parameter in its own units;
+Every parameter, with its CC. **Value range** is the parameter in its own units.
 **CC range** is what your controller sends. CC 16 (pitch) and CC 7 (volume) match
 the other Alloy modules.
 
@@ -450,39 +454,49 @@ hand.
 
 If the Alloy Controller, MIDI or a preset changes a parameter, its panel knob
 is left pointing somewhere else. **Settings → Panel → Knob takeover** in the
-Alloy Controller chooses what happens when you next turn it: **Scale**
-_(default)_ moves the value smoothly from where it is and meets the knob at the
-end of its travel, **Pickup** waits until the knob passes the value, and
-**Jump** takes over at once. It is saved on the module, not in presets. The
-Alloy Flux manual describes the three modes in more detail.
+Alloy Controller chooses what happens when you next turn it:
+
+- **Scale** _(default)_ moves the value smoothly from where it is and meets the
+  knob at the end of its travel.
+- **Pickup** waits until the knob passes the value.
+- **Jump** takes over at once.
+
+It is saved on the module, not in presets. The Alloy Flux manual describes the
+three modes in more detail.
 
 **The centre LED shows it.** While you turn a knob that is out of step with
-its value, the bottom-centre LED glows amber; when the knob catches up and
+its value, the bottom-centre LED glows amber. When the knob catches up and
 takes over, it flashes green.
 
 ---
 
 ## Modulation Matrix
 
-The matrix connects four **sources** (rows) to four **destinations** (columns),
-with its own depth at every crossing: one source can move up to four
-destinations, and one destination can be moved by up to four sources. It is
-mostly for playing Fathom from a keyboard — velocity, aftertouch and the mod
-wheel have no other way to reach the macros — and for sending the two LFOs
-somewhere besides Y and Z. Open it with **Modulation** in the Alloy Controller, or in VCV Rack from the
-module's right-click menu.
+The matrix connects four **sources** (rows) to four **destinations** (columns), with
+its own depth at every crossing. One source can move up to four destinations, and up
+to four sources can move one destination. It is mostly for playing Fathom from a
+keyboard, because velocity, aftertouch and the mod wheel have no other way to reach
+the macros. It is also for sending the two LFOs somewhere besides Y and Z. Open it
+with **Modulation** in the Alloy Controller, or in VCV Rack from the module's
+right-click menu.
 
-**Sources:** LFO 1, LFO 2, Velocity, Pressure (channel aftertouch), MIDI CC (the
-mod wheel unless you choose another CC) and Offset (a fixed value — see the
-macro below). The two LFOs are the ones normalled to Y and Z, and in the matrix
-they swing both ways about the knob, as they do on Y and Z.
+**Sources:**
+
+- LFO 1 and LFO 2
+- Velocity
+- Pressure (channel aftertouch)
+- MIDI CC (the mod wheel unless you choose another CC)
+- Offset (a fixed value, see the macro below)
+
+The two LFOs are the ones normalled to Y and Z. In the matrix they swing both
+ways about the knob, as they do on Y and Z.
 
 **Destinations:** X, Y, Z, INDEX, ANIMATE, Pitch and Volume. At full depth a
 source moves a destination across its whole range — Pitch by 24 semitones. The
 modulation adds to the knob, the X/Y/Z CV jacks add on top of that, and the
 result stays inside the parameter's range.
 
-**Depth** runs from −1 to +1; negative inverts. **Macro** scales every row at
+**Depth** runs from −1 to +1. Negative inverts. **Macro** scales every row at
 once, and each row can be locked so the macro leaves it alone. An Offset row
 with the macro makes a single control that moves up to four destinations by
 different amounts.
@@ -504,23 +518,23 @@ the grid — see the CC map above.
 
 The module has many parameters that can only be changed via the Alloy Controller, MIDI, or presets. For further exploration, you can randomize these parameters and discover new sounds.
 
-**Tap SHIFT three times** to roll a new sound: the LFO rate and the modulation matrix, which never
-touches the pitch or the volume. The knobs' own
-settings stay where the knobs are, so the panel still tells the truth. The
-centre LED flashes magenta, cyan and yellow. Not everything is rolled: the
-output level, MIDI settings and anything that could leave the module silent
-or running away stay as they are, and every value is kept inside a range that
-still sounds. Tap three times again for another one — there is no undo, so
-save a sound you like to a [preset](#presets) first.
+**Tap SHIFT three times** to roll a new sound: the LFO rate and the modulation
+matrix, which never touches the pitch or the volume. The knobs' own settings stay
+where the knobs are, so the panel still tells the truth. The centre LED flashes
+magenta, cyan and yellow. Some things are not rolled: the output level, MIDI settings
+and anything that could leave the module silent or running away stay as they are. The
+module keeps every value inside a range that still sounds. Tap three times again for
+another one — there is no undo, so save a sound you like to a [preset](#presets)
+first.
 
 **Tap SHIFT twice, then hold it** to go back to the factory settings. After two
 seconds the centre LED turns white: let go now to reset. It blinks white
 twice, and each knob's own setting is read from where the knob is. The MIDI
 channel is kept.
 
-A tap is quick, and the three have to follow each other closely; turning a
-knob while SHIFT is down is not a tap, so using SHIFT for the ⇧ functions never
-adds up to a reset by accident.
+A tap is quick, and the three have to follow each other closely. Turning a knob
+while SHIFT is down is not a tap, so using SHIFT for the ⇧ functions never adds
+up to a reset by accident.
 
 ---
 
@@ -530,22 +544,22 @@ The module has **twelve preset slots**, and it also remembers your current sound
 by itself.
 
 **Your current sound is kept automatically.** A few seconds after you change
-something the knobs cannot show — a SHIFT function, a setting from the Alloy
-Controller or MIDI — the module notes it. There is nothing to press and no gap
-in the audio when it does. At power-on it comes back, with each knob's main
-function taken from where the knob sits.
+something the knobs cannot show, the module notes it. Examples are a SHIFT
+function, or a setting from the Alloy Controller or MIDI. There is nothing to
+press and no gap in the audio when it does. At power-on it comes back, with
+each knob's main function taken from where the knob sits.
 
 ### Presets from the Panel
 
-Hold **NEAREST** for a second. The LEDs turn into a slot selector: the bottom LED
+Hold **NEAREST** for a second. The LEDs turn into a slot selector. The bottom LED
 lights white to say you are choosing a preset, and the six around it show the
 slots.
 
 - **Turn Y CV** to choose a slot. It moves around the LEDs the same way the
-  knob's pointer does — slots 1–6 in cyan, then slots 7–12 in orange on the
-  same six LEDs. A slot with a preset in it glows dimly; the chosen one is lit
-  fully, and blinks if it is empty. Y CV does not change the sound while you
-  do this.
+  knob's pointer does. Slots 1–6 are in cyan, then slots 7–12 are in orange on
+  the same six LEDs. A slot with a preset in it glows dimly. The chosen one is
+  lit fully, and blinks if it is empty. Y CV does not change the sound while
+  you do this.
 - **Tap NEAREST** to load the chosen slot. Its LED blinks green once and the
   panel goes back to normal. Each knob takes over again as you move it.
   Loading an empty slot flashes it red and leaves you choosing.
@@ -563,34 +577,33 @@ slots.
 
 ### Presets in the Alloy Controller
 
-Use the **Presets** panel in the Alloy Controller to save and load slots, name
-them, export them to files and import them again, and reset them to the factory
-sound. Presets store every knob and SHIFT setting, the modulation matrix and the MIDI
-channel. Pitch
-lock, NEAREST and the last MIDI note are performance states and are not
-stored.
+Use the **Presets** panel in the Alloy Controller to save and load slots and to name
+them. You can also export them to files, import them again, and reset them to the
+factory sound. Presets store every knob and SHIFT setting, the modulation matrix and
+the MIDI channel. Pitch lock, NEAREST and the last MIDI note are performance states
+and are not stored.
 
 ---
 
 ## The Alloy Controller
 
-The Alloy Controller is a free editor for Alloy modules that runs in your
-browser at **[alloy.vfmod.com](https://alloy.vfmod.com)**. Use **Chrome or Edge**.
-Connect over USB, or over Bluetooth on wireless models, and it shows Alloy
-Fathom's panel automatically — every control, presets, the modulation matrix,
-an on-screen keyboard,
-firmware updates and the Serial Console. It can be installed as an app from the
-browser and then works offline. On a phone or tablet it works in Chrome on Android, over Bluetooth with a
-wireless model; browsers on iPhone and iPad cannot connect to the module.
+The Alloy Controller is a free editor for Alloy modules that runs in your browser at
+**[alloy.vfmod.com](https://alloy.vfmod.com)**. Use **Chrome or Edge**. Connect over
+USB, or over Bluetooth on wireless models, and it shows Alloy Fathom's panel
+automatically. It has every control, presets, the modulation matrix, an on-screen
+keyboard, firmware updates and the Serial Console. It can be installed as an app from
+the browser and then works offline. On a phone or tablet it works in Chrome on
+Android, over Bluetooth with a wireless model. Browsers on iPhone and iPad cannot
+connect to the module.
 
 It also comes as a **VST3 plugin** and a standalone desktop app. In a DAW the
-plugin makes every control automatable, saves the whole patch with your project,
-and — in DAWs that send MIDI to plugins — plays the module from the track's
-notes. It connects to the module over USB by itself, so choose the module in the
-plugin rather than as the track's MIDI output; the audio still comes from the
-module.
+plugin makes every control automatable and saves the whole patch with your
+project. In DAWs that send MIDI to plugins, it also plays the module from the
+track's notes. It connects to the module over USB by itself, so choose the
+module in the plugin rather than as the track's MIDI output. The audio still
+comes from the module.
 
-See the Alloy Flux manual for a fuller tour; everything there applies here.
+See the Alloy Flux manual for a fuller tour. Everything there applies here.
 
 ---
 
@@ -616,44 +629,62 @@ a bright attack — a trigger into RESET is a strike on the choir.
 
 ## Firmware Version
 
-With the module connected by USB, open the Alloy Controller at
-[alloy.vfmod.com](https://alloy.vfmod.com) in **Chrome or Edge on a computer**,
-then **Settings → Firmware**: choose a version and press **Flash**. The first
-time, Chrome asks for a device — choose **RP2350 Boot** when it appears. Your
-current settings are saved first; presets and calibration are never touched.
+To update:
+
+1. Connect the module by USB.
+2. Open the Alloy Controller at [alloy.vfmod.com](https://alloy.vfmod.com) in
+   **Chrome or Edge on a computer**.
+3. Go to **Settings → Firmware**, choose a version and press **Flash**.
+
+The first time, Chrome asks for a device — choose **RP2350 Boot** when it
+appears. The update saves your current settings first, and never touches
+presets and calibration.
 
 The same page can turn the module into other **Alloy Platform** modules, and back.
 Choose it in the **Module** list. Each module keeps its own presets and ignores
 the other's, so export any you want to keep first.
 
 The same firmware runs on modules built on a **Pico 2 W** and on a plain
-**Pico 2**; Bluetooth MIDI switches on by itself when the board has it.
+**Pico 2**. Bluetooth MIDI switches on by itself when the board has it.
 
-**Without Chrome or Edge:** Remove the module from rack, download the `.uf2`
-file from the same page, hold **BOOTSEL** on the Pico while plugging in Pico's
-USB port, and drag the file onto the **RP2350** drive that appears. This also
-recovers a module that will not start.
+**Without Chrome or Edge:**
+
+1. Remove the module from the rack.
+2. Download the `.uf2` file from the same page.
+3. Hold **BOOTSEL** on the Pico while you plug in the Pico's USB port.
+4. Drag the file onto the **RP2350** drive that appears.
+
+This also recovers a module that will not start.
 
 ---
 
 ## Updating the Firmware
 
-With the module connected by USB, open the Alloy Controller at
-[alloy.vfmod.com](https://alloy.vfmod.com) in **Chrome or Edge on a computer**,
-then **Settings → Firmware**: choose a version and press **Flash**. The first
-time, Chrome asks for a device — choose **RP2350 Boot** when it appears. Your
-current settings are saved first; presets and calibration are never touched.
+To update:
+
+1. Connect the module by USB.
+2. Open the Alloy Controller at [alloy.vfmod.com](https://alloy.vfmod.com) in
+   **Chrome or Edge on a computer**.
+3. Go to **Settings → Firmware**, choose a version and press **Flash**.
+
+The first time, Chrome asks for a device — choose **RP2350 Boot** when it
+appears. The update saves your current settings first, and never touches
+presets and calibration.
 
 The same page can turn the module into **Alloy Flux** or **Alloy Coil**, and
 back: choose it in the **Module** list. Each module keeps its own presets and
 ignores the others', so export any you want to keep first.
 
 The same firmware runs on modules built on a **Pico 2 W** and on a plain
-**Pico 2**; Bluetooth MIDI switches on by itself when the board has it.
+**Pico 2**. Bluetooth MIDI switches on by itself when the board has it.
 
-**Without Chrome or Edge:** download the `.uf2` file from the same page, hold
-**BOOTSEL** on the Pico while plugging in USB, and drag the file onto the
-**RP2350** drive that appears. This also recovers a module that will not start.
+**Without Chrome or Edge:**
+
+1. Download the `.uf2` file from the same page.
+2. Hold **BOOTSEL** on the Pico while you plug in USB.
+3. Drag the file onto the **RP2350** drive that appears.
+
+This also recovers a module that will not start.
 
 ---
 
@@ -668,9 +699,10 @@ produces exactly **+1.000 V** and **+3.000 V**.
    blinks while it measures, then the upper-left LED lights.
 3. Patch **+3.000 V** and tap **NEAREST**. Every LED blinks white: saved.
 
-A **red** LED beside NEAREST means the measurement was refused — the voltage
-moved while it was measured, or the wrong voltage was patched — and the routine
-starts again from step 2. Tap **SHIFT** to leave without saving.
+A **red** LED beside NEAREST means the module refused the measurement, and the
+routine starts again from step 2. Either the voltage moved during the
+measurement, or the wrong voltage was patched. Tap **SHIFT** to leave without
+saving.
 
 Calibration belongs to the module, not the firmware: it survives resetting the
 presets, a firmware update, and even switching to another Alloy module and back.

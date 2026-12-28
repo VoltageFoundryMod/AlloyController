@@ -10,7 +10,7 @@
     "",
     "Phase 0 skeleton: enough rows to exercise the CC path, the patch dump and presets.",
     "The full set (per-part engine, macros, bus, pan, ENV OUT, globals) lands with the",
-    "voices in phase 2; docs/firmware.md section 4 has the estimate.",
+    "voices in phase 2; docs/alloystrike/firmware.md section 4 has the estimate.",
     "",
     "The Alloy Controller (VoltageFoundryMod/AlloyController) syncs this file into",
     "its modules/alloystrike/ and generates its own web and VST tables from it. Each",
@@ -1494,6 +1494,62 @@
           "value": 1
         }
       ]
+    },
+    {
+      "cc": 81,
+      "name": "trim1",
+      "label": "Out 1 Trim",
+      "doc": "Level of output 1, after the master volume",
+      "category": "Output",
+      "kind": "float",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 1.0,
+      "scale": "linear",
+      "unit": "",
+      "target": "gStrikeParams.trim1"
+    },
+    {
+      "cc": 82,
+      "name": "trim2",
+      "label": "Out 2 Trim",
+      "doc": "Level of output 2, after the master volume",
+      "category": "Output",
+      "kind": "float",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 1.0,
+      "scale": "linear",
+      "unit": "",
+      "target": "gStrikeParams.trim2"
+    },
+    {
+      "cc": 83,
+      "name": "trim3",
+      "label": "Out 3 Trim",
+      "doc": "Level of output 3, after the master volume",
+      "category": "Output",
+      "kind": "float",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 1.0,
+      "scale": "linear",
+      "unit": "",
+      "target": "gStrikeParams.trim3"
+    },
+    {
+      "cc": 84,
+      "name": "trim4",
+      "label": "Out 4 Trim",
+      "doc": "Level of output 4, after the master volume",
+      "category": "Output",
+      "kind": "float",
+      "min": 0.0,
+      "max": 1.0,
+      "default": 1.0,
+      "scale": "linear",
+      "unit": "",
+      "target": "gStrikeParams.trim4"
     }
   ]
 }
