@@ -12,11 +12,11 @@ harmonic warmth and gentle drift straight away. Add a V/OCT cable and a gate and
 you have a complete, playable voice — envelope and VCA included.
 
 The module is built around one idea: **two voices in a relationship.** Instead of
-two independent oscillators, Alloy Flux gives you a **ROOT** and a
-**RELATION** — the second voice is always defined relative to the first. What
-that relationship means depends on the voice **mode**: a simple interval, a
-supersaw, a chord, an FM pair, a string ensemble, a pair of coupled oscillators,
-or six-voice polyphony.
+two independent oscillators, Alloy Flux gives you a **ROOT** and a **RELATION** —
+the second voice is always defined relative to the first. What that relationship
+means depends on the voice **mode**. It can be a simple interval, a supersaw, a
+chord, an FM pair, a string ensemble, a pair of coupled oscillators, or six-voice
+polyphony.
 
 Every parameter is also a MIDI CC, over USB, TRS MIDI and — on wireless models —
 Bluetooth. The **Alloy Controller** ([alloy.vfmod.com](https://alloy.vfmod.com))
@@ -38,7 +38,7 @@ nothing to install.
 | LEDs        | 7 × RGB                                                                           |
 | Audio       | Stereo, 16-bit, 48 kHz                                                            |
 | Effects     | Filter, chorus, delay (up to 500 ms), plate reverb                                |
-| MIDI        | USB, TRS in (Type A and B), Bluetooth on wireless models; TRS out on the expander |
+| MIDI        | USB, TRS in (Type A and B), Bluetooth on wireless models. TRS out on the expander |
 | Expander    | Optional 4 HP — 2 CV outputs, 2 CV inputs, MIDI out                               |
 
 ---
@@ -74,8 +74,8 @@ Nine knobs in three rows:
 ```
 
 RELATION is the main knob — it is the module's signature control. Every knob
-has a second function under **SHIFT**; see
-[SHIFT Functions](#shift-functions).
+has a second function under **SHIFT**. See [SHIFT
+Functions](#shift-functions).
 
 ### Jacks
 
@@ -97,17 +97,17 @@ has a second function under **SHIFT**; see
 | L OUT    | Output | Left — carries a mono mix of both sides when R OUT is not patched |
 | R OUT    | Output | Right                                                             |
 
-The modulation jacks take **±5 V**, and each one **adds to its knob**: the knob
-sets where the parameter sits, and the CV moves it up (positive voltage) or down
-(negative) from there, stopping at the ends of the parameter's range. 5 V spans
-the whole range, so a +5 V envelope takes a knob at its minimum all the way up,
-and a ±5 V LFO around a centred knob sweeps end to end — RELATION moves 4.8
-semitones per volt. With nothing patched the knob works on its own, and a
-preset or the Alloy Controller sets it exactly as before.
+The modulation jacks take **±5 V**, and each one **adds to its knob**. The knob
+sets where the parameter sits. The CV moves it up (positive voltage) or down
+(negative) from there, and stops at the ends of the parameter's range. 5 V spans
+the whole range. A +5 V envelope takes a knob at its minimum all the way up, and
+a ±5 V LFO around a centred knob sweeps end to end. RELATION moves 4.8 semitones
+per volt. With nothing patched the knob works on its own, and a preset or the
+Alloy Controller sets it exactly as before.
 
 To scale or invert a CV, patch it through an attenuator, or use the expander's
-CV IN jacks: they reach any destination through the
-[modulation matrix](#modulation-matrix), each with its own depth and polarity.
+CV IN jacks. They reach any destination through the [modulation
+matrix](#modulation-matrix), each with its own depth and polarity.
 
 SPACE has no jack of its own. It is still a knob, a MIDI CC and a destination in
 the [modulation matrix](#modulation-matrix).
@@ -118,7 +118,7 @@ One jack, two behaviours, split automatically at 20 Hz — you never have to
 choose a mode:
 
 - **Below 20 Hz — pitch.** Vibrato, sirens and envelope sweeps. The response is
-  exponential at 0.2 octave per volt, so a ±5 V LFO bends the pitch ±1 octave, and a
+  exponential at 0.2 octave per volt, so a ±5 V LFO bends the pitch ±1 octave. A
   chord bends as a whole without going out of tune with itself.
 - **Above 20 Hz — FM.** Patch another oscillator in and you get sidebands, not a
   warble: linear FM on every voice, up to an index of about 6. Because it is
@@ -130,13 +130,13 @@ leave patched. FM IN works on MIDI notes too, and is not snapped to the scale
 quantizer.
 
 **Depth is SHIFT + ROOT (FM AMOUNT)**, which scales both halves together. It
-starts at full, so the jack works as soon as you patch it; fully anticlockwise
+starts at full, so the jack works as soon as you patch it. Fully anticlockwise
 mutes it.
 
 Vibrato faster than a couple of hertz comes out slightly shallower than the
 0.2 V/oct figure suggests — about 6 % less at 5 Hz.
 
-FM IN adds to the modes' own FM: COLOR is the FM depth between the module's own
+FM IN adds to the modes' own FM. COLOR is the FM depth between the module's own
 oscillators in PAIR and CASCADE, and PLASMA is built on cross-modulation.
 Stacking FM IN on top of CASCADE or PLASMA is where the module gets properly
 wild.
@@ -147,11 +147,16 @@ wild.
 STRING → PLASMA → POLY → PAIR. The mode changes when you let go, so MODE can be
 part of a combination without changing the mode.
 
-**MODE, held 1 second** — opens the [presets](#presets-from-the-panel): turn
-SPACE to choose a slot, tap MODE to load it, hold MODE to save to it (or for
-five seconds to delete it), tap SHIFT to leave.
+**MODE, held 1 second** — opens the [presets](#presets-from-the-panel):
 
-**SHIFT** — hold it and turn a knob to reach that knob's second function; see
+- Turn SPACE to choose a slot.
+- Tap MODE to load it.
+- Hold MODE to save to it (or for five seconds to delete it).
+- Tap SHIFT to leave.
+
+
+
+**SHIFT** — hold it and turn a knob to reach that knob's second function. See
 [SHIFT Functions](#shift-functions).
 
 **SHIFT, tapped three times** — [randomizes](#randomize-and-reset) everything
@@ -190,7 +195,7 @@ six ways of voicing a sustained sound. **POLY** comes last because it is silent
 until you play a note.
 
 RELATION and COLOR are the two mode controls. Broadly, **RELATION sets how the
-voices are tuned and COLOR sets what they are made of** — the tables below say
+voices are tuned and COLOR sets what they are made of**. The tables below say
 exactly what each does in each mode.
 
 ---
@@ -230,9 +235,9 @@ Seven oscillators are tuned around the note and spread apart. Two knobs run it,
 and they do different things: **RELATION detunes, COLOR balances.**
 
 - **RELATION** sets the detune. Its first third is fine and subtle, where gentle
-  chorusing lives; beyond that it opens out quickly to about ±1.8 semitones.
+  chorusing lives. Beyond that it opens out quickly to about ±1.8 semitones.
 - **COLOR** sets the level of the six outer oscillators against the centre one.
-  Fully anticlockwise the centre voice carries the sound; fully clockwise the
+  Fully anticlockwise the centre voice carries the sound. Fully clockwise the
   outer six dominate and the stack is at its widest. It changes the character
   without moving any pitch, so set the detune you want, then decide how much of
   it to hear.
@@ -257,8 +262,8 @@ to keep the low end from turning muddy.
 #### Playing chords in CLOUD
 
 CLOUD plays **up to four notes at once**, and still drones when nothing is
-played. Send a gate or a MIDI note and the drone steps aside for your notes;
-bring the drone back with **SHIFT + MODE** (or MIDI CC 119).
+played. Send a gate or a MIDI note and the drone steps aside for your notes.
+Bring the drone back with **SHIFT + MODE** (or MIDI CC 119).
 
 The seven oscillators are shared between the notes you hold, so each note's
 stack gets narrower as you add notes:
@@ -271,8 +276,8 @@ stack gets narrower as you add notes:
 
 A single note always gets the full stack, and in a chord the chord itself
 supplies the density. Every change is a smooth fade — you hear the stack
-breathe, never a click. A chord is louder than one note, as on any polysynth;
-the output saturates gently rather than clipping, so dense chords just round
+breathe, never a click. A chord is louder than one note, as on any polysynth.
+The output saturates gently rather than clipping, so dense chords just round
 off.
 
 CURVE shapes each played note. The drone has no note to shape, so CURVE does
@@ -299,7 +304,7 @@ while they fade, so the next notes may start with a narrower stack.
 
 **Sound:** a four-voice chord from a single note.
 
-RELATION chooses the chord from eleven shapes; COLOR chooses how it is spaced.
+RELATION chooses the chord from eleven shapes. COLOR chooses how it is spaced.
 
 | Control  | Effect in CHORD                                                |
 | -------- | -------------------------------------------------------------- |
@@ -350,10 +355,10 @@ position, and turning COLOR up always opens the chord further:
 
 **Sound:** bell-like to metallic-warm, harmonically rich, and wide.
 
-RELATION chooses the ratio between modulator and carrier; COLOR sets how deep
+RELATION chooses the ratio between modulator and carrier. COLOR sets how deep
 the FM goes. The FM is deliberately tamed so it stays musical across the whole
-range. CASCADE runs two FM voices, slightly detuned and placed left and right,
-which gives it width and a gentle chorus of its own even with MOTION at zero.
+range. CASCADE runs two FM voices, slightly detuned and placed left and right.
+This gives it width and a gentle chorus of its own even with MOTION at zero.
 
 | Control  | Effect in CASCADE                                                    |
 | -------- | -------------------------------------------------------------------- |
@@ -365,7 +370,7 @@ which gives it width and a gentle chorus of its own even with MOTION at zero.
 **Tips:**
 
 - Keep MOTION above about 20 % so the FM never sounds static
-- Low COLOR is subtle warmth; high COLOR is bells and metal
+- Low COLOR is subtle warmth. High COLOR is bells and metal
 - Sweep RELATION slowly while playing for an evolving timbre
 
 ---
@@ -383,9 +388,9 @@ string machines. The ensemble movement never fully stops, even at zero MOTION.
 | SPACE    | Width of the ensemble — very wide fully clockwise                  |
 
 **COLOR spreads timbre, not pitch.** Each voice sits at a slightly different
-point on the SHAPE morph, so the section thickens without getting wider — much
-closer to how a real string section sounds. RELATION controls pitch width,
-MOTION controls movement, and COLOR controls timbre.
+point on the SHAPE morph, so the section thickens without getting wider. This
+is much closer to how a real string section sounds. RELATION controls pitch
+width, MOTION controls movement, and COLOR controls timbre.
 
 **Tips:**
 
@@ -416,8 +421,8 @@ moves can make big changes — that is what the mode is for.
 
 RELATION sweeps smoothly rather than in steps — the interesting sounds live
 between the tidy ratios CASCADE offers. Low COLOR with high MOTION gives a
-bright, reedy tone; high COLOR with low MOTION gives ringing metallic intervals;
-both high is where it comes apart. Like CASCADE it runs two slightly detuned
+bright, reedy tone. High COLOR with low MOTION gives ringing metallic intervals.
+Both high is where it comes apart. Like CASCADE it runs two slightly detuned
 pairs, left and right, and the wilder the sound gets, the wider it gets.
 
 **Tips:**
@@ -435,15 +440,15 @@ pairs, left and right, and the wilder the sound gets, the wider it gets.
 ### POLY — True Polyphony
 
 **Sound:** six independent voices, each with its own envelope, drift and
-velocity — and each one a pair of oscillators, so every note can carry an
+velocity. Each one is a pair of oscillators, so every note can carry an
 interval of its own.
 
-Each new note takes the next of six voices; a seventh note replaces the oldest.
+Each new note takes the next of six voices. A seventh note replaces the oldest.
 The six voices are spread left to right across the stereo field, so a chord opens
-out across the image, and every voice is equally loud wherever it sits.
+out across the image. Every voice is equally loud wherever it sits.
 
 **POLY plays from CV as well as MIDI.** Each gate on **GATE** starts a new voice
-at the pitch on **V/OCT**, so a run of gates builds up a chord instead of
+at the pitch on **V/OCT**. A run of gates therefore builds up a chord instead of
 retriggering one voice. A released voice keeps sounding through its tail and is
 only reused once it has faded, or when all six are busy. MIDI and CV share the
 same six voices, so you can play both together.
@@ -458,9 +463,9 @@ same six voices, so you can play both together.
 | SHAPE    | The waveform of both oscillators                                                                         |
 
 With COLOR at zero — the default — every note is a single oscillator. Turn
-COLOR up and each note you play gains a second one RELATION semitones above it:
-a fifth turns every chord into a stacked-fifth chord, an octave doubles it like
-a 4′ stop, unison thickens it. The second oscillator sits a few cents sharp and
+COLOR up and each note you play gains a second one RELATION semitones above it.
+A fifth turns every chord into a stacked-fifth chord. An octave doubles it like
+a 4′ stop. Unison thickens it. The second oscillator sits a few cents sharp and
 drifts on its own, so even at unison it beats rather than simply getting
 louder. The overall level stays about the same as COLOR moves. MOTION stays
 subtle on a single note — so you can play a line — and reaches full depth on a
@@ -483,18 +488,18 @@ six-note chord.
 
 ### ROOT
 
-The pitch of the whole module. V/OCT and MIDI notes add to it: at the centre a
-note plays at its own pitch, and turning ROOT transposes every note up or down
-by up to four octaves, in every mode — held POLY and CLOUD notes follow the knob
-as you turn it.
+The pitch of the whole module. V/OCT and MIDI notes add to it. At the centre, a
+note plays at its own pitch. Turning ROOT transposes every note up or down by up
+to four octaves, in every mode. Held POLY and CLOUD notes follow the knob as you
+turn it.
 
 **SHIFT + ROOT — FM AMOUNT:** the depth of the FM IN jack. See [FM IN](#fm-in).
 
 ### RELATION
 
-The module's signature control — what it does depends on the mode: interval,
-detune, chord, FM ratio or oscillator ratio — in POLY, the interval each note
-carries. See each [voice mode](#voice-modes).
+The module's signature control. What it does depends on the mode: interval,
+detune, chord, FM ratio or oscillator ratio. In POLY, it is the interval each
+note carries. See each [voice mode](#voice-modes).
 
 **SHIFT + RELATION — FILTER CUTOFF.** Fully clockwise switches the filter off.
 See [Filter](#filter).
@@ -546,20 +551,20 @@ The envelope and VCA — no external envelope is needed:
 **SHIFT + CURVE — CURVE TIME:** stretches or compresses the whole envelope.
 
 For a classic four-stage envelope, switch the envelope type to **ADSR** in the
-Alloy Controller (or CC 81): Attack, Decay, Sustain and Release then replace
+Alloy Controller (or CC 81). Attack, Decay, Sustain and Release then replace
 CURVE.
 
 ### MOTION
 
 All of the module's animation at once: drift, ensemble movement and stereo
-motion. At zero the sound is steady; fully clockwise it breathes and moves.
+motion. At zero the sound is steady. Fully clockwise it breathes and moves.
 
 **SHIFT + MOTION — DRIFT SPEED:** how quickly the drift wanders.
 
 ### SPACE
 
-Stereo width. Fully anticlockwise is mono; fully clockwise spreads the voices as
-wide as they go. Every mode responds; STRING responds the most.
+Stereo width. Fully anticlockwise is mono. Fully clockwise spreads the voices as
+wide as they go. Every mode responds. STRING responds the most.
 
 **SHIFT + SPACE — VOLUME:** the output level.
 
@@ -644,7 +649,7 @@ section) or with CC 93.
 
 A stereo delay of up to 500 ms.
 
-- **DELAY** sets how much you hear; **SHIFT + DELAY** sets the time.
+- **DELAY** sets how much you hear. **SHIFT + DELAY** sets the time.
 - **Feedback** is in the Alloy Controller (Delay section) or CC 87.
 - **Sync** locks the time to the tempo — see [Clock](#clock).
 - **Freeze:** turn DELAY fully clockwise and whatever is in the delay repeats
@@ -655,14 +660,14 @@ A stereo delay of up to 500 ms.
 
 A lush plate reverb.
 
-- **REVERB** sets how much you hear; **SHIFT + REVERB** sets the size.
+- **REVERB** sets how much you hear. **SHIFT + REVERB** sets the size.
 - **Damping** and the tail's gentle modulation (**Mod Rate**, **Mod Depth**)
   are in the Alloy Controller's Reverb section.
 - **Freeze:** turn SHIFT + REVERB fully clockwise and the tail holds
   indefinitely. Also CC 114.
 
-A freeze set from MIDI or the Alloy Controller shows on the knob as "fully up":
-the knob waits until you move it, then takes over again.
+A freeze set from MIDI or the Alloy Controller shows on the knob as "fully up".
+The knob waits until you move it, then takes over again.
 
 ---
 
@@ -684,7 +689,8 @@ it when the first gate or MIDI note arrives.
 
 Glide makes each new note slide from the previous one — the classic lead and
 bass effect. Turn it on and set its time (up to 2 seconds) in the Alloy
-Controller's Animation section, or with CC 65 (on/off) and CC 5 (time).
+Controller's Animation section. You can also use CC 65 (on/off) and CC 5
+(time).
 
 Glide works in PAIR, CHORD, CASCADE, STRING and on CLOUD's drone. In POLY and on
 CLOUD's played notes, each voice has its own pitch and glide does not apply.
@@ -693,7 +699,7 @@ CLOUD's played notes, each voice has its own pitch and glide does not apply.
 
 Normally a note lasts as long as the gate is high. Set **Gate Length** above
 zero and every gate becomes a trigger: each note then lasts that fixed time,
-however short or long the gate was. Range 0–2000 ms; 0 (the default) follows the
+however short or long the gate was. Range 0–2000 ms. 0 (the default) follows the
 gate.
 
 This is made for POLY: feed it a sequence of short triggers with a slow CURVE and
@@ -705,17 +711,22 @@ Set it in the Alloy Controller (Envelope → Gate) or with CC 85.
 ### Scale Quantizer and Transpose
 
 The quantizer snaps incoming MIDI notes to a scale: notes outside the scale move
-to the nearest note in it (ties go up). Choose from Major, Natural Minor,
-Harmonic Minor, Melodic Minor, Pentatonic Major, Pentatonic Minor, Blues, Dorian,
-Phrygian, Lydian, Mixolydian, Locrian, Whole Tone and Diminished, or Chromatic
-to turn it off.
+to the nearest note in it (ties go up). Choose one of these scales, or Chromatic
+to turn it off:
+
+- Major, Natural Minor, Harmonic Minor, Melodic Minor
+- Pentatonic Major, Pentatonic Minor, Blues
+- Dorian, Phrygian, Lydian, Mixolydian, Locrian
+- Whole Tone and Diminished
+
+
 
 **Transpose** shifts incoming MIDI notes by up to ±24 semitones. It is applied
 before quantizing, so the transposed notes still land in the scale.
 
-Both are in the Alloy Controller's Voice section (**Quantize**), or CC 103
-(scale) and CC 104 (transpose; the CC value is the offset + 24, so 24 is no
-transposition).
+Both are in the Alloy Controller's Voice section (**Quantize**). You can
+also use CC 103 (scale) and CC 104 (transpose). For CC 104, the CC value is
+the offset + 24, so 24 is no transposition.
 
 The scale also applies to the modulation matrix's **Pitch** destination.
 
@@ -733,12 +744,12 @@ You can play Alloy Flux from its panel and from the Alloy Controller, a DAW or a
 MIDI controller at the same time. Whatever changes a parameter, the Alloy
 Controller shows it.
 
-Only a panel knob can be out of step, because it cannot move itself: if the
+Only a panel knob can be out of step, because it cannot move itself. If the
 Alloy Controller sets SHAPE to 80 % while the knob sits at 20 %, the knob is no
 longer telling the truth. What happens when you then turn it is selectable:
 
 - **Scale** _(default)_ — the value moves as soon as the knob does, in the same
-  direction, and meets the knob exactly at either end of its travel. No jump and
+  direction. It meets the knob exactly at either end of its travel. No jump and
   no dead zone.
 - **Pickup** — the knob does nothing until it passes the current value, then
   takes over. No jump, but it can feel dead for a while.
@@ -751,13 +762,13 @@ Knob takeover**, or in the Serial Console with `pot takeover scale`,
 presets, so loading a preset never changes how the knobs behave.
 
 **The centre LED shows it.** While you turn a knob that is out of step with
-its value, the bottom-centre LED glows amber; when the knob catches up and
+its value, the bottom-centre LED glows amber. When the knob catches up and
 takes over, it flashes green.
 
-At power-on the module comes back the way you left it, and the panel wins:
-every knob's main function starts from where the knob sits, and everything the
-knobs cannot show — the voice mode, every SHIFT function, anything you set from
-the Alloy Controller or over MIDI — comes back from before. See
+At power-on the module comes back the way you left it, and the panel wins.
+Every knob's main function starts from where the knob sits. Everything the
+knobs cannot show comes back from before: the voice mode, every SHIFT function,
+and anything you set from the Alloy Controller or over MIDI. See
 [Presets](#presets).
 
 ---
@@ -781,8 +792,8 @@ button.
 ### MODE — the current mode
 
 Always shows the current mode as a steady colour. When you change mode, a white
-flash ripples out from the centre, and then the LEDs **count the mode out**:
-they light one after another around the panel, and the number left lit is the
+flash ripples out from the centre, and then the LEDs **count the mode out**.
+They light one after another around the panel, and the number left lit is the
 mode's position in the cycle.
 
 ```txt
@@ -872,7 +883,7 @@ There is nothing to set up: the module notices the expander as soon as it is
 connected, and notices when it is removed.
 
 The **USB** port gives you the module's USB connection without reaching behind
-the rack: USB MIDI, the Alloy Controller, the Serial Console and firmware
+the rack. USB MIDI, the Alloy Controller, the Serial Console and firmware
 updates all work through it. It carries data only — the module is still powered
 by the rack, and nothing is drawn from the computer. The module does not provide
 power to external devices like MIDI controllers or devices.
@@ -882,17 +893,18 @@ power to external devices like MIDI controllers or devices.
 
 ### Clock In and Clock Out
 
-**CLOCK IN** takes a clock from the rest of your rack, and the module follows its
+**CLOCK IN** takes a clock from the rest of your rack. The module follows its
 tempo the way it follows MIDI clock: everything synced to the tempo locks to it.
-By default each pulse is one beat (1 PPQN); choose 2, 4 or 24 pulses per beat to
+By default each pulse is one beat (1 PPQN). Choose 2, 4 or 24 pulses per beat to
 match your clock. While MIDI clock is arriving it takes precedence, and CLOCK IN
 is ignored until it stops — two clocks are never mixed.
 
-**CLOCK OUT** sends the module's tempo to the rack as a 0–5 V clock: the clock
-arriving at CLOCK IN or over MIDI, or the **Tempo** setting when neither is, so the module can
-be the master clock with nothing patched in. By default it ticks once a beat;
-any division from 4 bars to 1/32, triplet or dotted, or Off. It goes quiet when
-your DAW sends Stop and restarts on Start or Continue.
+**CLOCK OUT** sends the module's tempo to the rack as a 0–5 V clock. The tempo is
+the clock arriving at CLOCK IN or over MIDI, or the **Tempo** setting when
+neither is. The module can therefore be the master clock with nothing patched in.
+By default it ticks once a beat. You can also set any division from 4 bars to
+1/32, triplet or dotted, or Off. It goes quiet when your DAW sends Stop and
+restarts on Start or Continue.
 
 Two Alloys chain out of the box: CLOCK OUT of one into CLOCK IN of the next,
 both at their defaults.
@@ -901,14 +913,14 @@ Set both in the **Alloy Controller** (Settings → Expander clock) or the Serial
 Console (`clock in 4`, `clock out 1/16`). They are saved on the module, not in
 presets. In VCV Rack they are on the expander's right-click menu.
 
-Each clock jack has an LED just above it: the one over CLOCK IN flashes white on
-each pulse, the one over CLOCK OUT lights amber while the jack is high.
+Each clock jack has an LED just above it. The one over CLOCK IN flashes white on
+each pulse. The one over CLOCK OUT lights amber while the jack is high.
 
 ### CV Outputs
 
-A voice already contains more movement than it lets out: notes drift as you hold
-them, the stereo image wanders, the reverb keeps moving after you stop playing.
-The expander CV outs can carry these parameteters:
+A voice already contains more movement than it lets out. Notes drift as you hold
+them, the stereo image wanders, and the reverb keeps moving after you stop
+playing. The expander CV outs can carry these parameteters:
 
 Each output follows one source:
 
@@ -927,8 +939,8 @@ Each output follows one source:
 | **MIDI CC**  | A CC you choose — the mod wheel by default                            |
 | **Off**      | 0 V                                                                   |
 
-By default CV OUT 1 is **Follower** and CV OUT 2 is **Flow**: one reacts to what
-you play, one moves whether you play or not.
+By default CV OUT 1 is **Follower** and CV OUT 2 is **Flow**. One reacts to what
+you play, and one moves whether you play or not.
 
 Choose the sources in the Alloy Controller, with CC 20 and CC 23, in the Serial
 Console (`cvout 1 follow`), or in VCV Rack's right-click menu. They are saved
@@ -941,7 +953,7 @@ knob changes the _shape_ of the modulation, not only its depth. CURVE sets how
 much it follows the sound, and DRIFT SPEED (SHIFT + MOTION) how smooth it is.
 
 A cable from a CV OUT back into one of the module's own inputs is the simplest
-patch: Follower into SHAPE opens the timbre as the sound blooms; Flow into
+patch. Follower into SHAPE opens the timbre as the sound blooms. Flow into
 MOTION makes the drift breathe. The modulation matrix does the same without a
 cable.
 
@@ -957,43 +969,44 @@ take up to four sources.
 **Destinations:** Shape, Color, Motion, Relation, Space, Curve, FM Amount, Delay
 Mix, Reverb Mix, Cutoff, Resonance, Delay Feedback, Reverb Size and Pitch.
 
-**Sources:** everything the CV outputs offer, plus **Offset** (a fixed value —
-see the Macro below) and, with the expander, **CV In 1** and **CV In 2**.
+**Sources:** everything the CV outputs offer, plus **Offset** (a fixed value,
+see the Macro below). With the expander, there are also **CV In 1** and **CV
+In 2**.
 
 Two destinations behave specially:
 
-- **Cutoff** moves in octaves rather than in hertz, so full depth sweeps the
+- **Cutoff** moves in octaves rather than in hertz. Full depth sweeps the
   filter's whole range from wherever the knob is, and a small depth sounds the
   same at any cutoff.
 - **Pitch** moves in whole notes, snapped to the selected scale, up to two
-  octaves either way. With a scale chosen, the modulation always lands in key;
-  choose Chromatic for plain semitones. In POLY and CLOUD every held note moves,
+  octaves either way. With a scale chosen, the modulation always lands in key.
+  Choose Chromatic for plain semitones. In POLY and CLOUD every held note moves,
   each snapped into the scale on its own, so a chord stays in key as it moves.
 
-**Depth** runs from −1 to +1; negative inverts. Modulation is added to where the
+**Depth** runs from −1 to +1. Negative inverts. Modulation is added to where the
 knob is, and a column's cells add together, always staying within the
 parameter's range.
 
 **Where to set it:**
 
-| Where            | How                                                                                  |
-| ---------------- | ------------------------------------------------------------------------------------ |
-| Alloy Controller | **Modulation** in the toolbar — drag a cell to set a depth, double-click to clear    |
-| Serial Console   | `mod` shows the grid; `mod src 1 lfo`, `mod dst 1 pitch`, `mod 1 1 0.5`, `mod clear` |
-| VCV Rack         | Right-click → **Modulation matrix**                                                  |
-| MIDI             | CC 40–43 sources, CC 44–47 destinations, CC 48–63 the sixteen depths                 |
+| Where            | How                                                                                            |
+| ---------------- | ---------------------------------------------------------------------------------------------- |
+| Alloy Controller | **Modulation** in the toolbar — drag a cell to set a depth, double-click to clear              |
+| Serial Console   | `mod` shows the grid. Examples: `mod src 1 lfo`, `mod dst 1 pitch`, `mod 1 1 0.5`, `mod clear` |
+| VCV Rack         | Right-click → **Modulation matrix**                                                            |
+| MIDI             | CC 40–43 sources, CC 44–47 destinations, CC 48–63 the sixteen depths                           |
 
 The whole matrix, the LFO and the CV output choices are saved with the preset.
 
 ### The Macro
 
 One control over the whole grid: it scales every depth at once. Put **Offset**
-on a row, send it to four destinations, and the macro becomes a single
-performance control — one twist, four parameters, each at its own depth.
+on a row and send it to four destinations. The macro then becomes a single
+performance control: one twist, four parameters, each at its own depth.
 
 A row can opt out with the **padlock** beside its source: the macro then moves
 everything else and leaves that row alone. The number in a cell is always the
-depth you set; the bar under it shows what the macro is making of it. **1.00** is
+depth you set. The bar under it shows what the macro is making of it. **1.00** is
 neutral, and is the default.
 
 In the Alloy Controller the macro is the dial in the grid's corner. It is also
@@ -1031,14 +1044,17 @@ One free-running LFO, for the matrix and the CV outputs.
 | **Mode**     | Free, Reset, Stall, One-Shot        |
 | **Polarity** | Unipolar (0…1) or Bipolar (−1…+1)   |
 
-**Mode** decides what a note does to it: **Free** ignores notes, **Reset**
-restarts the cycle on each note, **Stall** freezes the LFO while a note is held,
-and **One-Shot** runs a single cycle per note — a second envelope.
+**Mode** decides what a note does to it:
 
-**Polarity** matters for the matrix. A unipolar LFO only ever adds to a knob.
-For vibrato, or a filter wobble that does not also raise the cutoff, choose
+- **Free** ignores notes.
+- **Reset** restarts the cycle on each note.
+- **Stall** freezes the LFO while a note is held.
+- **One-Shot** runs a single cycle per note, which makes a second envelope.
+
+**Polarity** matters for the matrix. A unipolar LFO only ever adds to a knob. For
+vibrato, or a filter wobble that does not also raise the cutoff, choose
 **bipolar** so it swings either side of where the knob sits. Polarity affects the
-matrix only; the CV output jacks are always 0–5 V.
+matrix only. The CV output jacks are always 0–5 V.
 
 The LFO can also lock to the tempo — see [Clock](#clock).
 
@@ -1067,8 +1083,9 @@ controller always follows the module.
 ### Bluetooth (wireless models)
 
 Hold **SHIFT** and hold **MODE** for 3 seconds to make the module discoverable
-for 60 seconds; there is no PIN. Then connect from the Alloy Controller (Chrome or Edge, on a computer
-or an Android phone) or from any app that speaks Bluetooth MIDI.
+for 60 seconds. There is no PIN. Then connect from the Alloy Controller (Chrome
+or Edge, on a computer or an Android phone) or from any app that speaks Bluetooth
+MIDI.
 
 ### Notes
 
@@ -1100,16 +1117,16 @@ dotted (D) 1/4, 1/8 and 1/16.
   starts on the downbeat. A clock that never sends Start still sets the tempo.
 - In Reset, Stall and One-Shot modes the LFO runs at the synced rate but keeps
   its own behaviour on notes.
-- The delay's maximum is 500 ms, so long divisions at slow tempos are capped: a
+- The delay's maximum is 500 ms, which caps long divisions at slow tempos. A
   quarter note fits from 120 BPM up, an eighth from 60 BPM.
 - **Clock out:** the expander's **CLOCK OUT** sends the tempo to the rack (see
-  The Expander). For MIDI gear, `din clock on` in the Serial Console sends
-  clock arriving over USB or Bluetooth out of the TRS MIDI OUT, and `din thru
-on` passes TRS MIDI IN straight through to it.
+  The Expander). For MIDI gear, use the Serial Console. `din clock on` sends
+  clock arriving over USB or Bluetooth out of the TRS MIDI OUT. `din thru on`
+  passes TRS MIDI IN straight through to it.
 
 ### MIDI CC Map
 
-Every parameter, with its CC. **Value range** is the parameter in its own units;
+Every parameter, with its CC. **Value range** is the parameter in its own units.
 **CC range** is what your controller sends.
 
 <!-- BEGIN GENERATED: cc-map — `make params`, do not edit by hand -->
@@ -1277,21 +1294,22 @@ preset slots. The Alloy Controller uses it, so you never need to send it by hand
 
 The module has many parameters that can only be changed via the Alloy Controller, MIDI, or presets. For further exploration, you can randomize these parameters and discover new sounds.
 
-**Tap SHIFT three times** to roll a new sound: the voice mode (all but POLY), the SHIFT functions, the filter, the
-envelope, the effect settings, the LFO and the modulation matrix. The knobs' own
-settings stay where the knobs are, so the panel still tells the truth. The
-centre LED flashes magenta, cyan and yellow. Not everything is rolled: the
-output level, MIDI settings and anything that could leave the module silent
-or running away stay as they are, and every value is kept inside a range that
-still sounds. Tap three times again for another one — there is no undo, so
-save a sound you like to a [preset](#presets) first.
+**Tap SHIFT three times** to roll a new sound. This rolls the voice mode (all but
+POLY), the SHIFT functions, the filter, the envelope, the effect settings, the
+LFO and the modulation matrix. The knobs' own settings stay where the knobs are,
+so the panel still tells the truth. The centre LED flashes magenta, cyan and
+yellow. Some things are not rolled: the output level, MIDI settings and anything
+that could leave the module silent or running away stay as they are. The module
+keeps every value inside a range that still sounds. Tap three times again for
+another one — there is no undo, so save a sound you like to a [preset](#presets)
+first.
 
 **Tap SHIFT twice, then hold it** to go back to the factory settings. After two
 seconds the centre LED turns white: let go now to reset. It blinks white
 twice, and each knob's own setting is read from where the knob is. The MIDI
 channel is kept.
 
-A tap is quick, and the three have to follow each other closely; turning a
+A tap is quick, and the three have to follow each other closely. Turning a
 knob while SHIFT is down is not a tap, so using SHIFT for the second functions
 never adds up to a reset by accident.
 
@@ -1303,23 +1321,23 @@ The module has **twelve preset slots**, and it also remembers your current sound
 by itself.
 
 **Your current sound is kept automatically.** A few seconds after you change
-something the knobs cannot show — the voice mode, a SHIFT function, a setting
-from the Alloy Controller or MIDI — the module notes it. There is nothing to
-press and no gap in the audio when it does, so it is safe in the middle of a
-set. At power-on it comes back, with each knob's main function taken from where
-the knob sits.
+something the knobs cannot show, the module notes it. Examples are the voice
+mode, a SHIFT function, or a setting from the Alloy Controller or MIDI. There
+is nothing to press and no gap in the audio when it does, so it is safe in the
+middle of a set. At power-on it comes back, with each knob's main function
+taken from where the knob sits.
 
 ### Presets from the Panel
 
-Hold **MODE** for a second. The LEDs turn into a slot selector: the bottom LED
+Hold **MODE** for a second. The LEDs turn into a slot selector. The bottom LED
 lights white to say you are choosing a preset, and the six around it show the
 slots.
 
 - **Turn SPACE** to choose a slot. It moves around the LEDs the same way the
-  knob's pointer does — slots 1–6 in cyan, then slots 7–12 in orange on the
-  same six LEDs. A slot with a preset in it glows dimly; the chosen one is lit
-  fully, and blinks if it is empty. SPACE does not change the sound while you
-  do this.
+  knob's pointer does. Slots 1–6 are in cyan, then slots 7–12 are in orange on
+  the same six LEDs. A slot with a preset in it glows dimly. The chosen one is
+  lit fully, and blinks if it is empty. SPACE does not change the sound while
+  you do this.
 - **Tap MODE** to load the chosen slot. Its LED blinks green once and the
   panel goes back to normal. The knobs take over again as described in
   [Knob Takeover](#knob-takeover). Loading an empty slot flashes it red and
@@ -1353,10 +1371,11 @@ effects, the modulation matrix, the LFO and the CV output choices.
 
 ## The Alloy Controller
 
-The Alloy Controller is a free editor for Alloy modules that runs in your
-browser at **[alloy.vfmod.com](https://alloy.vfmod.com)**. Use **Chrome or Edge**:
-other browsers do not support the ways it talks to the module. On a phone or tablet it works in Chrome on Android, over Bluetooth with a
-wireless model; browsers on iPhone and iPad cannot connect to the module.
+The Alloy Controller is a free editor for Alloy modules that runs in your browser
+at **[alloy.vfmod.com](https://alloy.vfmod.com)**. Use **Chrome or Edge**: other
+browsers do not support the ways it talks to the module. On a phone or tablet it
+works in Chrome on Android, over Bluetooth with a wireless model. Browsers on
+iPhone and iPad cannot connect to the module.
 
 - **Connect** over USB (MIDI), or over Bluetooth on wireless models. It
   recognises which module is connected and shows the matching panel.
@@ -1384,8 +1403,8 @@ project:
 The plugin connects to the module over USB by itself: choose the module in the
 plugin's own MIDI settings, not as the track's MIDI output. It makes no sound —
 the audio still comes from the module. To use it with Alloy Flux in VCV Rack,
-connect the two through a virtual MIDI port such as loopMIDI (Windows) or the
-IAC Driver (macOS).
+connect the two through a virtual MIDI port. Examples are loopMIDI (Windows) or
+the IAC Driver (macOS).
 
 ---
 
@@ -1397,9 +1416,9 @@ version, repeating until you press either button:
 1. a pause, then **white** blinks — the major version
 2. a shorter pause, then **green** blinks — the minor version
 
-A zero is one short, dim flash, so **v0.3** is a dim white tick followed by three
-green blinks, and **v1.0** is one white blink followed by a dim green tick. A
-**blue** pulse means a development build with no version number.
+A zero is one short, dim flash. **v0.3** is therefore a dim white tick followed
+by three green blinks, and **v1.0** is one white blink followed by a dim green
+tick. A **blue** pulse means a development build with no version number.
 
 The button press that ends the display does nothing else, and the display ends
 by itself after a minute. The Alloy Controller shows the full version, including
@@ -1409,23 +1428,32 @@ the last number, in its header.
 
 ## Updating the Firmware
 
-With the module connected by USB, open the Alloy Controller at
-[alloy.vfmod.com](https://alloy.vfmod.com) in **Chrome or Edge on a computer**,
-then **Settings → Firmware**: choose a version and press **Flash**. The first
-time, Chrome asks for a device — choose **RP2350 Boot** when it appears. Your
-current settings are saved first; presets and calibration are never touched.
+To update:
+
+1. Connect the module by USB.
+2. Open the Alloy Controller at [alloy.vfmod.com](https://alloy.vfmod.com) in
+   **Chrome or Edge on a computer**.
+3. Go to **Settings → Firmware**, choose a version and press **Flash**.
+
+The first time, Chrome asks for a device — choose **RP2350 Boot** when it
+appears. The update saves your current settings first, and never touches
+presets and calibration.
 
 The same page can turn the module into other **Alloy Platform** modules, and back.
 Choose it in the **Module** list. Each module keeps its own presets and ignores
 the other's, so export any you want to keep first.
 
 The same firmware runs on modules built on a **Pico 2 W** and on a plain
-**Pico 2**; Bluetooth MIDI switches on by itself when the board has it.
+**Pico 2**. Bluetooth MIDI switches on by itself when the board has it.
 
-**Without Chrome or Edge:** Remove the module from rack, download the `.uf2`
-file from the same page, hold **BOOTSEL** on the Pico while plugging in Pico's
-USB port, and drag the file onto the **RP2350** drive that appears. This also
-recovers a module that will not start.
+**Without Chrome or Edge:**
+
+1. Remove the module from the rack.
+2. Download the `.uf2` file from the same page.
+3. Hold **BOOTSEL** on the Pico while you plug in the Pico's USB port.
+4. Drag the file onto the **RP2350** drive that appears.
+
+This also recovers a module that will not start.
 
 ---
 
@@ -1434,9 +1462,9 @@ recovers a module that will not start.
 Alloy Flux is calibrated for accurate pitch tracking. You only need to repeat it
 if the tuning drifts across octaves.
 
-You need a source that produces exactly **+1.000 V** and **+3.000 V** — a
-precision voltage source, or a MIDI-to-CV interface you have checked with a
-meter. The result is only as accurate as those two voltages.
+You need a source that produces exactly **+1.000 V** and **+3.000 V**. Use
+a precision voltage source, or a MIDI-to-CV interface you have checked with
+a meter. The result is only as accurate as those two voltages.
 
 1. Hold **MODE** while powering the module on. The CENTRE LED pulses slowly and
    the MODE LED lights white.
@@ -1446,13 +1474,13 @@ meter. The result is only as accurate as those two voltages.
 4. Every LED blinks white for two seconds: the calibration is saved and the
    module starts normally.
 
-**If the MODE LED turns red**, the measurement was refused — usually because the
-voltage moved while it was being measured (a loose cable, or a source still
-settling), or because the wrong voltage was patched. The routine starts again
-from step 2.
+**If the MODE LED turns red**, the module refused the measurement. Usually the
+voltage moved during the measurement (a loose cable, or a source still
+settling), or the wrong voltage was patched. The routine starts again from step
+2.
 
-**Tap SHIFT at any time** to leave without saving; the previous calibration is
-kept.
+**Tap SHIFT at any time** to leave without saving. The module keeps the
+previous calibration.
 
 Calibration is stored separately from your presets: resetting the presets or
 updating the firmware does not erase it.
